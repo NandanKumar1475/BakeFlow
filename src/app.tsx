@@ -1,3 +1,21 @@
+import { Business } from "./Marketing";
+import {
+  shipping,
+  available,
+  makeReference,
+  serviceError,
+  conflict,
+  booked,
+} from "./fulfilment.mjs";
+import {
+  Planner,
+  ServiceStrip,
+  Pin,
+  ZoneEditor,
+  PasteEnquiry,
+  WorkQueue,
+} from "./Service";
+import { Quote } from "./Quote";
 import { draft } from "./draft";
 import { translate } from "./language";
 import { packageSite } from "./site";
@@ -31,6 +49,7 @@ import "@fontsource/dm-sans/latin-600.css";
 import "@fontsource/fraunces/latin-500.css";
 import "@fontsource/fraunces/latin-500-italic.css";
 import "./style.css";
+import "./service.css";
 const win = window as any,
   standalone = !!win.shop,
   path = location.pathname,
@@ -169,7 +188,11 @@ function Share({ b }: any) {
 }
 const india = (t = Date.now()) =>
   new Date(t + 19800000).toISOString().slice(0, 16);
-function Shop({ b }: any) {
+function Shop({ b: initial }: any) {
+  const [b, replaceShop] = state(initial),
+    [busy, checking] = state(false),
+    [warning, warn] = state("");
+  const connected = !standalone && path.startsWith("/s/");
   const [modal, M] = state(""),
     [cat, C] = state("All"),
     [search, S] = state(""),
@@ -226,19 +249,15 @@ function Shop({ b }: any) {
     M("Personalise");
   }
   let price = cakePrice(b, p, o);
-  let fee = f.mode === "Delivery" ? b.fee : 0,
+  const zone = shipping(b, f.pin);
+  const canDeliver = f.mode !== "Delivery" || !!zone;
+  const [ref, setRef] = state(makeReference);
+  let fee = f.mode === "Delivery" ? (zone?.fee ?? 0) : 0,
     total = cart.reduce((a, x) => a + x.price * x.qty, fee);
   const close = () => M(""),
     count = cart.reduce((a, x) => a + x.qty, 0),
     min = india(Date.now() + b.hours * 3600000),
-    slots = list(b.slots).filter(
-      (t: string) =>
-        !!f.date &&
-        f.date + "T" + t >= min &&
-        !list(b.closed).includes(f.date) &&
-        !list(b.blocked).includes(f.date + " " + t),
-    );
-
+    slots = available(b, f.date, min);
   const t = translate(hi);
   const details = (x: any) =>
     x.options
@@ -254,6 +273,7 @@ function Shop({ b }: any) {
     hi
       ? "नमस्ते " + b.name + "! कृपया उपलब्धता बताएं।"
       : "Hello " + b.name + "! Please check availability for:",
+    ref,
     ...cart.map(
       (x) =>
         x.qty +
@@ -269,6 +289,7 @@ function Shop({ b }: any) {
       ? t("Address") +
         ": " +
         f.address +
+        (b.zones?.length ? " · " + zone?.area + " " + f.pin : "") +
         " (" +
         t("Delivery") +
         " " +
@@ -368,7 +389,14 @@ function Shop({ b }: any) {
               </div>
             </article>
           </section>
-          {b.offer && <p>{b.offer}</p>}
+          <ServiceStrip
+            b={b}
+            f={f}
+            min={min}
+            hi={hi}
+            open={() => M("Plan your order")}
+          />
+          {b.offer && <p className="season">{b.offer}</p>}
           <section id="menu">
             <div className="row">
               <h2>{t("Our menu")}</h2>
@@ -444,8 +472,22 @@ function Shop({ b }: any) {
             )}
           </footer>
         </main>
+        {!!count && !modal && (
+          <button className="primary floatingBag" onClick={() => M("Your bag")}>
+            <ShoppingBag size={18} />
+            {t("Your bag")} · {count} <b>{money(total - fee)}</b>
+            <ArrowRight size={17} />
+          </button>
+        )}
         {modal && (
-          <Modal key={modal} title={t(modal)} close={close}>
+          <Modal
+            key={modal}
+            title={hi && modal === "Plan your order" ? "समय चुनें" : t(modal)}
+            close={close}
+          >
+            {modal === "Plan your order" && (
+              <Planner b={b} f={f} min={min} hi={hi} update={F} close={close} />
+            )}
             {modal === "About us" && (
               <>
                 <p>{b.description}</p>
@@ -454,7 +496,14 @@ function Shop({ b }: any) {
                 </p>
                 <p>
                   {b.fulfilment !== "Pickup" &&
-                    t("Delivery") + " " + money(b.fee) + ". "}
+                    t("Delivery") +
+                      " " +
+                      (b.zones?.length
+                        ? b.zones
+                            .map((z: any) => z.area + " " + money(z.fee))
+                            .join(" · ")
+                        : money(b.fee)) +
+                      ". "}
                   {b.fulfilment !== "Delivery" &&
                     t("Pickup") + " · " + (b.pickup || b.city) + ". "}
                   {t("Check allergens with the baker before ordering.")}
@@ -470,7 +519,9 @@ function Shop({ b }: any) {
                   onClick={() => H(!alt)}
                 >
                   <img src={alt ? p.extra : p.pic} alt={p.name} />
-                  {p.extra && t("Switch photo")}
+                  {p.extra && (
+                    <span className="switch">{t("Switch photo")}</span>
+                  )}
                 </button>
                 <h3>{p.name}</h3>
                 {p.cake && cakes.length > 1 && (
@@ -525,6 +576,7 @@ function Shop({ b }: any) {
                 <button
                   className="primary"
                   onClick={() => {
+                    if (!cart.length) setRef(makeReference());
                     A([
                       ...cart,
                       {
@@ -576,8 +628,55 @@ function Shop({ b }: any) {
                 <button onClick={close}>{t("Continue shopping")}</button>
                 {!!count && (
                   <form
-                    onSubmit={(e) => {
+                    onSubmit={async (e) => {
                       e.preventDefault();
+                      if (!canDeliver || busy) return;
+                      warn("");
+                      if (connected) {
+                        checking(true);
+                        try {
+                          const result = await fetch(
+                            "/slots/" + path.slice(3),
+                            { signal: AbortSignal.timeout(8000) },
+                          );
+                          if (!result.ok) throw Error();
+                          const fresh = await result.json();
+                          if (fresh.menuVersion !== b.menuVersion) {
+                            warn(
+                              hi
+                                ? "मेन्यू बदल गया है। पेज फिर खोलें।"
+                                : "Menu updated. Reload the page to review the new prices.",
+                            );
+                            return;
+                          }
+                          const next = { ...b, full: fresh.full };
+                          replaceShop(next);
+                          if (
+                            !available(
+                              next,
+                              f.date,
+                              india(Date.now() + b.hours * 3600000),
+                            ).includes(f.time)
+                          ) {
+                            F({ ...f, time: "" });
+                            warn(
+                              hi
+                                ? "समय उपलब्ध नहीं है। दूसरा समय चुनें।"
+                                : "That slot is no longer available. Choose a different time.",
+                            );
+                            return;
+                          }
+                        } catch {
+                          warn(
+                            hi
+                              ? "कनेक्शन जाँचें और फिर कोशिश करें।"
+                              : "Could not check availability. Check your connection and retry.",
+                          );
+                          return;
+                        } finally {
+                          checking(false);
+                        }
+                      }
                       if (
                         slots.includes(f.time) &&
                         f.date + "T" + f.time >=
@@ -599,6 +698,9 @@ function Shop({ b }: any) {
                       b.fulfilment && b.fulfilment !== "Both"
                         ? [b.fulfilment]
                         : ["Pickup", "Delivery"],
+                    )}
+                    {f.mode === "Delivery" && !!b.zones?.length && (
+                      <Pin b={b} f={f} update={F} hi={hi} />
                     )}
                     {f.mode === "Delivery" &&
                       field("address", "Delivery address", undefined, {
@@ -623,11 +725,35 @@ function Shop({ b }: any) {
                     {field("notes", "Special instructions", undefined, {
                       required: false,
                     })}
-                    <p>
-                      {t("Delivery")} {money(fee)} · {t("Estimate")}{" "}
-                      {money(total)}
-                    </p>
-                    <button className="primary">{t("Review enquiry")}</button>
+                    <div className="checkoutTotals">
+                      <div>
+                        <span>
+                          {hi ? "उत्पाद" : "Items"} ({count})
+                        </span>
+                        {money(total - fee)}
+                      </div>
+                      <div>
+                        <span>{t(f.mode)}</span>
+                        {canDeliver ? money(fee) : "—"}
+                      </div>
+                      <div>
+                        <b>{t("Estimate")}</b>
+                        <b>{canDeliver ? money(total) : "—"}</b>
+                      </div>
+                    </div>
+                    {warning && (
+                      <p role="alert" className="warn">
+                        {warning}
+                      </p>
+                    )}
+                    <button className="primary" disabled={!canDeliver || busy}>
+                      {busy
+                        ? hi
+                          ? "जाँच रहे हैं…"
+                          : "Checking availability…"
+                        : t("Review enquiry")}{" "}
+                      <ArrowRight size={17} />
+                    </button>
                   </form>
                 )}
               </>
@@ -721,6 +847,9 @@ function Editor({ initial, onSave, permissions }: any) {
   let [b, B] = state({
       recipe: "Both",
       eggFee: 0,
+      dailyLimit: 0,
+      slotLimit: 0,
+      zones: [],
       fulfilment: "Both",
       pickup: "",
       allowStock: true,
@@ -786,6 +915,7 @@ function Editor({ initial, onSave, permissions }: any) {
       onChange={() => N("")}
       onSubmit={async (e) => {
         e.preventDefault();
+        if (serviceError(b)) return alert(serviceError(b));
         if (!check(b))
           return alert(
             "Check required names, web address, product categories, weights and times. Use unique comma-separated options, 24-hour slots and valid dates.",
@@ -847,7 +977,7 @@ function Editor({ initial, onSave, permissions }: any) {
               try {
                 if (f.size > 12000000) throw Error();
                 const data = JSON.parse(await f.text());
-                if (!check(data)) throw Error();
+                if (!check(data) || serviceError(data)) throw Error();
                 if (confirm("Replace unsaved edits with this menu?")) {
                   B({
                     ...data,
@@ -923,6 +1053,22 @@ function Editor({ initial, onSave, permissions }: any) {
           {field("slots", "Hours IST · HH:MM,HH:MM")}
           {field("closed", "Holidays · YYYY-MM-DD, …")}
         </div>
+        {b.fulfilment !== "Pickup" && (
+          <ZoneEditor
+            zones={b.zones || []}
+            set={(zones) => B({ ...b, zones })}
+          />
+        )}
+        <h4>Booking limits</h4>
+        <div className="two">
+          {field("dailyLimit", "Orders per day")}
+          {field("slotLimit", "Orders per time slot")}
+        </div>
+        <p>
+          Zero means unlimited. Confirmed orders and later stages count. Live
+          stores hide full dates and times. Independent exports only use your
+          manual closures.
+        </p>
       </section>
       <section className="panel">
         <h3>Cake options</h3>
@@ -1086,7 +1232,7 @@ async function app() {
   if (!standalone && path === "/business")
     document.title = "BakeFlow | Simple cake enquiries for independent bakers";
   if (standalone || path === "/") return <Shop b={sample} />;
-  if (path === "/business") return <Business photo={sample.cover} />;
+  if (path === "/business") return <Business sample={sample} send={api} />;
   if (path === "/edit")
     return (
       <main className="desk">
@@ -1118,7 +1264,8 @@ async function api(path: string, x: any = {}) {
   return data;
 }
 function csv(name: string, data: any[]) {
-  let rows = [Object.keys(data[0]), ...data.map((x) => Object.values(x))];
+  const columns = [...new Set(data.flatMap((x) => Object.keys(x)))];
+  let rows = [columns, ...data.map((row) => columns.map((k) => row[k] ?? ""))];
   save(
     name + ".csv",
     "\ufeff" +
@@ -1189,7 +1336,7 @@ function Account() {
     [err, E] = state(""),
     [dark, D] = state(localStorage.theme === "dark");
   useEffect(() => {
-    api("me")
+    api("session")
       .then(U)
       .catch(() => U(null));
   }, []);
@@ -1272,12 +1419,23 @@ function Account() {
   );
 }
 function Owner({ a, U }: any) {
+  const [pasting, paste] = state(false),
+    [stage, stageSet] = state("All");
+  function openQueue(filter: string) {
+    T("Orders");
+    Q("");
+    Y("");
+    stageSet(filter === "Paste" ? "All" : filter);
+    selectCustomer("");
+    if (filter === "Paste") paste(true);
+  }
   let { b, l } = a,
     [tab, T] = state("Overview"),
     [draft, J] = state<any>(),
     [filter, Q] = state(""),
     [day, Y] = state(""),
     [print, Z] = state<any>(),
+    [quote, showQuote] = state<any>(),
     [customer, selectCustomer] = state("");
   async function write(b: any, l: any) {
     let result = await api("save", { ...a, b, l });
@@ -1328,8 +1486,14 @@ function Owner({ a, U }: any) {
     .map((x, i) => ({ ...x, i }))
     .filter(
       (x) =>
+        (stage === "All" ||
+          (stage === "Awaiting reply"
+            ? statuses.slice(0, 2).includes(x.status)
+            : stage === "Balance due"
+              ? booked(x) && x.amount > x.paid
+              : x.status === stage)) &&
         (!filter ||
-          (x.name + " " + (x.phone || ""))
+          (x.name + " " + (x.phone || "") + " " + (x.ref || ""))
             .toLowerCase()
             .includes(filter.toLowerCase())) &&
         (!customer || identity(x) === customer) &&
@@ -1366,6 +1530,7 @@ function Owner({ a, U }: any) {
             aria-pressed={tab === t}
             onClick={() => {
               T(t);
+              stageSet("All");
               selectCustomer("");
               Q("");
               Y("");
@@ -1379,7 +1544,7 @@ function Owner({ a, U }: any) {
         <Editor initial={b} onSave={(b: any) => write(b, l)} />
       ) : tab === "Overview" ? (
         <>
-          <p>Manual records · Add WhatsApp enquiries after you receive them.</p>
+          <WorkQueue orders={l.orders} open={openQueue} />
           <div className="stats">
             {Object.entries({
               "Delivered sales": revenue,
@@ -1432,6 +1597,9 @@ function Owner({ a, U }: any) {
             >
               + Add {orders ? "order" : stock ? "ingredient" : "expense"}
             </button>
+            {tab === "Orders" && (
+              <button onClick={() => paste(true)}>Paste enquiry</button>
+            )}
             {!!view.length && (
               <button
                 onClick={() =>
@@ -1470,6 +1638,26 @@ function Owner({ a, U }: any) {
             />
             <Field type="date" label="Filter date" v={day} set={Y} />
           </div>
+          {tab === "Orders" && (
+            <Field
+              label="Filter orders"
+              v={stage}
+              set={stageSet}
+              options={["All", "Awaiting reply", "Balance due", ...statuses]}
+            />
+          )}
+          {pasting && (
+            <Modal title="Import from WhatsApp" close={() => paste(false)}>
+              <PasteEnquiry
+                orders={l.orders}
+                products={b.products}
+                open={(x: any) => {
+                  paste(false);
+                  J({ ...x, i: -1 });
+                }}
+              />
+            </Modal>
+          )}
           {tab === "Calendar" && (
             <Month orders={l.orders} value={day} onDay={Y} />
           )}
@@ -1554,6 +1742,16 @@ function Owner({ a, U }: any) {
                     </b>
                     {x.date} {x.time}
                   </div>
+                  {orders && (
+                    <div className="row metaRow">
+                      <span className="statusTag">{x.status}</span>
+                      <span>
+                        {x.source === "WhatsApp"
+                          ? "WhatsApp · " + x.ref
+                          : "Manual entry"}
+                      </span>
+                    </div>
+                  )}
                   <p>
                     {x.product && <b>{x.product} · </b>}
                     {x.detail}
@@ -1562,9 +1760,7 @@ function Owner({ a, U }: any) {
                     ? x.amount + " left · minimum " + x.paid
                     : money(x.amount)}{" "}
                   {orders &&
-                    " · " +
-                      x.status +
-                      " · Paid " +
+                    " · Paid " +
                       money(x.paid) +
                       (x.status !== "Cancelled"
                         ? " · Due " + money(x.amount - x.paid)
@@ -1577,6 +1773,8 @@ function Owner({ a, U }: any) {
                           onClick={() =>
                             J({
                               ...x,
+                              source: undefined,
+                              ref: undefined,
                               i: -1,
                               date: india().slice(0, 10),
                               status: "Enquiry",
@@ -1586,6 +1784,11 @@ function Owner({ a, U }: any) {
                         >
                           Repeat
                         </button>
+                        {x.status !== "Cancelled" && (
+                          <button onClick={() => showQuote(x)}>
+                            View quote
+                          </button>
+                        )}
                         <button onClick={() => Z(x)}>Print / reply</button>
                       </>
                     )}
@@ -1607,6 +1810,14 @@ function Owner({ a, U }: any) {
                 onSubmit={(e) => {
                   e.preventDefault();
                   let { i, ...x } = draft;
+                  if (orders) {
+                    let err = conflict(
+                      b,
+                      [...rows.filter((_, j) => j !== i), x],
+                      rows,
+                    );
+                    if (err) return alert(err);
+                  }
                   commit(
                     i < 0
                       ? [...rows, x]
@@ -1614,6 +1825,14 @@ function Owner({ a, U }: any) {
                   );
                 }}
               >
+                {draft.source === "WhatsApp" && (
+                  <p className="hint">
+                    Imported from WhatsApp · {draft.ref}
+                    <br />
+                    The customer can edit this text. Verify availability, price
+                    and payment before confirming.
+                  </p>
+                )}
                 {edit(
                   "name",
                   orders ? "Customer name" : stock ? "Ingredient" : "Expense",
@@ -1636,10 +1855,22 @@ function Owner({ a, U }: any) {
                     })}
                   </>
                 )}
-                {edit("detail", stock ? "Unit" : "Details", {
-                  maxLength: 1500,
-                  required: false,
-                })}
+                {orders ? (
+                  <label>
+                    Details
+                    <textarea
+                      maxLength={1500}
+                      rows={5}
+                      value={draft.detail}
+                      onChange={(e) => J({ ...draft, detail: e.target.value })}
+                    />
+                  </label>
+                ) : (
+                  edit("detail", stock ? "Unit" : "Details", {
+                    maxLength: 1500,
+                    required: false,
+                  })
+                )}
                 {edit("date", "Date", { type: "date" })}
                 {edit("amount", stock ? "Quantity" : "Amount", {
                   type: "number",
@@ -1660,6 +1891,11 @@ function Owner({ a, U }: any) {
                 </p>
                 <button className="primary">Save record</button>
               </form>
+            </Modal>
+          )}
+          {quote && (
+            <Modal title="Customer copy" close={() => showQuote(null)}>
+              <Quote b={b} order={quote} close={() => showQuote(null)} />
             </Modal>
           )}
           {print && (
@@ -1920,133 +2156,5 @@ function Admin() {
         </>
       )}
     </>
-  );
-}
-function Business({ photo }: any) {
-  let [plan, P] = state("Standard"),
-    [name, N] = state(""),
-    [email, E] = state(""),
-    [note, G] = state("");
-  return (
-    <main className="desk">
-      <div className="row">
-        <img alt="BakeFlow" width="165" src="/logo.svg" />
-        <a href="/owner">Sign in</a>
-      </div>
-      <section className="hero">
-        <img src={photo} alt="" />
-        <article>
-          <small>For independent bakers</small>
-          <h1>
-            More baking. <em>Less typing.</em>
-          </h1>
-          <p>
-            Give customers one link to choose a cake, get an estimate and send
-            you the details on WhatsApp.
-          </p>
-          <a className="primary" href="/">
-            Try the bakery demo →
-          </a>
-        </article>
-      </section>
-      <h2>From menu to message</h2>
-      <div className="stats">
-        {[
-          "Show your work with a photo menu and printable QR.",
-          "Collect flavour, date, weight and delivery details in one go.",
-          "Review the estimate yourself before you accept an order.",
-        ].map((t) => (
-          <section className="panel" key={t}>
-            {t}
-          </section>
-        ))}
-      </div>
-      <h2>Choose a pilot package</h2>
-      <p>
-        Proposed prices · No online billing. Hosting for management tools by
-        separate agreement.
-      </p>
-      {plans.map((x, i) => (
-        <div key={x} className="row panel">
-          <div>
-            <b>
-              {x} · {money([199, 399, 699, 799, 1499, 2999][i])}
-              {i < 3 ? " / month" : " once"}
-            </b>
-            <p>
-              {
-                [
-                  "Menu updates",
-                  "Updates and order ledger",
-                  "Ledger and monthly reporting",
-                  "5 items and QR",
-                  "15 items and branded menu",
-                  "30 items and handover training",
-                ][i]
-              }
-            </p>
-          </div>
-          <button
-            onClick={() => {
-              P(x);
-              location.hash = "request";
-            }}
-          >
-            Select
-          </button>
-        </div>
-      ))}
-      <h2>Common questions</h2>
-      <details>
-        <summary>Is an enquiry a sale?</summary>
-        <p>
-          No. Confirm availability, allergens, final price and payment yourself.
-        </p>
-      </details>
-      <details>
-        <summary>Can I keep my menu?</summary>
-        <p>
-          Yes. One-time packages include a standalone HTML file. Changes require
-          a fresh export.
-        </p>
-      </details>
-      <h2 id="request">Request a demo</h2>
-      <Field label="Bakery name" v={name} set={N} />
-      <Field label="Package" v={plan} set={P} />
-      <Field label="Email or WhatsApp number" v={email} set={E} />
-      <p>
-        Submitting shares this information with the platform administrator for a
-        demo. Requests older than 30 days are removed when the inbox is next
-        opened.
-      </p>
-      <button
-        className="primary"
-        disabled={!email.trim() || !name.trim()}
-        onClick={async () => {
-          try {
-            await api("request", { contact: email, name, plan });
-            G("Request saved in the admin inbox.");
-            E("");
-          } catch (e) {
-            G(String(e));
-          }
-        }}
-      >
-        Request demo
-      </button>
-      <p role="status">{note}</p>
-      <pre>
-        Hi BakeFlow, I’d like a {plan} demo for {name || "my bakery"}.
-      </pre>
-      <a
-        className="primary"
-        href={
-          "mailto:?subject=BakeFlow%20demo&body=" +
-          encodeURIComponent("Please show me " + plan + " for " + name)
-        }
-      >
-        Or draft an email · add recipient
-      </a>
-    </main>
   );
 }

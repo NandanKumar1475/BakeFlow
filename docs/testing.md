@@ -7,8 +7,14 @@ Windows, Node 26.15.1, npm 11.21.3 and installed Edge via Playwright. Test fixtu
 | npm.cmd run typecheck | Passed TypeScript compilation checks |
 | npm.cmd test | Store, owner, platform, data isolation, offline site package and recovery tests passed |
 | npm.cmd audit | Reported zero known dependency vulnerabilities during this run |
-| npm.cmd run measure | Lighthouse 13.9.1 mobile lab run against the local demo. 96 performance, 100 accessibility, 100 best practices, 100 SEO. LCP 2.7 seconds, CLS 0.002 |
+| npm.cmd run measure | Lighthouse 13.9.1 mobile lab run against the local demo. 98 performance, 100 accessibility, 100 best practices, 100 SEO. LCP 2.3 seconds, CLS 0.002 |
 | Start-BakeFlow.cmd | Started on 127.0.0.1 port 4321. Edge loaded the demo, editor, business page, owner, platform and bloom store with HTTP 200 |
+
+## Added in 0.2
+
+The workflow test exercised the sales walkthrough, monthly tier selection, delivery-zone editing, rejection of unserved PIN codes, planning and fee carry-through to checkout. It checked the cake builder at all eight widths.
+
+An English and Hindi ₹1,575 test enquiry was generated locally. Import created an unpaid draft and duplicate detection blocked the same reference. An owner changed the estimate to ₹1,600. The customer quote was rendered to a test PDF and inspected. A booked time became unavailable, including for a shopper who had previously reached review. The API rejected a second confirmed booking at capacity. Cancelling the first reopened the slot. This used synthetic data and direct browser tests. No live WhatsApp message was sent.
 
 ## Coverage
 

@@ -73,6 +73,9 @@ export function check(b) {
       "highlight",
       "allowExport",
       "allowStock",
+      "zones",
+      "dailyLimit",
+      "slotLimit",
     ])
   )
     return false;
@@ -196,6 +199,8 @@ export function ledger(l) {
               "time",
               "phone",
               "product",
+              "source",
+              "ref",
             ]) &&
             filled(x.name) &&
             str(x.detail, 1500) &&
@@ -206,7 +211,9 @@ export function ledger(l) {
             (k !== "orders" || x.paid <= x.amount) &&
             (!x.time || validTime(x.time)) &&
             (!x.phone || /^[6-9]\d{9}$/.test(x.phone)) &&
-            str(x.product ?? ""),
+            str(x.product ?? "") &&
+            (!x.source || x.source === "WhatsApp") &&
+            (!x.ref || /^BF-[A-F0-9]{10}$/.test(x.ref)),
         ),
     )
   );

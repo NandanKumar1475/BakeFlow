@@ -1,4 +1,10 @@
-# BakeFlow 0.1.0
+# BakeFlow 0.2.0
+
+## Latest changes
+
+- See [the updated five-product comparison](docs/competition-v02.md). The strongest Indian alternatives already include order and payment tools. The pilot offer focuses on a done-for-you storefront, file ownership and a shorter WhatsApp workflow.
+- Added delivery zones, early time planning, persistent bag shortcut, connected capacity checks, English and Hindi enquiry import, duplicate checks, order filters, a printable estimate and a refreshed sales walkthrough.
+- The application uses the existing database schema and supports earlier profiles. Existing account settings default to no booking limits and flat-rate delivery until changed.
 
 ## Delivery status
 
@@ -15,6 +21,6 @@ Choose one interested bakery with permission to use its catalogue. Offer five it
 
 ## Boundaries
 
-A static export is independent of the server. Suspension and future price changes cannot recall it. Orders and subscription records are manually entered. Account expiry flags a reminder, with no automatic billing. The website package supports offline browsing after first load. WhatsApp still requires connectivity. Hindi covers the main customer controls and message, while custom copy, some helper text and dashboards use the baker's language or English. Pricing rules and recipes are shared across cakes, with a 500 g base and a single delivery charge. No live slot reservation, automatic stock decrement, tax invoicing, native spreadsheet file or payment reconciliation is provided.
+A static export is independent of the server. Suspension and future price changes cannot recall it. Orders and subscription records are manually entered. Account expiry flags a reminder, with no automatic billing. The website package supports offline browsing after first load. WhatsApp still requires connectivity. Hindi covers the main customer controls and message, while custom copy, some helper text and dashboards use the baker's language or English. Pricing rules and recipes are shared across cakes, with a 500 g base. Delivery uses a flat rate or specific PIN zones. No live slot reservation, automatic stock decrement, tax invoicing, native spreadsheet file or payment reconciliation is provided.
 
 Browser checks ran in Windows Edge using viewport simulation. Real phones, WhatsApp delivery, public hosting, public SEO indexing, production load and independent penetration testing remain unverified. See docs/testing.md for executed tests.

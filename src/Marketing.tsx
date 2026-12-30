@@ -1,0 +1,360 @@
+import React, { useState } from "react";
+import {
+  ArrowRight,
+  Check,
+  MessageCircle,
+  ClipboardCheck,
+  CalendarDays,
+  Store,
+  Truck,
+} from "lucide-react";
+import { plans, cakePrice } from "./rules.mjs";
+const price = (v: number) => "₹" + v.toLocaleString("en-IN");
+function Walkthrough({ sample }: any) {
+  const [kg, K] = useState("1"),
+    [delivery, D] = useState(false),
+    [draft, show] = useState(false);
+  const cake = sample.products[0],
+    amount =
+      cakePrice(sample, cake, {
+        Kg: kg,
+        Shape: "Round",
+        Design: "Birthday",
+        Recipe: "Eggless",
+      }) + (delivery ? sample.fee : 0);
+  return (
+    <section className="walkthrough" id="walkthrough">
+      <div>
+        <small>Interactive example</small>
+        <h2>See what lands in your inbox.</h2>
+        <p>
+          Change the weight or delivery choice. Then see how the baker turns the
+          message into a draft.
+        </p>
+        <div className="demoItem">
+          <img src={cake.pic} alt="Chocolate cake" />
+          <div>
+            <b>{cake.name}</b>
+            <p>Eggless · Birthday</p>
+          </div>
+        </div>
+        <div className="choice">
+          {["0.5", "1", "1.5", "2"].map((x) => (
+            <button
+              key={x}
+              aria-pressed={kg === x}
+              onClick={() => {
+                K(x);
+                show(false);
+              }}
+            >
+              {x} kg
+            </button>
+          ))}
+        </div>
+        <div className="choice">
+          <button
+            aria-pressed={!delivery}
+            onClick={() => {
+              D(false);
+              show(false);
+            }}
+          >
+            <Store size={16} />
+            Pickup
+          </button>
+          <button
+            aria-pressed={delivery}
+            onClick={() => {
+              D(true);
+              show(false);
+            }}
+          >
+            <Truck size={16} />
+            Delivery +{price(sample.fee)}
+          </button>
+        </div>
+      </div>
+      <div className="mock">
+        <small>
+          {draft ? <ClipboardCheck size={18} /> : <MessageCircle size={18} />}
+          {draft ? "Owner draft" : "WhatsApp preview"}
+        </small>
+        {draft ? (
+          <>
+            <h3>Enquiry</h3>
+            <p>
+              {cake.name} · {kg} kg
+              <br />
+              Eggless · Birthday · {delivery ? "Delivery" : "Pickup"}
+            </p>
+            <div className="row">
+              Estimate <b>{price(amount)}</b>
+            </div>
+            <div className="row">
+              Received <b>₹0</b>
+            </div>
+            <p>
+              Check the estimate before saving. Confirm only once you are ready.
+            </p>
+          </>
+        ) : (
+          <>
+            <p>
+              Hello Butter &amp; Bloom! Can you make a {kg} kg eggless{" "}
+              {cake.name} cake for a birthday?
+            </p>
+            <p>“Happy birthday, Asha!”</p>
+            <p className="flex">
+              <CalendarDays size={17} />
+              {delivery ? "Delivery" : "Pickup"} · Saturday · 4 pm
+            </p>
+            <div className="row">
+              Estimated total <b>{price(amount)}</b>
+            </div>
+          </>
+        )}
+        <button className="primary" onClick={() => show(!draft)}>
+          {draft ? "Back to preview" : "Preview imported draft"}{" "}
+          <ArrowRight size={17} />
+        </button>
+        <span>Illustration only. No message is sent or saved.</span>
+      </div>
+    </section>
+  );
+}
+const packages = [
+  [
+    "One small menu update each month",
+    "Keep existing listings current",
+    "Manual renewal",
+  ],
+  [
+    "Menu update support",
+    "Local order tracker setup",
+    "Help with balances and advances",
+  ],
+  [
+    "Menu and ledger support",
+    "Monthly reporting assistance",
+    "A review of your direct orders",
+  ],
+  [
+    "Up to 5 listings",
+    "WhatsApp enquiry builder",
+    "A QR code for your counter",
+  ],
+  [
+    "Up to 15 listings",
+    "Your photos, logo and palette",
+    "Delivery fees by PIN code",
+  ],
+  [
+    "Up to 30 listings",
+    "Your branded menu and QR",
+    "Guided handover and training",
+  ],
+];
+export function Business({ sample, send }: any) {
+  const [recurring, R] = useState(false),
+    [plan, P] = useState("Starter"),
+    [name, N] = useState(""),
+    [contact, C] = useState(""),
+    [note, G] = useState(""),
+    [busy, B] = useState(false);
+  return (
+    <main className="marketing wrap">
+      <header className="row">
+        <a href="/business">
+          <img alt="BakeFlow" width="180" src="/logo.svg" />
+        </a>
+        <nav>
+          <a href="#walkthrough">How it works</a>
+          <a href="#pricing">Pricing</a>
+          <a href="#faq">FAQ</a>
+        </nav>
+        <div className="flex">
+          <a href="/owner">Sign in</a>
+          <a className="primary" href="#request">
+            Request a demo
+          </a>
+        </div>
+      </header>
+      <section className="pitch">
+        <div>
+          <small>For independent bakers in India</small>
+          <h1>
+            More baking.
+            <br />
+            <em>Less typing.</em>
+          </h1>
+          <p>
+            Give customers a menu that answers “How much?” and brings the cake
+            details straight to WhatsApp.
+          </p>
+          <div className="flex">
+            <a className="primary" href="/">
+              Try the storefront <ArrowRight size={18} />
+            </a>
+            <a href="#pricing">From ₹799 once</a>
+          </div>
+        </div>
+        <div className="pitchPhoto">
+          <img src={sample.cover} alt="Celebration cake with fresh berries" />
+          <div>
+            <MessageCircle size={22} />
+            <div>
+              <b>Order enquiry</b>
+              <p>1 kg · Eggless · Saturday pickup</p>
+            </div>
+          </div>
+        </div>
+      </section>
+      <Walkthrough sample={sample} />
+      <section id="pricing">
+        <small>Pilot pricing</small>
+        <div className="row">
+          <h2>Choose your setup.</h2>
+          <div className="choice">
+            <button aria-pressed={!recurring} onClick={() => R(false)}>
+              One-time menu
+            </button>
+            <button aria-pressed={recurring} onClick={() => R(true)}>
+              Monthly support
+            </button>
+          </div>
+        </div>
+        <p>
+          {recurring
+            ? "Proposed support plans for an existing menu. No automatic billing or cloud dashboard included."
+            : "Every package includes a standalone menu file, WhatsApp enquiries and a QR code. Domain and hosting are separate."}
+        </p>
+        <div className="plans">
+          {[0, 1, 2].map((n) => {
+            const i = n + (recurring ? 0 : 3),
+              title = plans[i];
+            return (
+              <section key={title}>
+                <b>{title}</b>
+                <h3>
+                  {price([199, 399, 699, 799, 1499, 2999][i])}
+                  <span>{recurring ? " / month" : " once"}</span>
+                </h3>
+                {packages[i].map((x) => (
+                  <p key={x}>
+                    <Check size={17} />
+                    {x}
+                  </p>
+                ))}
+                <a href="#request" onClick={() => P(title)}>
+                  Explore {title} <ArrowRight size={16} />
+                </a>
+              </section>
+            );
+          })}
+        </div>
+      </section>
+      <section className="faq" id="faq">
+        <div>
+          <small>Questions</small>
+          <h2>Before you start</h2>
+          {[
+            [
+              "Can customers book a slot themselves?",
+              "They request a time. You decide whether to confirm. Connected menus can hide full dates based on confirmed bookings. For a standalone menu, update closed dates and export again.",
+            ],
+            [
+              "Does the app read my WhatsApp?",
+              "No. Customers review the message and send it themselves. If you use the owner workspace, paste the message to create a draft. Check the amount and availability before saving.",
+            ],
+            [
+              "Can I keep my website?",
+              "Yes. One-time packages include the website files. Publish them on your own host. WhatsApp and fresh availability require connectivity.",
+            ],
+            [
+              "Does BakeFlow take payments?",
+              "No. Collect payment using your own method and record only the amount received in your private ledger.",
+            ],
+          ].map(([q, a]) => (
+            <details key={q}>
+              <summary>{q}</summary>
+              <p>{a}</p>
+            </details>
+          ))}
+        </div>
+        <form
+          id="request"
+          onSubmit={async (e) => {
+            e.preventDefault();
+            B(true);
+            try {
+              await send("request", { name, contact, plan });
+              G("Request saved in the admin inbox.");
+              C("");
+            } catch (err) {
+              G(String(err));
+            } finally {
+              B(false);
+            }
+          }}
+        >
+          <h3>Request a demo</h3>
+          <label>
+            Bakery name
+            <input
+              value={name}
+              required
+              maxLength={120}
+              onChange={(e) => N(e.target.value)}
+            />
+          </label>
+          <label>
+            Package
+            <select
+              aria-label="Package"
+              value={plan}
+              onChange={(e) => P(e.target.value)}
+            >
+              {plans.map((x: string) => (
+                <option key={x}>{x}</option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Email or WhatsApp number
+            <input
+              value={contact}
+              maxLength={120}
+              required
+              onChange={(e) => C(e.target.value)}
+            />
+          </label>
+          <button
+            className="primary"
+            disabled={busy || !name.trim() || !contact.trim()}
+          >
+            {busy ? "Saving…" : "Request demo"}
+          </button>
+          <output role="status">{note}</output>
+          <p>
+            These details go to the platform admin for your demo. Requests over
+            30 days old are removed when the inbox is next opened.
+          </p>
+          <a
+            href={
+              "mailto:?subject=BakeFlow%20demo&body=" +
+              encodeURIComponent("I'd like to see " + plan + " for " + name)
+            }
+          >
+            Or draft an email and add a recipient
+          </a>
+        </form>
+      </section>
+      <footer>
+        <a href="/">Sample bakery</a>
+        <a href="/edit">Try the editor</a>
+        <a href="/owner">Owner sign in</a>
+      </footer>
+    </main>
+  );
+}

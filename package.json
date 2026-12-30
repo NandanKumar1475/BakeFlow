@@ -1,9 +1,9 @@
 {
   "name": "bakeflow",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Independent bakery storefront and local order management",
   "scripts": {
-    "test": "node build.mjs && node tests/check.mjs && node tests/office.mjs",
+    "test": "node build.mjs && node tests/check.mjs && node tests/office.mjs && node tests/workflow.mjs",
     "build": "node build.mjs",
     "start": "node build.mjs && node server.mjs",
     "typecheck": "tsc --noEmit --allowJs --jsx react-jsx --module esnext --moduleResolution bundler --target es2022 --skipLibCheck src/app.tsx src/style.d.ts",

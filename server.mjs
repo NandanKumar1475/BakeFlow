@@ -8,6 +8,7 @@ import {
   only,
 } from "./src/rules.mjs";
 import sharp from "sharp";
+import { serviceError, conflict, fullDates } from "./src/fulfilment.mjs";
 async function validPhotos(b, old) {
   const images = (x) =>
     [x.logo, x.cover, ...x.products.flatMap((p) => [p.pic, p.extra])].filter(
@@ -137,16 +138,23 @@ http
         }
         if (path === "/demo.json") return send(demo);
         if (path === "/sample.json") return send(JSON.parse(sample));
-        if (path.startsWith("/shop/")) {
-          let slug = path.slice(6),
+        if (path.startsWith("/shop/") || path.startsWith("/slots/")) {
+          const timesOnly = path.startsWith("/slots/");
+          let slug = path.slice(timesOnly ? 7 : 6),
             shop =
               validSlug(slug) &&
               one(
-                "SELECT profile FROM accounts WHERE slug=? AND active=1",
+                "SELECT profile,ledger FROM accounts WHERE slug=? AND active=1",
                 slug,
               );
           if (!shop) return bad("Store unavailable", 404);
           const b = JSON.parse(shop.profile);
+          b.menuVersion = digest(shop.profile);
+          if (timesOnly)
+            return send({
+              menuVersion: b.menuVersion,
+              full: fullDates(b, JSON.parse(shop.ledger).orders),
+            });
           b.products = b.products.filter((x) => x.available);
           if (b.highlight) {
             const ranking = db
@@ -158,6 +166,7 @@ http
             if (ranking.length && ranking[0].orders !== ranking[1]?.orders)
               b.bestSeller = ranking[0].name;
           }
+          b.full = fullDates(b, JSON.parse(shop.ledger).orders);
           return send(b);
         }
         if (path === "/sitemap.xml")
@@ -280,6 +289,7 @@ http
         "SELECT a.* FROM accounts a JOIN sessions s ON a.slug=s.slug WHERE s.token=? AND a.active=1",
         token,
       );
+      if (!a && path === "/session") return send(null);
       if (!a) return bad("Please sign in", 401);
       if (path === "/password") {
         if (
@@ -306,7 +316,7 @@ http
         run("DELETE FROM sessions WHERE token=?", token);
         return send({});
       }
-      if (path === "/me")
+      if (path === "/me" || path === "/session")
         return send({
           slug: a.slug,
           revision: a.revision,
@@ -318,6 +328,8 @@ http
         if (x.slug !== a.slug)
           return bad("Account changed. Reload and sign in again.", 409);
         const profile = JSON.parse(a.profile);
+        if (!x.b || serviceError(x.b))
+          return bad("Check delivery zones and booking limits.");
         if (!ledger(x.l) || !check(x.b) || !(await validPhotos(x.b, profile)))
           return bad("Check the profile, amounts, dates and images.");
         if (
@@ -326,6 +338,15 @@ http
             JSON.stringify(JSON.parse(a.ledger).stock)
         )
           return bad("Stock management is disabled", 403);
+        const limitError = conflict(
+          x.b,
+          x.l.orders,
+          JSON.parse(a.ledger).orders,
+        );
+        if (limitError) return bad(limitError, 409);
+        const refs = x.l.orders.map((o) => o.ref).filter(Boolean);
+        if (new Set(refs).size !== refs.length)
+          return bad("This enquiry is already on file.");
         if (x.revision !== a.revision)
           return bad("Changed elsewhere. Reload before editing.", 409);
         for (const k of ["custom", "allowExport", "allowStock"])
@@ -388,6 +409,7 @@ http
       if (path === "/manage") {
         if (
           !check(x.b) ||
+          serviceError(x.b) ||
           !plans.includes(x.plan) ||
           (x.expiry !== "" && !validDay(x.expiry)) ||
           !Array.isArray(x.payments) ||

@@ -1,4 +1,8 @@
-# BakeFlow
+# BakeFlow 0.2
+
+[Compare five competitors](docs/competition-v02.md) · [Run the interactive pitch](http://127.0.0.1:4321/business#walkthrough) · [Try an offline menu](docs/Demo.html)
+
+**New in this release.** Choose delivery areas and fees by PIN, check availability before choosing a cake, paste an English or Hindi BakeFlow WhatsApp message into a private draft and print an estimate. The connected menu checks booking limits before review. Independent exports rely on manually configured dates. See [the operator guide](docs/operations.md) for the full workflow.
 
 React and TypeScript storefront, local Node.js service and SQLite workspace for a bakery pilot. The standalone customer menu is the first commercial deliverable. No API account or paid service required.
 
@@ -27,6 +31,6 @@ The service binds to loopback. Do not expose it directly. Multi-user online host
 - Run npm.cmd run backup daily and before upgrades. The snapshot command uses the SQLite backup API, removes sessions from the copy and verifies database integrity. Copy the resulting data/snapshots/*.db file to encrypted offline storage. To test a restore run `node db/snapshot.mjs restore data/snapshots/FILE.db recovery-test` using your filename. The destination must be new. You can set BAKE_DATA to that recovered folder before restarting. Keep access.txt separate. For a restore stop the service, preserve the existing data directory, restore the snapshot into an empty data directory, remove stored sessions with the command below, restart and check counts and one storefront. Test on a separate copy first. Maintain retention and erasure records. Browser drafts require separate exports.
 - Clear sessions from the project directory with Node using the default path
   `node -e "new (require('node:sqlite').DatabaseSync)('data/bake.db').exec('DELETE FROM sessions')"`
-- Run npm.cmd ci, npm.cmd run typecheck, npm.cmd test, npm.cmd audit and node tests/performance.mjs after updates. Tests use Edge, temporary accounts under test-output and local ports 4319, 4337, 4329 and 9235. Keep test outputs private. Review dependency changes before applying them.
+- Run npm.cmd ci, npm.cmd run typecheck, npm.cmd test, npm.cmd audit and node tests/performance.mjs after updates. Tests use Edge, temporary accounts under test-output and local ports 4319, 4328, 4329, 4337, 4341 and 9235. Keep test outputs private. Review dependency changes before applying them.
 - Password changes are available in both dashboards. They invalidate existing sessions. Admin can also reset a bakery password. Read [security and limits](docs/operations.md) before handling names, addresses or payments.
 - See [progress and limitations](PROGRESS.md), [market and pricing](docs/market.md), [sales kit](docs/sales.md), [prospects](docs/prospects.md) and [brochure](docs/brochure.html). Photo URLs in docs/photos.txt are from [Unsplash](https://unsplash.com/license). They illustrate demo products only. Font and library notices are in docs/NOTICE.txt and included in exported HTML.
