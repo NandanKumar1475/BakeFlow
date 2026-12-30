@@ -14,7 +14,9 @@
     "test:cloud": "npm run cloud && node tests/cloud.mjs",
     "build:worker": "npm run cloud && node worker/build.mjs",
     "test:worker": "npm run build:worker && node --test tests/worker.mjs && wrangler deploy --dry-run --outdir test-output/worker",
-    "deploy:worker": "npm run build:worker && wrangler deploy"
+    "deploy:worker": "npm run build:worker && wrangler deploy",
+    "test:hosting": "node tests/hosting-live.mjs",
+    "measure:hosting": "node tests/hosting-performance.mjs"
   },
   "keywords": [],
   "author": "",

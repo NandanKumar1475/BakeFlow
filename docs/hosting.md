@@ -24,6 +24,8 @@ A manual Worker release uses `npm run deploy:worker` with an authorized Wrangler
 
 ## Verification and rollback
 
+Use `npm run test:hosting` for a read-only Edge smoke test of both production URLs. Pass browser names after `--` to expand coverage. Use `npm run measure:hosting` for the live homepage comparison. Both commands write local evidence under the ignored test-output directory. Performance runs need an idle machine. Keep them separate from functional checks.
+
 Run `npm run test:worker`, `npm run typecheck`, `node tests/cloud.mjs` and `node tests/public.mjs`. The last two use local test services and Edge. For live checks run `node tests/hosting-live.mjs msedge chrome firefox webkit` with the corresponding Playwright browsers installed. The default skips login. Keep the practice account opt-in local. `node tests/hosting-performance.mjs` records three mobile Lighthouse runs per host in `test-output`.
 
 For a bad Worker release, use Deployments in the Cloudflare dashboard or `npx wrangler rollback <known-good-version-id>` with an authorized profile. This restores code and assets. On a first release without an earlier version, direct visitors to Netlify and disable only the new Worker's workers.dev route in Settings if needed. Do not delete the Worker or alter DNS. For a bad Netlify release, use Deploys to publish a known-good production deploy. Revert the faulty source change before the next automatic build. Rolling back code does not restore or delete bakery records. Check the homepage, demo, sign-in, private-store response and logout after any rollback.
