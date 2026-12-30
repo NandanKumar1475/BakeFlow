@@ -18,9 +18,10 @@ An English and Hindi ₹1,575 test enquiry was generated locally. Import created
 
 ## Public demo
 
-- Ran `npm.cmd run netlify` and `node tests/public.mjs`. The public bundle contained 19 files. A simulated 390 × 844 Edge session followed the homepage link, priced a 1 kg Belgian Chocolate birthday cake at ₹1,450, and reached the disabled WhatsApp preview with sample details. The test uses the deployment's content security policy on port 4362.
+- Ran `npm.cmd run netlify` and `node tests/public.mjs`. The 20-file bundle includes a static Netlify form definition. Local Edge checks covered widths 320, 390, 768 and 1440, package selection, invalid input, field matching, encoded data, a simulated 503, retry without data loss and success. At 390 × 844 the sample bakery priced a 1 kg Belgian Chocolate birthday cake at ₹1,450 and reached the disabled WhatsApp preview. The test uses the deployment's content security policy on port 4362.
+- Selected Starter via the live pricing link and sent one labelled internal enquiry. The public page confirmed submission, Netlify listed it as verified and the business Gmail inbox received the matching bakery name, email, package and message.
 - Verified the [live homepage](https://bakeflowindia.netlify.app/) and [sample bakery](https://bakeflowindia.netlify.app/demo/) with signed-out HTTP requests. Both returned 200 and the deployed scripts, stylesheet, logo, share image and cover matched the local build. The editor, owner and admin paths returned 404. Checked the live storefront link and ₹1,450 price in the browser.
-- Verified both QR image patterns against the corresponding public URLs. A physical phone scan still needs testing.
+- Verified the homepage, sample bakery and website enquiry QR image patterns against the corresponding public URLs. A physical phone scan still needs testing.
 
 ## Coverage
 

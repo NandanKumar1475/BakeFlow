@@ -23,14 +23,14 @@ In /admin create a client with a unique lowercase ID and a strong temporary pass
 
 ### Live BakeFlow demo
 
-[BakeFlow India](https://bakeflowindia.netlify.app/) · [Butter & Bloom sample bakery](https://bakeflowindia.netlify.app/demo/) · [Homepage QR](docs/BakeFlow-QR.png) · [Bakery QR](docs/BakeFlow-Demo-QR.png)
+[BakeFlow India](https://bakeflowindia.netlify.app/) · [Butter & Bloom sample bakery](https://bakeflowindia.netlify.app/demo/) · [Homepage QR](docs/BakeFlow-QR.png) · [Bakery QR](docs/BakeFlow-Demo-QR.png) · [Website enquiry QR](docs/BakeFlow-Enquiry-QR.png)
 
-The public site uses a manual upload on Netlify Free. Visitors can browse sample prices and preview an enquiry. The WhatsApp destination is blank. The demo collects no leads, accepts no orders or payments and has no connection to the local database. Keep using the local links above for the editor, owner and admin tools.
+The [website enquiry form](https://bakeflowindia.netlify.app/#request) accepts real requests for a bakery website. Netlify stores them in the [private submissions inbox](https://app.netlify.com/projects/bakeflowindia/manage/forms/submissions) and emails the BakeFlow business inbox. The sample bakery has a blank WhatsApp destination and accepts no real cake orders or payments. The editor, owner and admin tools still run locally. See [handling enquiries](docs/operations.md#website-enquiries) for follow-up.
 
 1. Run `npm.cmd run netlify` from the project folder. It creates `netlify-public/` and `BakeFlow-Netlify.zip` from the bundled sample. The build checks the sample contact fields and rejects unexpected files in the output folder.
 2. Run `node tests/public.mjs` with Edge installed to check the demo at mobile width. Keep a copy of the last working public ZIP before publishing a replacement.
 3. To release an approved update, upload only `BakeFlow-Netlify.zip` to the existing **bakeflowindia** app in [Netlify](https://app.netlify.com/teams/bakeflow/projects). Git commits and local edits do not update the live site automatically. Check the free credit balance first.
-4. Open both public links in a signed-out window. Check the menu, pricing and disabled message preview. If the address changes, replace both QR images before sharing them again.
+4. Open both public links in a signed-out window. Check the menu, pricing and disabled cake message preview. Check that Netlify Forms lists `website-enquiry`. Keep form detection enabled and include `__forms.html` when publishing. The notification recipient is configured privately under Forms → Notifications. If the address changes, replace the affected QR images before sharing them again.
 
 ### Client storefronts
 

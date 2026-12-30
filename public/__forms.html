@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex" />
+    <title>BakeFlow enquiry form definition</title>
+  </head>
+  <body>
+    <!-- Netlify scans this static copy at deploy time. Keep fields in sync with WebsiteEnquiry. -->
+    <form
+      name="website-enquiry"
+      method="post"
+      data-netlify="true"
+      netlify-honeypot="bot-field"
+      hidden
+    >
+      <input type="hidden" name="form-name" value="website-enquiry" />
+      <input type="text" name="bakery" />
+      <input type="email" name="email" />
+      <select name="package">
+        <option>Help me choose</option>
+      </select>
+      <textarea name="message"></textarea>
+      <input name="bot-field" />
+    </form>
+    <a href="/#request">Enquire about a bakery website</a>
+  </body>
+</html>

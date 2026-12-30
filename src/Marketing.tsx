@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
   ArrowRight,
   Check,
@@ -155,9 +155,167 @@ const packages = [
     "Guided handover and training",
   ],
 ];
+const rates = [199, 399, 699, 799, 1499, 2999];
+const undecided = "Help me choose";
+
+function WebsiteEnquiry({
+  plan,
+  selectPlan,
+}: {
+  plan: string;
+  selectPlan: (value: string) => void;
+}) {
+  const [status, setStatus] = useState<"idle" | "busy" | "sent" | "error">(
+    "idle",
+  );
+  const busy = status === "busy";
+  const panel = useRef<HTMLElement>(null);
+  const success = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    if (location.hash === "#request")
+      panel.current?.scrollIntoView({ behavior: "instant" });
+  }, []);
+  useEffect(() => {
+    if (status === "sent") success.current?.focus();
+  }, [status]);
+
+  async function submit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (busy) return;
+    const fields = new FormData(event.currentTarget);
+    if (fields.get("bot-field")) return;
+    const body = new URLSearchParams();
+    fields.forEach((value, name) => body.append(name, String(value).trim()));
+    setStatus("busy");
+    try {
+      const response = await fetch("/", {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body,
+        signal: AbortSignal.timeout(20000),
+      });
+      if (!response.ok) throw new Error("Enquiry submission failed");
+      setStatus("sent");
+    } catch {
+      setStatus("error");
+    }
+  }
+  return (
+    <section
+      ref={panel}
+      id="request"
+      className="websiteLead"
+      aria-labelledby="enquiryTitle"
+    >
+      {status === "sent" ? (
+        <div className="enquirySuccess" role="status">
+          <Check size={32} aria-hidden="true" />
+          <h3 ref={success} id="enquiryTitle" tabIndex={-1}>
+            Enquiry sent
+          </h3>
+          <p>
+            Thanks for telling us about your bakery. We’ll reply by email with
+            the next steps.
+          </p>
+          <a className="primary" href="/demo/">
+            Explore the sample bakery <ArrowRight size={18} />
+          </a>
+        </div>
+      ) : (
+        <form
+          name="website-enquiry"
+          method="post"
+          action="/"
+          onSubmit={submit}
+          aria-busy={busy}
+        >
+          <input type="hidden" name="form-name" value="website-enquiry" />
+          <div hidden>
+            <label>
+              Leave this blank
+              <input name="bot-field" tabIndex={-1} autoComplete="off" />
+            </label>
+          </div>
+          <small>Free enquiry</small>
+          <h3 id="enquiryTitle">Get your bakery website</h3>
+          <p className="leadIntro">
+            Tell us about your menu. We’ll suggest a setup and send you a quote
+            by email.
+          </p>
+          <fieldset disabled={busy}>
+            <label>
+              Bakery name
+              <input
+                name="bakery"
+                autoComplete="organization"
+                placeholder="Your bakery or brand"
+                required
+                maxLength={100}
+                pattern=".*\S.*"
+                title="Enter the name of your bakery"
+              />
+            </label>
+            <label>
+              Reply email
+              <input
+                type="email"
+                name="email"
+                autoComplete="email"
+                required
+                maxLength={254}
+                placeholder="you@example.com"
+                pattern=".+@.+\..+"
+                title="Enter your full email address"
+              />
+            </label>
+            <label>
+              Package
+              <select
+                name="package"
+                value={plan}
+                onChange={(e) => selectPlan(e.target.value)}
+              >
+                <option>{undecided}</option>
+                {[3, 4, 5, 0, 1, 2].map((i) => (
+                  <option key={i} value={plans[i]}>
+                    {plans[i]} · {price(rates[i])}{" "}
+                    {i < 3 ? "per month" : "once"}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              Message <span>(optional)</span>
+              <textarea
+                name="message"
+                rows={3}
+                maxLength={750}
+                placeholder="How many items do you sell? What would you like customers to do on your site?"
+              />
+            </label>
+          </fieldset>
+          <p>
+            Netlify stores your enquiry and emails it to BakeFlow so we can
+            reply. Please leave out customer and payment details.
+          </p>
+          {status === "error" && (
+            <p role="alert">
+              We couldn’t confirm delivery. Your details are still here. Check
+              your connection and try again.
+            </p>
+          )}
+          <button type="submit" className="primary" disabled={busy}>
+            {busy ? "Sending…" : "Send enquiry"} <ArrowRight size={18} />
+          </button>
+        </form>
+      )}
+    </section>
+  );
+}
+
 export function Business({ sample, send, publicDemo = false }: any) {
   const [recurring, R] = useState(false),
-    [plan, P] = useState("Starter"),
+    [plan, P] = useState(publicDemo ? undecided : "Starter"),
     [name, N] = useState(""),
     [contact, C] = useState(""),
     [note, G] = useState(""),
@@ -175,8 +333,8 @@ export function Business({ sample, send, publicDemo = false }: any) {
         </nav>
         <div className="flex">
           {!publicDemo && <a href="/owner">Sign in</a>}
-          <a className="primary" href={publicDemo ? "/demo/" : "#request"}>
-            {publicDemo ? "Open demo" : "Request a demo"}
+          <a className="primary" href="#request">
+            {publicDemo ? "Get started" : "Request a demo"}
           </a>
         </div>
       </header>
@@ -193,11 +351,21 @@ export function Business({ sample, send, publicDemo = false }: any) {
             details straight to WhatsApp.
           </p>
           <div className="flex">
-            <a className="primary" href={publicDemo ? "/demo/" : "/"}>
-              Try the storefront <ArrowRight size={18} />
+            <a className="primary" href={publicDemo ? "#request" : "/"}>
+              {publicDemo ? "Get Your Bakery Website" : "Try the storefront"}{" "}
+              <ArrowRight size={18} />
             </a>
-            <a href="#pricing">From ₹799 once</a>
+            {publicDemo ? (
+              <a href="/demo/">Try the storefront</a>
+            ) : (
+              <a href="#pricing">From ₹799 once</a>
+            )}
           </div>
+          {publicDemo && (
+            <a href="#pricing" className="leadRates">
+              From ₹799 once · View pricing
+            </a>
+          )}
         </div>
         <div className="pitchPhoto">
           <img src={sample.cover} alt="Celebration cake with fresh berries" />
@@ -237,7 +405,7 @@ export function Business({ sample, send, publicDemo = false }: any) {
               <section key={title}>
                 <b>{title}</b>
                 <h3>
-                  {price([199, 399, 699, 799, 1499, 2999][i])}
+                  {price(rates[i])}
                   <span>{recurring ? " / month" : " once"}</span>
                 </h3>
                 {packages[i].map((x) => (
@@ -247,7 +415,8 @@ export function Business({ sample, send, publicDemo = false }: any) {
                   </p>
                 ))}
                 <a href="#request" onClick={() => P(title)}>
-                  Explore {title} <ArrowRight size={16} />
+                  {publicDemo ? "Enquire about" : "Explore"} {title}{" "}
+                  <ArrowRight size={16} />
                 </a>
               </section>
             );
@@ -283,18 +452,7 @@ export function Business({ sample, send, publicDemo = false }: any) {
           ))}
         </div>
         {publicDemo ? (
-          <section id="request" className="demoInvite">
-            <small>Sample storefront</small>
-            <h3>Try a cake enquiry</h3>
-            <p>
-              See how the {plan} menu works. Choose a cake, check the price and
-              preview the WhatsApp message. Use sample details. This demo takes
-              no orders or payments.
-            </p>
-            <a className="primary" href="/demo/">
-              Open Butter &amp; Bloom <ArrowRight size={17} />
-            </a>
-          </section>
+          <WebsiteEnquiry plan={plan} selectPlan={P} />
         ) : (
           <form
             id="request"

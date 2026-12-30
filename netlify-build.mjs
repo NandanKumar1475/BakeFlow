@@ -20,6 +20,7 @@ files["share.jpg"] = await sharp(files["images/0.webp"])
   .jpeg()
   .toBuffer();
 files["logo.svg"] = fs.readFileSync("docs/logo.svg");
+files["__forms.html"] = fs.readFileSync("public/__forms.html");
 files["main.js"] = fs.readFileSync("dist/app.js");
 files["style.css"] = fs.readFileSync("dist/app.css");
 files["sample.js"] = Buffer.from(
@@ -30,7 +31,7 @@ files["_headers"] = Buffer.from(`/*
   X-Content-Type-Options: nosniff
   Referrer-Policy: no-referrer
   X-Frame-Options: DENY
-  Content-Security-Policy: default-src 'self'; img-src 'self' data:; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; object-src 'none'; form-action 'none'
+  Content-Security-Policy: default-src 'self'; img-src 'self' data:; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; object-src 'none'; form-action 'self'
 /images/*
   Cache-Control: public, max-age=3600
 `);

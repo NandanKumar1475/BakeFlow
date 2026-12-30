@@ -2,7 +2,7 @@
 
 ## Latest changes
 
-- Published [BakeFlow India](https://bakeflowindia.netlify.app/) and the [sample bakery](https://bakeflowindia.netlify.app/demo/) on Netlify Free. A manual upload contains the static sales page and sample menu. The editor, dashboards, demo requests, database and client records remain local. See the [deployment guide](README.md#live-bakeflow-demo) for updates and QR files.
+- Published the [website enquiry form](https://bakeflowindia.netlify.app/#request) on Netlify Free. Verified a labelled internal test in the [private Netlify inbox](https://app.netlify.com/projects/bakeflowindia/manage/forms/submissions) and in the business Gmail inbox. Review submissions received before email alerts were enabled in Netlify. The [sample bakery](https://bakeflowindia.netlify.app/demo/) still only previews cake messages. The dashboards, editor, demo requests made on localhost and SQLite records stay local. See the [deployment guide](README.md#live-bakeflow-demo) for updates and QR files.
 - See [the updated five-product comparison](docs/competition-v02.md). The strongest Indian alternatives already include order and payment tools. The pilot offer focuses on a done-for-you storefront, file ownership and a shorter WhatsApp workflow.
 - Added delivery zones, early time planning, persistent bag shortcut, connected capacity checks, English and Hindi enquiry import, duplicate checks, order filters, a printable estimate and a refreshed sales walkthrough.
 - The application uses the existing database schema and supports earlier profiles. Existing account settings default to no booking limits and flat-rate delivery until changed.

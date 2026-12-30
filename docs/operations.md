@@ -1,4 +1,13 @@
-# Operating the local pilot
+# Operating BakeFlow
+
+## Website enquiries
+
+Use the [public enquiry link](https://bakeflowindia.netlify.app/#request) for bakery website quotes. The package links select the requested plan. The form collects a bakery name, a reply email, the package or “Help me choose” and an optional message. A website request creates no order or subscription.
+
+1. Open the [private Netlify submissions inbox](https://app.netlify.com/projects/bakeflowindia/manage/forms/submissions) and select **website-enquiry**. Review both verified messages and potential spam. Ignore the labelled BakeFlow internal delivery check.
+2. New verified submissions trigger an email with a subject beginning “BakeFlow | New bakery website enquiry”. Review earlier submissions directly in Netlify. Check the supplied reply address before responding. Quotes and replies are manual.
+3. Keep contact information private. Use it only to handle the enquiry. Review and remove data you no longer need from both Netlify and Gmail. The local demo inbox's 30-day cleanup does not cover these copies.
+4. If notifications stop, check Forms → Notifications and Gmail spam. A notification should target the business inbox for this form only. Keep the field names in `public/__forms.html` and `src/Marketing.tsx` aligned. Run `npm.cmd run netlify` and `node tests/public.mjs` before publishing an update. The automated test uses a local receiver.
 
 ## Roles and privacy
 

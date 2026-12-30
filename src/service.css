@@ -724,7 +724,7 @@ textarea {
   }
 }
 @media (max-width: 370px) {
-  .marketing header .flex > a:first-child {
+  .marketing header .flex > a:first-child:not(:only-child) {
     display: none;
   }
   .marketing .choice button {
@@ -732,13 +732,66 @@ textarea {
     font-size: 12px;
   }
 }
-.demoInvite {
-  padding: 30px;
-  border-radius: 20px;
+.leadRates {
+  display: inline-block;
+  margin-top: 14px;
+  color: var(--muted);
+  font-size: 14px;
+}
+.websiteLead {
+  scroll-margin-top: 24px;
+  min-width: 0;
+}
+.websiteLead fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+.websiteLead small {
+  margin-bottom: 10px;
+}
+.websiteLead h3 {
+  font-size: clamp(28px, 3vw, 38px);
+  margin-bottom: 10px;
+}
+.websiteLead form .leadIntro {
+  font-size: 16px;
+  margin: 0 0 12px;
+  color: var(--ink);
+}
+.websiteLead form p {
+  margin: 8px 0 0;
+}
+.websiteLead label > span {
+  color: var(--muted);
+  font-weight: 400;
+}
+.websiteLead fieldset :is(input, select, textarea) {
+  margin-top: 5px;
+  border-color: #cdb8b1;
+}
+.websiteLead form [role="alert"] {
+  font-size: 15px;
+  color: var(--accent);
+  font-weight: 600;
+}
+.websiteLead .primary:disabled {
+  cursor: wait;
+}
+.enquirySuccess {
+  border-radius: 22px;
+  padding: clamp(18px, 4vw, 32px);
   background: var(--soft);
 }
-.demoInvite h3 {
-  margin: 14px 0;
+.enquirySuccess > svg {
+  color: #235d43;
+  margin-bottom: 12px;
+}
+.marketing .plans > section:first-child a:hover {
+  color: white;
+  background: transparent;
+  text-decoration: underline;
 }
 .demoBar {
   background: var(--soft);

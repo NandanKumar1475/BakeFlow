@@ -330,6 +330,7 @@ function Shop({ b: initial, publicDemo = false }: any) {
           <div className="demoBar">
             <a href="/">← BakeFlow</a>
             <span>Demo only · Use sample details</span>
+            <a href="/#request">Get your own website →</a>
           </div>
         )}
         <header className="wrap row">
