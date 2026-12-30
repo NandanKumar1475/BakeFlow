@@ -18,3 +18,8 @@ netlify-public/
 .netlify/
 cloud-public/
 cloud-functions/
+worker-public/
+.wrangler/
+.dev.vars*
+.env.*
+!.env.example

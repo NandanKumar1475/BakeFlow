@@ -11,7 +11,9 @@ import {
 import { today } from "./Management";
 export const cloud = !!(window as any).bakeCloud;
 export const endpoint = (op: string, id = "") =>
-  "/.netlify/functions/workspace?op=" +
+  ((window as any).bakeWorker
+    ? "/api/workspace?op="
+    : "/.netlify/functions/workspace?op=") +
   encodeURIComponent(op) +
   (id ? "&id=" + encodeURIComponent(id) : "");
 const rupees = (v: number) =>

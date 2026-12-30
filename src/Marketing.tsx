@@ -188,12 +188,15 @@ function WebsiteEnquiry({
     fields.forEach((value, name) => body.append(name, String(value).trim()));
     setStatus("busy");
     try {
-      const response = await fetch("/", {
-        method: "POST",
-        headers: { "Content-Type": "application/x-www-form-urlencoded" },
-        body,
-        signal: AbortSignal.timeout(20000),
-      });
+      const response = await fetch(
+        (window as any).bakeWorker ? "/api/enquiry" : "/",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded" },
+          body,
+          signal: AbortSignal.timeout(20000),
+        },
+      );
       if (!response.ok) throw new Error("Enquiry submission failed");
       setStatus("sent");
     } catch {
