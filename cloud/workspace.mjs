@@ -1,0 +1,340 @@
+import {
+  demand,
+  digest,
+  hash,
+  matches,
+  newAccount,
+  Problem,
+  publicData,
+  random,
+  strong,
+  summary,
+  today,
+  updateAccount,
+  validId,
+} from "./accounts.mjs";
+import { str } from "../src/rules.mjs";
+import { billing, processWebhook, canBill } from "./subscriptions.mjs";
+const json = { type: "json" };
+const record = (id) => (id === "admin" ? "platform-admin" : "shops/" + id);
+const maxSize = 3850000;
+const fail = "Changed elsewhere. Reload before editing.";
+async function write(store, a, etag) {
+  const data = JSON.stringify(a);
+  demand(
+    Buffer.byteLength(data) <= maxSize,
+    "Workspace storage full. Back up and reduce photos or archive old records.",
+    413,
+  );
+  const { modified } = await store.set(
+    record(a.slug),
+    data,
+    etag ? { onlyIfMatch: etag } : { onlyIfNew: true },
+  );
+  demand(
+    modified,
+    etag ? fail : "This bakery ID is taken. Try another one.",
+    409,
+  );
+}
+async function limit(store, ip, kind, cap) {
+  // Bound the number of counters and store no raw IP addresses.
+  const key = "limits/" + kind + "/" + digest(ip).slice(0, 5);
+  for (let i = 0; i < 3; i++) {
+    const row = await store.getWithMetadata(key, json),
+      now = Date.now();
+    const value = row?.data.end > now ? row.data : { n: 0, end: now + 60000 };
+    demand(++value.n <= cap, "Please wait a minute before trying again.", 429);
+    if (
+      (
+        await store.setJSON(
+          key,
+          value,
+          row ? { onlyIfMatch: row.etag } : { onlyIfNew: true },
+        )
+      ).modified
+    )
+      return;
+  }
+  throw new Problem("Try again shortly.", 429);
+}
+export async function workspace(
+  req,
+  { store, base, ip, origin, env = {}, fetcher = fetch },
+) {
+  const url = new URL(req.url);
+  const op = url.searchParams.get("op");
+  const headers = new Headers({
+    "Content-Type": "application/json; charset=utf-8",
+    "Cache-Control": "private, no-store",
+    "X-Content-Type-Options": "nosniff",
+    "Referrer-Policy": "no-referrer",
+  });
+  const reply = (data = {}, status = 200) =>
+    new Response(JSON.stringify(data), { status, headers });
+  const cookie = (value, age) =>
+    headers.set(
+      "Set-Cookie",
+      "__Host-bf=" +
+        value +
+        "; Path=/; Max-Age=" +
+        age +
+        "; SameSite=Strict; Secure; HttpOnly",
+    );
+  const read = (slug) => store.getWithMetadata(record(slug), json);
+  try {
+    demand(url.origin === origin, "Use the production site.", 403);
+    if (req.method === "GET") {
+      const id = url.searchParams.get("id");
+      demand(
+        ["shop", "slots"].includes(op) && validId(id),
+        "Store unavailable",
+        404,
+      );
+      return reply(publicData((await read(id))?.data, op === "slots"));
+    }
+    demand(
+      req.method === "POST" &&
+        req.headers.get("content-type")?.split(";")[0] === "application/json",
+      "Unsupported request.",
+      415,
+    );
+    if (op !== "webhook")
+      demand(req.headers.get("origin") === origin, "Origin rejected.", 403);
+    const text = await req.text();
+    demand(
+      Buffer.byteLength(text) <=
+        (["save", "manage"].includes(op) ? 4200000 : 64000),
+      "Please reduce the image sizes.",
+      413,
+    );
+    if (op === "webhook")
+      return reply(
+        await processWebhook({
+          req,
+          text,
+          env,
+          read,
+          save: (a, etag) => write(store, a, etag),
+        }),
+      );
+    let x;
+    try {
+      x = JSON.parse(text);
+    } catch {
+      throw new Problem("Invalid JSON.");
+    }
+    demand(x && typeof x === "object" && !Array.isArray(x));
+    const now = Date.now();
+    const [id, token] = (
+      req.headers
+        .get("cookie")
+        ?.match(
+          /(?:^|;\s*)__Host-bf=([a-z0-9-]+\.[a-zA-Z0-9_-]{43})(?:;|$)/,
+        )?.[1] || ""
+    ).split(".");
+    const issue = (a) => {
+      const raw = random();
+      a.sessions = [
+        ...a.sessions
+          .filter((s) => s.until > now && s.key !== digest(token || ""))
+          .slice(-4),
+        { key: digest(raw), until: now + 28800000 },
+      ];
+      cookie(a.slug + "." + raw, 28800);
+    };
+    if (op === "register") {
+      await limit(store, ip, "register", 3);
+      demand(
+        str(x.city, 80) && x.city.trim() && x.consent === true,
+        "Enter a city and accept the privacy notice.",
+      );
+      const a = await newAccount(x, base);
+      const recovery = random();
+      a.recovery = digest(recovery);
+      issue(a);
+      await write(store, a);
+      return reply({ recovery });
+    }
+    if (op === "recover") {
+      await limit(store, ip, "recover", 5);
+      demand(validId(x.slug) && str(x.code, 100) && x.code);
+      const row = await read(x.slug);
+      demand(
+        row?.data.recovery === digest(x.code.trim()) && row.data.active,
+        "Invalid recovery details.",
+        401,
+      );
+      strong(x.password);
+      const a = row.data,
+        recovery = random();
+      a.secret = await hash(x.password);
+      a.recovery = digest(recovery);
+      a.sessions = [];
+      a.revision++;
+      issue(a);
+      await write(store, a, row.etag);
+      return reply({ recovery });
+    }
+    if (op === "login") {
+      await limit(store, ip, "login", 10);
+      demand(
+        (x.slug === "admin" || validId(x.slug)) && str(x.password, 128),
+        "Check your account ID and password.",
+        401,
+      );
+      const row = await read(x.slug);
+      const ok = await matches(x.password, row?.data.secret);
+      demand(ok && row.data.active, "Invalid login or inactive account.", 401);
+      issue(row.data);
+      await write(store, row.data, row.etag);
+      return reply({ slug: x.slug });
+    }
+    const current = id === "admin" || validId(id) ? await read(id) : null;
+    const a = current?.data;
+    const valid =
+      a?.active &&
+      a.sessions.some((s) => s.until > now && s.key === digest(token));
+    if (op === "session" && !valid) return reply(null);
+    if (op === "logout") {
+      cookie("", 0);
+      if (valid) {
+        a.sessions = a.sessions.filter((s) => s.key !== digest(token));
+        await write(store, a, current.etag);
+      }
+      return reply();
+    }
+    demand(valid, "Please sign in again.", 401);
+    const admin = id === "admin";
+    if (op === "me" || op === "session")
+      return reply(
+        admin
+          ? { slug: id }
+          : {
+              ...summary(a),
+              b: a.b,
+              l: a.l,
+              billing: canBill(env, a),
+              subscriptionUrl:
+                a.subscription?.status === "created"
+                  ? a.subscription.url
+                  : undefined,
+            },
+      );
+    if (op === "password") {
+      await limit(store, ip, "password", 5);
+      strong(x.next);
+      demand(
+        str(x.current, 128) &&
+          x.current !== x.next &&
+          (await matches(x.current, a.secret)),
+        "Check your current password and choose a different one.",
+      );
+      a.secret = await hash(x.next);
+      a.sessions = [];
+      a.revision++;
+      await write(store, a, current.etag);
+      cookie("", 0);
+      return reply();
+    }
+    if (!admin) {
+      const save = () => write(store, a, current.etag);
+      if (op === "save") {
+        updateAccount(a, x);
+        await save();
+        return reply(summary(a));
+      }
+      if (op === "publish") {
+        demand(
+          x.slug === id &&
+            x.revision === a.revision &&
+            typeof x.publish === "boolean",
+          fail,
+          409,
+        );
+        if (x.publish) {
+          demand(a.approved, "Publishing requires approval from BakeFlow.");
+          demand(
+            !a.expiry || a.expiry >= today(),
+            "Your plan has expired. Arrange renewal before publishing.",
+          );
+          demand(
+            a.b.products.some((p) => p.available) && a.b.phone,
+            "Add an available item and a WhatsApp number in Store first.",
+          );
+        }
+        a.published = x.publish;
+        a.revision++;
+        await save();
+        return reply(summary(a));
+      }
+      if (op === "subscribe" || op === "cancel-subscription") {
+        await limit(store, ip, "subscriptions", 4);
+        demand(
+          a.revision === x.revision && id === x.slug && x.accept === true,
+          fail,
+          409,
+        );
+        return reply(await billing({ op, a, env, fetcher, store, save }));
+      }
+      throw new Problem("Admin access required.", 403);
+    }
+    if (op === "clients") {
+      const list = (await store.list()).blobs.filter(
+        ({ key }) => key.startsWith("shops/") && validId(key.slice(6)),
+      );
+      const accounts = [];
+      for (let i = 0; i < list.length; i += 5) {
+        const rows = await Promise.all(
+          list.slice(i, i + 5).map((r) => store.get(r.key, json)),
+        );
+        for (const item of rows)
+          if (item)
+            accounts.push({
+              ...summary(item),
+              b: { name: item.b.name, city: item.b.city },
+            });
+      }
+      return reply(
+        accounts.sort(
+          (a, b) =>
+            Number(a.approved) - Number(b.approved) ||
+            a.slug.localeCompare(b.slug),
+        ),
+      );
+    }
+    demand(validId(x.slug), "Check the bakery ID.");
+    if (op === "create") {
+      await write(store, await newAccount(x, base, true));
+      return reply();
+    }
+    const target = await read(x.slug);
+    demand(target, "Unknown bakery.", 404);
+    const client = target.data;
+    if (op === "client") return reply({ ...summary(client), b: client.b });
+    demand(x.revision === client.revision, fail, 409);
+    if (op === "manage") updateAccount(client, x, true);
+    else if (op === "reset") {
+      strong(x.password);
+      client.secret = await hash(x.password);
+      client.sessions = [];
+      delete client.recovery;
+      client.revision++;
+    } else throw new Problem("Unknown action.", 404);
+    await write(store, client, target.etag);
+    return reply();
+  } catch (error) {
+    headers.delete("Set-Cookie");
+    if (error instanceof Problem)
+      return reply({ error: error.message }, error.status);
+    console.error(
+      "BakeFlow workspace request failed",
+      error?.name,
+      error?.status || "",
+    );
+    return reply(
+      { error: "Could not finish that request. Please retry." },
+      503,
+    );
+  }
+}

@@ -1,12 +1,12 @@
-# BakeFlow 0.2
+# BakeFlow 0.3 · Hosted pilot
 
-[Compare five competitors](docs/competition-v02.md) · [Run the interactive pitch](http://127.0.0.1:4321/business#walkthrough) · [Try an offline menu](docs/Demo.html)
+[Live site](https://bakeflowindia.netlify.app/) · [Register](https://bakeflowindia.netlify.app/register) · [Owner](https://bakeflowindia.netlify.app/owner) · [Admin](https://bakeflowindia.netlify.app/admin) · [Market comparison](docs/market-cloud.md) · [Try an offline menu](docs/Demo.html)
 
-**New in this release.** Choose delivery areas and fees by PIN, check availability before choosing a cake, paste an English or Hindi BakeFlow WhatsApp message into a private draft and print an estimate. The connected menu checks booking limits before review. Independent exports rely on manually configured dates. See [the operator guide](docs/operations.md) for the full workflow.
+**Start with the [hosted workspace guide](docs/cloud.md).** It covers your first sign-in, onboarding, publishing, backups, limits, deployments and billing. Netlify Functions and Blobs now support private registration, owner recovery, admin approval, unique menu URLs, expiry and payment records. Independent bakers can request UPI advances, save backups and export calendar alerts. Automatic charging is disabled. See [testing](docs/testing.md) for the checks and limitations.
 
-React and TypeScript storefront, local Node.js service and SQLite workspace for a bakery pilot. The standalone customer menu is the first commercial deliverable. No API account or paid service required.
+The Windows application uses an independent local SQLite workspace. Its users and data do not automatically appear online. The downloadable customer menu also runs independently.
 
-## Windows
+## Windows local pilot
 
 1. Extract the ZIP to its own folder. Install Node.js 24 LTS or newer with npm if missing. Tested here with Node 26 and Edge.
 2. Double-click **Start-BakeFlow.cmd**. Keep its console open. First installation needs internet. Alternatively run npm ci and npm start from PowerShell using npm.cmd.
@@ -21,24 +21,24 @@ In /admin create a client with a unique lowercase ID and a strong temporary pass
 
 ## Deployment
 
-### Live BakeFlow demo
+### Hosted BakeFlow
 
 [BakeFlow India](https://bakeflowindia.netlify.app/) · [Butter & Bloom sample bakery](https://bakeflowindia.netlify.app/demo/) · [Homepage QR](docs/BakeFlow-QR.png) · [Bakery QR](docs/BakeFlow-Demo-QR.png) · [Website enquiry QR](docs/BakeFlow-Enquiry-QR.png)
 
-The [website enquiry form](https://bakeflowindia.netlify.app/#request) accepts real requests for a bakery website. Netlify stores them in the [private submissions inbox](https://app.netlify.com/projects/bakeflowindia/manage/forms/submissions) and emails the BakeFlow business inbox. The sample bakery has a blank WhatsApp destination and accepts no real cake orders or payments. The editor, owner and admin tools still run locally. See [handling enquiries](docs/operations.md#website-enquiries) for follow-up.
+The [website enquiry form](https://bakeflowindia.netlify.app/#request) accepts real requests for a bakery website. Netlify stores them in the [private submissions inbox](https://app.netlify.com/projects/bakeflowindia/manage/forms/submissions) and emails the BakeFlow business inbox. The public sample has a blank WhatsApp destination and accepts no real cake orders or payments. See [handling enquiries](docs/operations.md#website-enquiries) for follow-up.
 
-1. Run `npm.cmd run netlify` from the project folder. It creates `netlify-public/` and `BakeFlow-Netlify.zip` from the bundled sample. The build checks the sample contact fields and rejects unexpected files in the output folder.
-2. Run `node tests/public.mjs` with Edge installed to check the demo at mobile width. Keep a copy of the last working public ZIP before publishing a replacement.
-3. To release an approved update, upload only `BakeFlow-Netlify.zip` to the existing **bakeflowindia** app in [Netlify](https://app.netlify.com/teams/bakeflow/projects). Git commits and local edits do not update the live site automatically. Check the free credit balance first.
+1. Run `npm.cmd run test:cloud` to prepare the site and server function, then test the workspace against Netlify’s local storage emulator.
+2. Run `node tests/public.mjs` with Edge installed to check the demo and enquiry form.
+3. Follow the [release procedure](docs/cloud.md#repeatable-releases) to publish both cloud folders together. The older `BakeFlow-Netlify.zip` contains the static demo only. Uploading it to the production site would remove the live backend. Local edits and Git commits do not automatically update the site.
 4. Open both public links in a signed-out window. Check the menu, pricing and disabled cake message preview. Check that Netlify Forms lists `website-enquiry`. Keep form detection enabled and include `__forms.html` when publishing. The notification recipient is configured privately under Forms → Notifications. If the address changes, replace the affected QR images before sharing them again.
 
 ### Client storefronts
 
 For an approved standalone pilot, extract the editor’s storefront.zip to its own folder with index.html at the root, or place just the one-file HTML export in a new folder. Never deploy the full source ZIP. The site package assumes a dedicated domain or subdomain. Serve it over HTTPS, open it online first and use the browser installation option if offered. A previously loaded device may still display a cached menu offline. In a client-owned [Netlify Free account](https://www.netlify.com/solutions/web-applications/) use manual deploy for that folder after permission. Commercial use is allowed within [plan limits](https://docs.netlify.com/manage/billing/billing-for-credit-based-plans/credit-based-pricing-plans/). Research snapshot showed 300 monthly credits, hard cap, no auto-recharge, 15 credits per published production deploy and 20 per GB bandwidth plus other metered usage. Check the dashboard and current terms before launch. Use the free subdomain. Verify HTTPS, phone, mobile layout and QR, then keep a previous export for rollback. Never upload this project, database, .env, test files or account list to static hosting.
 
-The service binds to loopback. Do not expose it directly. Multi-user online hosting is outside this pilot. Before deploying it use a managed persistent host with TLS reverse proxy, strict body and request limits, protected secrets, monitoring, tested encrypted backups and independent security review. Configure PUBLIC_ORIGIN for the external HTTPS origin. There is no verified zero-cost hosted backend included.
+The local service binds to loopback. Keep it private. The online release uses a separate server-side function and Netlify-managed storage.
 
-## Operations and recovery
+## Local operations and recovery
 
 - db/001.sql is the idempotent startup migration. Access is enforced by the server using the session account, parameterised queries and a single account row per bakery. SQLite has no external user access here. No PostgreSQL RLS. The profile is public, the ledger private. Session tokens are hashed and expire after eight hours. Passwords use salted scrypt. Uploaded photos are resized in the browser and stored as WebP data URLs.
 - Run npm.cmd run backup daily and before upgrades. The snapshot command uses the SQLite backup API, removes sessions from the copy and verifies database integrity. Copy the resulting data/snapshots/*.db file to encrypted offline storage. To test a restore run `node db/snapshot.mjs restore data/snapshots/FILE.db recovery-test` using your filename. The destination must be new. You can set BAKE_DATA to that recovered folder before restarting. Keep access.txt separate. For a restore stop the service, preserve the existing data directory, restore the snapshot into an empty data directory, remove stored sessions with the command below, restart and check counts and one storefront. Test on a separate copy first. Maintain retention and erasure records. Browser drafts require separate exports.

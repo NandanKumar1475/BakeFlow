@@ -1,0 +1,486 @@
+import React, { useEffect, useState } from "react";
+import QR from "qrcode";
+import {
+  ArrowRight,
+  Store,
+  QrCode,
+  LockKeyhole,
+  CircleCheck,
+  CalendarDays,
+} from "lucide-react";
+import { today } from "./Management";
+export const cloud = !!(window as any).bakeCloud;
+export const endpoint = (op: string, id = "") =>
+  "/.netlify/functions/workspace?op=" +
+  encodeURIComponent(op) +
+  (id ? "&id=" + encodeURIComponent(id) : "");
+const rupees = (v: number) =>
+  "₹" + v.toLocaleString("en-IN", { maximumFractionDigits: 2 });
+export function Onboarding({ api, recover = false }: any) {
+  const [busy, setBusy] = useState(false),
+    [problem, report] = useState(""),
+    [code, setCode] = useState(""),
+    [slug, id] = useState("");
+  const [saved, save] = useState(false);
+  const address = location.origin + "/s/" + (slug || "your-bakery");
+  return (
+    <main className="desk cloudAuth">
+      <header className="row">
+        <a href="/">
+          <img src="/logo.svg" alt="BakeFlow" width={158} />
+        </a>
+        <a href="/owner">Sign in →</a>
+      </header>
+      <div className="cloudIntro">
+        <section>
+          <small>
+            <Store size={18} /> Baker workspace
+          </small>
+          <h1>{recover ? "Recover access" : "Your bakery, online."}</h1>
+          <p>
+            {recover
+              ? "Use your private recovery code to replace your password and sign out every device."
+              : "Set up your menu in private. Add your cakes, choose pickup times and set your delivery fees before anyone can order."}
+          </p>
+          {!recover && (
+            <div className="addressCard">
+              <small>Your storefront link</small>
+              <b>{address}</b>
+              <p>
+                Only you can publish after BakeFlow approves your store.
+                Creating a draft is free.
+              </p>
+            </div>
+          )}
+        </section>
+        {code ? (
+          <section className="panel recovery">
+            <small>
+              <LockKeyhole size={17} /> Keep this private
+            </small>
+            <h2>Save your recovery code</h2>
+            <p>
+              Your account ID is <b>{slug}</b>. Store this one-time code in your
+              password manager. It replaces any previous code.
+            </p>
+            <code>{code}</code>
+            <label>
+              <input
+                type="checkbox"
+                checked={saved}
+                onChange={(e) => save(e.target.checked)}
+              />
+              I saved my ID and recovery code
+            </label>
+            <button
+              className="primary"
+              disabled={!saved}
+              onClick={() => location.replace("/owner")}
+            >
+              Open workspace <ArrowRight size={17} />
+            </button>
+          </section>
+        ) : (
+          <form
+            className="panel"
+            onSubmit={async (e) => {
+              e.preventDefault();
+              if (busy) return;
+              const fields = Object.fromEntries(new FormData(e.currentTarget));
+              setBusy(true);
+              report("");
+              try {
+                const result = await api(recover ? "recover" : "register", {
+                  ...fields,
+                  consent: fields.consent === "yes",
+                });
+                setCode(result.recovery);
+              } catch (err) {
+                report(String(err));
+              } finally {
+                setBusy(false);
+              }
+            }}
+          >
+            <h2>{recover ? "Reset your password" : "Create a bakery"}</h2>
+            {!recover && (
+              <>
+                <label>
+                  Bakery name
+                  <input
+                    name="name"
+                    autoComplete="organization"
+                    required
+                    maxLength={100}
+                  />
+                </label>
+                <div className="two">
+                  <label>
+                    City
+                    <input
+                      name="city"
+                      autoComplete="address-level2"
+                      required
+                      maxLength={80}
+                    />
+                  </label>
+                  <label>
+                    Menu theme
+                    <select name="theme">
+                      <option>Rose</option>
+                      <option>Pistachio</option>
+                      <option>Cocoa</option>
+                    </select>
+                  </label>
+                </div>
+              </>
+            )}
+            <label>
+              Account ID
+              <input
+                autoCapitalize="none"
+                autoCorrect="off"
+                autoComplete="username"
+                name="slug"
+                pattern="[a-z][a-z0-9\-]{2,39}"
+                title="Start with a letter. Use 3–40 lowercase letters, numbers or hyphens."
+                value={slug}
+                onChange={(e) => id(e.target.value.toLowerCase())}
+                required
+                maxLength={40}
+                placeholder="your-bakery"
+              />
+            </label>
+            {recover && (
+              <label>
+                Recovery code
+                <input
+                  name="code"
+                  type="password"
+                  autoComplete="off"
+                  required
+                  maxLength={100}
+                />
+              </label>
+            )}
+            <label>
+              {recover ? "New password" : "Password"}
+              <input
+                name="password"
+                type="password"
+                minLength={12}
+                maxLength={128}
+                autoComplete="new-password"
+                placeholder="At least 12 characters"
+                required
+              />
+            </label>
+            {!recover && (
+              <>
+                <p>
+                  BakeFlow uses Netlify to store your account, menu and private
+                  records. Platform admins can review your profile and reset
+                  access. Only publish details you want customers to see.
+                </p>
+                <label>
+                  <input name="consent" type="checkbox" value="yes" required />I
+                  agree to this use of my information.
+                </label>
+              </>
+            )}
+            {problem && <p role="alert">{problem}</p>}
+            <button disabled={busy} className="primary">
+              {busy
+                ? "Saving…"
+                : recover
+                  ? "Reset password"
+                  : "Create private workspace"}{" "}
+              <ArrowRight size={16} />
+            </button>
+          </form>
+        )}
+      </div>
+    </main>
+  );
+}
+export function AccessPanel({ a, api, update, edit, share }: any) {
+  const [error, setError] = useState(""),
+    [busy, setBusy] = useState(false);
+  const ready = !!a.b.phone && a.b.products.some((p: any) => p.available);
+  const expired = a.expiry && a.expiry < today();
+  async function publish() {
+    setBusy(true);
+    setError("");
+    try {
+      const result = await api("publish", {
+        slug: a.slug,
+        revision: a.revision,
+        publish: !a.published,
+      });
+      update({ ...a, ...result });
+    } catch (e) {
+      setError(String(e));
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <section className="panel launch">
+      <div className="row">
+        <div>
+          <small>
+            <Store size={16} />
+            {a.live ? "Public storefront" : "Private storefront"}
+          </small>
+          <h3>
+            {a.live
+              ? "Your menu is live"
+              : !ready
+                ? "Finish your menu"
+                : expired
+                  ? "Renew to reopen your shop"
+                  : !a.approved
+                    ? "Ready for review"
+                    : "Ready to publish"}
+          </h3>
+        </div>
+        <div className="tabs">
+          {!ready && (
+            <button className="primary" onClick={edit}>
+              Set up store <ArrowRight size={16} />
+            </button>
+          )}
+          {a.live && (
+            <button onClick={share}>
+              <QrCode size={17} />
+              Share menu
+            </button>
+          )}
+          {(a.published || (a.approved && ready && !expired)) && (
+            <button disabled={busy} onClick={publish}>
+              {a.published ? "Unpublish" : "Publish menu"}
+            </button>
+          )}
+        </div>
+      </div>
+      {a.live ? (
+        <a href={"/s/" + a.slug}>
+          {location.origin}/s/{a.slug} ↗
+        </a>
+      ) : (
+        <>
+          <div className="steps">
+            {[
+              [!!a.b.phone, "WhatsApp number"],
+              [a.b.products.some((p: any) => p.available), "Available item"],
+              [a.approved, "BakeFlow approval"],
+            ].map(([ok, title]) => (
+              <span key={title as string} className={ok ? "done" : ""}>
+                {ok ? (
+                  <CircleCheck size={15} aria-label="Done" />
+                ) : (
+                  <span className="todoRing" aria-label="To do" />
+                )}
+                {title as string}
+              </span>
+            ))}
+          </div>
+          <p>
+            {!a.approved ? (
+              <>
+                To request approval, include your account ID <b>{a.slug}</b> in
+                the{" "}
+                <a href="/#request" target="_blank" rel="noreferrer">
+                  website enquiry form ↗
+                </a>
+                .
+              </>
+            ) : (
+              "Publishing makes your menu, business phone and pickup details public."
+            )}
+          </p>
+        </>
+      )}
+      {error && <p role="alert">{error}</p>}
+    </section>
+  );
+}
+export function Plan({ a, api }: any) {
+  const [error, report] = useState(""),
+    [busy, setBusy] = useState(false);
+  const active =
+    a.subscription &&
+    !["completed", "cancelled", "expired"].includes(a.subscription);
+  const amount = ({ Basic: 199, Professional: 399, Business: 699 } as any)[
+    a.plan
+  ];
+  const expired = a.expiry && a.expiry < today();
+  async function change(cancel: boolean) {
+    if (
+      !confirm(
+        cancel
+          ? "Cancel future renewals immediately? The recorded expiry stays unchanged."
+          : "Open Razorpay to review and authorize 12 monthly payments of " +
+              rupees(amount) +
+              "? You can cancel future renewals here.",
+      )
+    )
+      return;
+    setBusy(true);
+    try {
+      const result = await api(cancel ? "cancel-subscription" : "subscribe", {
+        slug: a.slug,
+        revision: a.revision,
+        accept: true,
+      });
+      if (result.url) location.assign(result.url);
+      else location.reload();
+    } catch (e) {
+      report(String(e));
+      setBusy(false);
+    }
+  }
+  return (
+    <section className="panel launch">
+      <small>
+        <CalendarDays size={16} />
+        Membership
+      </small>
+      <h3>
+        {a.plan}
+        {amount ? " · " + rupees(amount) + " / month" : " · One-time setup"}
+      </h3>
+      <p>
+        {a.expiry
+          ? (expired ? "Expired " : "Valid through ") + a.expiry + " IST. "
+          : "No expiry set. "}
+        {active
+          ? "Subscription status · " + a.subscription
+          : "Automatic renewal is off."}
+      </p>
+      <p>
+        A lapsed plan pauses the public menu. You keep access to your records
+        unless your account is suspended.
+      </p>
+      {a.billing && active && a.subscriptionUrl && (
+        <a className="primary" href={a.subscriptionUrl}>
+          Continue on Razorpay
+        </a>
+      )}
+      {a.billing && (active || !a.expiry || expired) && (
+        <button disabled={busy} onClick={() => change(active)}>
+          {active ? "Cancel subscription" : "Set up monthly renewal"}
+        </button>
+      )}
+      <a href="/#request">Ask about plans or manual renewal ↗</a>
+      {error && <p role="alert">{error}</p>}
+      <h3>Payments recorded</h3>
+      {a.payments.length ? (
+        a.payments.map((x: any, i: number) => (
+          <p key={i}>
+            {x.date} · {rupees(x.amount)}
+          </p>
+        ))
+      ) : (
+        <p>No payments recorded yet.</p>
+      )}
+    </section>
+  );
+}
+export function PaymentRequest({ order, bakery }: any) {
+  const [vpa, setVpa] = useState(""),
+    [qr, setQr] = useState(""),
+    [error, report] = useState("");
+  const due = Math.max(0, Math.round(100 * (order.amount - order.paid)));
+  const half = Math.max(
+    0,
+    Math.ceil(order.amount * 50) - Math.round(order.paid * 100),
+  );
+  const [value, setValue] = useState((due / 100).toFixed(2));
+  const amount = Math.round(Number(value) * 100);
+  const id = vpa.trim();
+  const valid =
+    /^[a-zA-Z0-9._-]{2,128}@[a-zA-Z][a-zA-Z0-9]{1,63}$/.test(id) &&
+    amount > 0 &&
+    amount <= due &&
+    /^\d+(\.\d{1,2})?$/.test(value);
+  const uri =
+    "upi://pay?pa=" +
+    encodeURIComponent(id) +
+    "&pn=" +
+    encodeURIComponent(bakery.slice(0, 50)) +
+    "&am=" +
+    (amount / 100).toFixed(2) +
+    "&cu=INR&tn=" +
+    encodeURIComponent(order.ref || "Bakery order");
+  useEffect(() => {
+    let active = true;
+    setQr("");
+    report("");
+    if (valid)
+      QR.toDataURL(uri, { width: 640, margin: 4, errorCorrectionLevel: "M" })
+        .then((r) => {
+          if (active) setQr(r);
+        })
+        .catch(() => report("Could not generate QR."));
+    return () => {
+      active = false;
+    };
+  }, [uri, valid]);
+  return (
+    <div className="collect">
+      <p>
+        {order.name} · Due <b>{rupees(due / 100)}</b>
+      </p>
+      <div className="tabs">
+        {half > 0 && (
+          <button onClick={() => setValue((half / 100).toFixed(2))}>
+            Reach 50% advance
+          </button>
+        )}
+        <button onClick={() => setValue((due / 100).toFixed(2))}>
+          Full balance
+        </button>
+      </div>
+      <label>
+        Request amount (₹)
+        <input
+          type="number"
+          min="0.01"
+          max={due / 100}
+          step="0.01"
+          value={value}
+          onChange={(e) => setValue(e.target.value)}
+        />
+      </label>
+      <label>
+        Bakery UPI ID
+        <input
+          value={vpa}
+          autoComplete="off"
+          spellCheck={false}
+          placeholder="bakery@bank"
+          onChange={(e) => setVpa(e.target.value)}
+        />
+      </label>
+      <p>
+        This ID stays on this device. Confirm the recipient in the payment app
+        before paying. Only record money received after checking your bank.
+      </p>
+      {qr && valid ? (
+        <>
+          <img width="230" src={qr} alt="UPI payment request" />
+          <b>
+            {rupees(amount / 100)} · {id}
+          </b>
+          <a className="primary" download="bakery-payment.png" href={qr}>
+            Save payment QR
+          </a>
+        </>
+      ) : (
+        vpa && <p role="alert">Check the UPI ID and amount due.</p>
+      )}
+      {error && <p>{error}</p>}
+    </div>
+  );
+}

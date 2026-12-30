@@ -314,6 +314,7 @@ function WebsiteEnquiry({
 }
 
 export function Business({ sample, send, publicDemo = false }: any) {
+  const hosted = !!(window as any).bakeCloud;
   const [recurring, R] = useState(false),
     [plan, P] = useState(publicDemo ? undecided : "Starter"),
     [name, N] = useState(""),
@@ -332,9 +333,13 @@ export function Business({ sample, send, publicDemo = false }: any) {
           <a href="#faq">FAQ</a>
         </nav>
         <div className="flex">
-          {!publicDemo && <a href="/owner">Sign in</a>}
-          <a className="primary" href="#request">
-            {publicDemo ? "Get started" : "Request a demo"}
+          {(!publicDemo || hosted) && <a href="/owner">Sign in</a>}
+          <a className="primary" href={hosted ? "/register" : "#request"}>
+            {hosted
+              ? "Create bakery"
+              : publicDemo
+                ? "Get started"
+                : "Request a demo"}
           </a>
         </div>
       </header>
@@ -394,7 +399,9 @@ export function Business({ sample, send, publicDemo = false }: any) {
         </div>
         <p>
           {recurring
-            ? "Proposed support plans for an existing menu. No automatic billing or cloud dashboard included."
+            ? hosted
+              ? "Monthly support for your bakery workspace. Send an enquiry to agree on setup and renewal. No automatic charge on signup."
+              : "Proposed support plans for an existing menu. No automatic billing or cloud dashboard included."
             : "Every package includes a standalone menu file, WhatsApp enquiries and a QR code. Domain and hosting are separate."}
         </p>
         <div className="plans">
@@ -524,6 +531,12 @@ export function Business({ sample, send, publicDemo = false }: any) {
         )}
       </section>
       <footer>
+        {hosted && (
+          <>
+            <a href="/register">Create a bakery</a>
+            <a href="/owner">Owner sign in</a>
+          </>
+        )}
         <a href={publicDemo ? "/demo/" : "/"}>Sample bakery</a>
         {!publicDemo && (
           <>

@@ -1,5 +1,13 @@
 # Release checks
 
+## Hosted pilot 0.3
+
+- Ran TypeScript, the regression suite, the public demo check and the hosted workspace suite. The production dependency audit reported zero known vulnerabilities at the time of the check. This is not an independent security audit.
+- The hosted tests use Edge and Netlify’s local Blobs server. They cover signup, private defaults, admin approval, publication, signed-out access, a second bakery, stale revisions, origin checks, session revocation, password recovery and one-use codes, expiry and suspension. Layout checks ran at 320, 390, 768 and 1440 pixels.
+- Confirmed that a 50% advance on ₹1,200 with ₹120 already paid requests ₹480. Generating the QR leaves the ledger and order status unchanged. Exported a standalone page, checked a timed iCalendar reminder and round-tripped a private backup. No bank transfer or physical QR scan was attempted.
+- Simulated Razorpay plan and cancellation responses and a signed charge. A duplicate charge did not double-credit the account. Altered notification content was rejected. No merchant credentials were used. Provider sandbox, live KYC, recurring debit and settlement tests remain outstanding.
+- On production, verified the deployed bundle and public routes, admin sign-in and logout, new owner registration, an eight-item private save, repeat login, read-back across sessions and the admin list. The unpublished menu API returned 404. No personal phone or real customer details were used. Verified the existing Netlify Forms registration after deployment. Full publishing with a real baker’s number remains an onboarding check.
+
 Windows, Node 26.15.1, npm 11.21.3 and installed Edge via Playwright. Test fixtures are separate from the actual owner database. The desktop and mobile screenshots use demo branding and empty sales metrics.
 
 | Run | Observed result |

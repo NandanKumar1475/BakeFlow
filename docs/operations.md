@@ -9,7 +9,11 @@ Use the [public enquiry link](https://bakeflowindia.netlify.app/#request) for ba
 3. Keep contact information private. Use it only to handle the enquiry. Review and remove data you no longer need from both Netlify and Gmail. The local demo inbox's 30-day cleanup does not cover these copies.
 4. If notifications stop, check Forms → Notifications and Gmail spam. A notification should target the business inbox for this form only. Keep the field names in `public/__forms.html` and `src/Marketing.tsx` aligned. Run `npm.cmd run netlify` and `node tests/public.mjs` before publishing an update. The automated test uses a local receiver.
 
-## Roles and privacy
+## Hosted accounts
+
+Read [Hosted workspace guide](cloud.md) for cloud accounts, expiry enforcement, backups and security. The remaining instructions in this file concern the separate Windows pilot and standalone exports.
+
+## Local roles and privacy
 
 The public demo and editor use a sample menu. Editing /edit changes only the current browser’s draft. Store changes for a real signed-in bakery go through its Store tab. Enter business details intended for publication only. Never put a home address in the public pickup field unless the baker knowingly chooses to publish it.
 

@@ -1,0 +1,180 @@
+.cloudAuth {
+  max-width: 1120px;
+  width: 94%;
+  padding: 0 20px 50px;
+}
+.cloudAuth header img {
+  display: block;
+}
+.cloudIntro {
+  display: grid;
+  grid-template-columns: 1fr 1.1fr;
+  align-items: center;
+  gap: 7%;
+  padding: 4vh 0;
+}
+.cloudIntro h1 {
+  font-size: clamp(48px, 6vw, 76px);
+  line-height: 1.04;
+  margin: 22px 0;
+}
+.cloudIntro section > p {
+  font-size: 18px;
+}
+.cloudIntro .panel {
+  padding: clamp(20px, 3vw, 36px);
+  box-shadow: 0 14px 48px #361b1609;
+  min-width: 0;
+}
+.cloudIntro .panel h2 {
+  margin: 0 0 16px;
+}
+.cloudIntro .panel p,
+.collect p,
+.addressCard p,
+.launch p {
+  font-size: 14px;
+  color: var(--muted);
+}
+.cloudIntro .panel label {
+  margin: 12px 0;
+}
+.cloudIntro .panel input,
+.cloudIntro .panel select,
+.login input,
+.collect input {
+  margin-top: 5px;
+}
+.cloudIntro .primary,
+.login .primary {
+  margin-top: 18px;
+  width: 100%;
+}
+.cloudIntro .primary:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.cloudIntro .panel [role="alert"] {
+  color: var(--accent);
+  font-weight: 600;
+}
+.addressCard,
+.recovery code {
+  display: block;
+  padding: 20px 22px;
+  background: var(--soft);
+  border-radius: 18px;
+  overflow-wrap: anywhere;
+}
+.addressCard small,
+.launch small {
+  margin-bottom: 7px;
+}
+.addressCard p {
+  margin-bottom: 0;
+}
+.authLinks,
+.steps {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 14px;
+  margin-top: 20px;
+}
+.steps {
+  justify-content: flex-start;
+  margin: 14px 0;
+}
+.steps span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.steps .done {
+  color: #226341;
+}
+.steps .todoRing {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 1px dashed currentColor;
+}
+.night .steps .done {
+  color: #96e1b5;
+}
+.launch h3 {
+  font-size: 26px;
+  margin: 14px 0 8px;
+}
+.launch .tabs {
+  margin: 4px 0;
+}
+.launch a,
+.authLinks a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.launch a.primary {
+  color: white;
+}
+.launch > button {
+  margin: 14px 0;
+}
+.collect img,
+.collect b {
+  max-width: 100%;
+  display: block;
+  margin: 14px auto;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.collect label {
+  margin: 12px 0;
+}
+@media (max-width: 740px) {
+  .cloudIntro {
+    display: block;
+    padding: 0;
+  }
+  .cloudIntro h1 {
+    font-size: 41px;
+    margin: 14px 0;
+  }
+  .cloudIntro section > p {
+    font-size: 15px;
+  }
+  .cloudAuth header {
+    min-height: 74px;
+  }
+  .cloudAuth header img {
+    width: 134px;
+  }
+  .cloudAuth {
+    width: 100%;
+    padding: 0 16px 30px;
+  }
+  .addressCard {
+    margin: 16px 0;
+    padding: 14px;
+    font-size: 14px;
+  }
+  .addressCard p {
+    font-size: 13px;
+  }
+  .launch h3 {
+    font-size: 22px;
+  }
+}
+@media (max-width: 370px) {
+  .marketing header .flex > a:first-child:not(:only-child) {
+    display: inline-flex;
+  }
+  .marketing header img {
+    width: 101px;
+  }
+  .marketing header .flex {
+    font-size: 12px;
+  }
+}

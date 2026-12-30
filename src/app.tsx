@@ -1,5 +1,14 @@
 import { Business } from "./Marketing";
 import {
+  AccessPanel,
+  cloud,
+  endpoint,
+  Onboarding,
+  PaymentRequest,
+  Plan,
+} from "./Cloud";
+import "./cloud.css";
+import {
   shipping,
   available,
   makeReference,
@@ -52,7 +61,7 @@ import "./style.css";
 import "./service.css";
 const win = window as any,
   standalone = !!win.shop,
-  path = location.pathname,
+  path = location.pathname.replace(/\/+$/, "") || "/",
   $ = document.querySelector.bind(document);
 const money = (x: number) =>
   "₹" + x.toLocaleString("en-IN", { maximumFractionDigits: 2 });
@@ -75,7 +84,28 @@ async function exportPage(b: any, pwa = false) {
   ))
     doc.head.append(el.cloneNode(true));
   doc.body.innerHTML = '<div id="root"></div><script id="seed"></script>';
-  doc.body.append(document.querySelector("#bundle")!.cloneNode(true));
+  if (cloud) {
+    const [code, style, notice] = await Promise.all(
+      ["/main.js", "/style.css", "/NOTICE.txt"].map(async (url) => {
+        const response = await fetch(url);
+        if (!response.ok) throw Error("Export assets unavailable.");
+        return response.text();
+      }),
+    );
+    const sheet = doc.createElement("style");
+    sheet.id = "theme";
+    sheet.textContent = style;
+    doc.head.append(sheet);
+    const licenses = doc.createElement("script");
+    licenses.type = "text/plain";
+    licenses.id = "licenses";
+    licenses.textContent = notice.replace(/<\/script/gi, "<\\/script");
+    doc.head.append(licenses);
+    const script = doc.createElement("script");
+    script.id = "bundle";
+    script.textContent = code.replace(/<\/script/gi, "<\\/script");
+    doc.body.append(script);
+  } else doc.body.append(document.querySelector("#bundle")!.cloneNode(true));
   b = { ...b, products: b.products.filter((x: any) => x.available) };
   d.querySelector("#root")!.innerHTML = "Opening bakery…";
   d.querySelector("#seed")!.textContent =
@@ -643,7 +673,9 @@ function Shop({ b: initial, publicDemo = false }: any) {
                         checking(true);
                         try {
                           const result = await fetch(
-                            "/slots/" + path.slice(3),
+                            cloud
+                              ? endpoint("slots", path.slice(3))
+                              : "/slots/" + path.slice(3),
                             { signal: AbortSignal.timeout(8000) },
                           );
                           if (!result.ok) throw Error();
@@ -1219,15 +1251,34 @@ function Editor({ initial, onSave, permissions }: any) {
 }
 async function app() {
   if (win.bakeFlowDemo)
-    return path.startsWith("/demo/") ? (
+    return path === "/demo" ? (
       <Shop b={win.shop} publicDemo />
     ) : (
       <Business sample={win.shop} publicDemo />
     );
+  if (cloud && ["/register", "/recover"].includes(path))
+    return <Onboarding api={api} recover={path === "/recover"} />;
   if (!standalone && ["/owner", "/admin"].includes(path)) {
     document.title =
       path === "/admin" ? "BakeFlow · Platform" : "BakeFlow · Owner";
     return <Account />;
+  }
+  if (!standalone && path.startsWith("/s/")) {
+    let r = await fetch(
+      cloud ? endpoint("shop", path.slice(3)) : "/shop/" + path.slice(3),
+    );
+    if (!r.ok)
+      return (
+        <main className="desk">
+          <h2>Store unavailable</h2>
+          <p>This menu is private or temporarily closed.</p>
+          <a href="/">Visit BakeFlow</a>
+        </main>
+      );
+    let b = await r.json();
+    if (cloud) b.link = location.origin + path;
+    document.title = b.name;
+    return <Shop b={b} />;
   }
   let sample = standalone
     ? win.shop
@@ -1235,13 +1286,6 @@ async function app() {
         r.json(),
       );
   document.title = sample.name + " | " + sample.city;
-  if (!standalone && path.startsWith("/s/")) {
-    let r = await fetch("/shop/" + path.slice(3));
-    if (!r.ok) return <p>Store unavailable</p>;
-    let b = await r.json();
-    document.title = b.name;
-    return <Shop b={b} />;
-  }
   if (!standalone && path === "/business")
     document.title = "BakeFlow | Simple cake enquiries for independent bakers";
   if (standalone || path === "/") return <Shop b={sample} />;
@@ -1267,12 +1311,14 @@ app()
   .catch(() => ($("#root")!.textContent = "Unable to open. Please reload."));
 
 async function api(path: string, x: any = {}) {
-  let r = await fetch("/" + path, {
+  let r = await fetch(cloud ? endpoint(path) : "/" + path, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(x),
     }),
-    data = await r.json();
+    data = await r.json().catch(() => {
+      throw Error("Service unavailable. Please reload and try again.");
+    });
   if (!r.ok) throw Error(data.error);
   return data;
 }
@@ -1357,7 +1403,7 @@ function Account() {
   return (
     <main className={"desk office " + (dark ? "night" : "")}>
       <div className="row">
-        <a href="/business">
+        <a href={cloud ? "/" : "/business"}>
           <img alt="BakeFlow" width="165" src="/logo.svg" />
         </a>
         <button
@@ -1409,7 +1455,12 @@ function Account() {
           <h2>{path === "/admin" ? "Platform" : "Bakery"} sign in</h2>
           <label>
             Account ID
-            <input name="slug" autoComplete="username" required />
+            <input
+              name="slug"
+              autoComplete="username"
+              autoCapitalize="none"
+              required
+            />
           </label>
           <label>
             Password
@@ -1422,6 +1473,12 @@ function Account() {
           </label>
           <p role="alert">{err}</p>
           <button className="primary">Sign in</button>
+          {cloud && path !== "/admin" && (
+            <div className="authLinks">
+              <a href="/register">Create a bakery</a>
+              <a href="/recover">Recover access</a>
+            </div>
+          )}
         </form>
       ) : a.slug === "admin" ? (
         <Admin />
@@ -1432,6 +1489,8 @@ function Account() {
   );
 }
 function Owner({ a, U }: any) {
+  const [shareMenu, setSharing] = state(false),
+    [pay, setPay] = state<any>();
   const [pasting, paste] = state(false),
     [stage, stageSet] = state("All");
   function openQueue(filter: string) {
@@ -1526,7 +1585,7 @@ function Owner({ a, U }: any) {
     <>
       <div className="row">
         <h2>{b.name}</h2>
-        <a href={"/s/" + a.slug}>Visit store ↗</a>
+        {(!cloud || a.live) && <a href={"/s/" + a.slug}>Visit store ↗</a>}
       </div>
       <div className="tabs">
         {[
@@ -1537,6 +1596,7 @@ function Owner({ a, U }: any) {
           "Expenses",
           ...(b.allowStock === false ? [] : ["Ingredients"]),
           "Store",
+          ...(cloud ? ["Plan"] : []),
         ].map((t) => (
           <button
             key={t}
@@ -1553,10 +1613,86 @@ function Owner({ a, U }: any) {
           </button>
         ))}
       </div>
-      {tab === "Store" ? (
+      {tab === "Plan" ? (
+        <>
+          <Plan a={a} api={api} />
+          <section className="panel launch">
+            <h3>Private workspace backup</h3>
+            <p>
+              Includes your menu, customer records, expenses and stock. Keep
+              this file on an encrypted device. It contains no passwords or
+              payment credentials.
+            </p>
+            <div className="tabs">
+              <button
+                onClick={() =>
+                  save(
+                    a.slug + "-" + india().slice(0, 10) + ".json",
+                    JSON.stringify({
+                      format: "bakeflow-workspace-1",
+                      slug: a.slug,
+                      b,
+                      l,
+                    }),
+                  )
+                }
+              >
+                Download backup
+              </button>
+              <label>
+                Restore backup
+                <input
+                  type="file"
+                  accept=".json"
+                  onChange={async (e) => {
+                    const file = e.target.files?.[0];
+                    e.target.value = "";
+                    if (!file) return;
+                    try {
+                      if (file.size > 3850000) throw Error("File too large.");
+                      const d = JSON.parse(await file.text());
+                      if (
+                        d.slug !== a.slug ||
+                        d.format !== "bakeflow-workspace-1" ||
+                        !check(d.b) ||
+                        !d.l
+                      )
+                        throw Error("Choose a backup for this bakery.");
+                      if (
+                        confirm(
+                          "Replace this bakery’s menu and records with the backup? Download the current backup first. Live menu changes take effect immediately.",
+                        )
+                      ) {
+                        await write(d.b, d.l);
+                        location.reload();
+                      }
+                    } catch (e) {
+                      alert(String(e));
+                    }
+                  }}
+                />
+              </label>
+            </div>
+          </section>
+        </>
+      ) : tab === "Store" ? (
         <Editor initial={b} onSave={(b: any) => write(b, l)} />
       ) : tab === "Overview" ? (
         <>
+          {cloud && (
+            <AccessPanel
+              a={a}
+              api={api}
+              update={U}
+              edit={() => T("Store")}
+              share={() => setSharing(true)}
+            />
+          )}
+          {shareMenu && (
+            <Modal title="Share menu" close={() => setSharing(false)}>
+              <Share b={{ link: location.origin + "/s/" + a.slug }} />
+            </Modal>
+          )}
           <WorkQueue orders={l.orders} open={openQueue} />
           <div className="stats">
             {Object.entries({
@@ -1803,6 +1939,56 @@ function Owner({ a, U }: any) {
                           </button>
                         )}
                         <button onClick={() => Z(x)}>Print / reply</button>
+                        {booked(x) && x.status !== "Delivered" && x.time && (
+                          <button
+                            onClick={() => {
+                              const when = new Date(
+                                x.date + "T" + x.time + ":00+05:30",
+                              );
+                              const stamp = (d: Date) =>
+                                d
+                                  .toISOString()
+                                  .replace(/[-:]/g, "")
+                                  .split(".")[0] + "Z";
+                              const ref = x.ref || "Order " + (x.i + 1);
+                              save(
+                                "bakeflow-" + x.date + ".ics",
+                                [
+                                  "BEGIN:VCALENDAR",
+                                  "VERSION:2.0",
+                                  "PRODID:-//BakeFlow//Pickup calendar//EN",
+                                  "BEGIN:VEVENT",
+                                  "UID:" +
+                                    stamp(when) +
+                                    "-" +
+                                    x.i +
+                                    "-" +
+                                    a.slug +
+                                    "@bakeflow",
+                                  "DTSTAMP:" + stamp(new Date()),
+                                  "DTSTART:" + stamp(when),
+                                  "DURATION:PT30M",
+                                  "SUMMARY:BakeFlow handover - " + ref,
+                                  "BEGIN:VALARM",
+                                  "TRIGGER:-PT2H",
+                                  "ACTION:DISPLAY",
+                                  "DESCRIPTION:Check order and outstanding balance",
+                                  "END:VALARM",
+                                  "END:VEVENT",
+                                  "END:VCALENDAR",
+                                  "",
+                                ].join("\r\n"),
+                              );
+                            }}
+                          >
+                            Calendar reminder
+                          </button>
+                        )}
+                        {x.status !== "Cancelled" && x.amount > x.paid && (
+                          <button onClick={() => setPay(x)}>
+                            Request UPI payment
+                          </button>
+                        )}
                       </>
                     )}
                     <button
@@ -1911,6 +2097,11 @@ function Owner({ a, U }: any) {
               <Quote b={b} order={quote} close={() => showQuote(null)} />
             </Modal>
           )}
+          {pay && (
+            <Modal title="Request UPI payment" close={() => setPay(null)}>
+              <PaymentRequest order={pay} bakery={b.name} />
+            </Modal>
+          )}
           {print && (
             <Modal title={b.name} close={() => Z(null)}>
               <Responses order={print} bakery={b.name} />
@@ -1930,7 +2121,7 @@ function Admin() {
     [err, E] = state("");
   async function reload() {
     A(await api("clients"));
-    W(await api("requests"));
+    if (!cloud) W(await api("requests"));
   }
   useEffect(() => {
     reload().catch((e) => E(String(e)));
@@ -1967,7 +2158,12 @@ function Admin() {
       <h2>Client accounts</h2>
       <p>
         {all.length} stores · {all.filter((x) => x.active).length} active ·
-        Expiry is a reminder. Suspend manually.
+        {cloud
+          ? all.filter((x) => !x.approved).length +
+            " awaiting approval · " +
+            all.filter((x) => x.live).length +
+            " published. Expiry pauses public access."
+          : "Expiry is a reminder. Suspend manually."}
       </p>
       {!c ? (
         <>
@@ -2017,9 +2213,28 @@ function Admin() {
             <section className="panel" key={x.slug}>
               <div className="row">
                 <h3>{x.b.name}</h3>
-                <button onClick={() => C(x)}>Manage {x.slug}</button>
+                <button
+                  onClick={async () => {
+                    try {
+                      C(cloud ? await api("client", { slug: x.slug }) : x);
+                    } catch (e) {
+                      E(String(e));
+                    }
+                  }}
+                >
+                  Manage {x.slug}
+                </button>
               </div>
-              {!!x.active && (
+              {cloud && (
+                <small>
+                  {!x.approved
+                    ? "Review required"
+                    : x.live
+                      ? "Published"
+                      : "Private"}
+                </small>
+              )}
+              {!!x.active && (!cloud || x.live) && (
                 <a href={"/s/" + x.slug}>
                   {location.origin}/s/{x.slug}
                 </a>
@@ -2056,6 +2271,22 @@ function Admin() {
               />
               Active access
             </label>
+            {cloud && (
+              <>
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={c.approved}
+                    onChange={() => C({ ...c, approved: !c.approved })}
+                  />
+                  Approve publishing
+                </label>
+                <p>
+                  Confirm the business and its WhatsApp number before approval.
+                  Only the owner can publish. Removing approval hides the menu.
+                </p>
+              </>
+            )}
             <label>
               <input
                 type="checkbox"
