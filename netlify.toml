@@ -1,0 +1,17 @@
+[build]
+  command = "npm run cloud"
+  publish = "cloud-public"
+  functions = "cloud-functions"
+
+[build.environment]
+  NODE_VERSION = "24"
+
+[[headers]]
+  for = "/"
+  [headers.values]
+    Link = '<https://bakeflowindia.netlify.app/>; rel="canonical", </images/0.webp>; rel=preload; as=image'
+
+[[headers]]
+  for = "/demo/"
+  [headers.values]
+    Link = '<https://bakeflowindia.netlify.app/demo/>; rel="canonical", </images/0.webp>; rel=preload; as=image'

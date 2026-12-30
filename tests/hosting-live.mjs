@@ -74,19 +74,25 @@ for (const engine of process.argv.slice(2).length
           const selector = paths[path];
           for (const reload of [false, true]) {
             const r = reload ? await p.reload() : await p.goto(host + path);
-            assert(r.status()===200 || (reload && r.status()===304), path + " HTTP " + r.status());
+            // Firefox exposes cache revalidation for both repeat navigations and reloads.
+            assert(
+              [200, 304].includes(r.status()),
+              path + " HTTP " + r.status(),
+            );
             assert.equal(p.url(), host + path);
             await p.locator(selector).first().waitFor();
             if (name === "cloudflare") {
-              if(r.status()===200) assert.match(r.headers()["x-robots-tag"], /noindex/);
+              if (r.status() === 200)
+                assert.match(r.headers()["x-robots-tag"], /noindex/);
               assert.equal(
                 await p.locator('link[rel="canonical"]').getAttribute("href"),
                 hosts.netlify + path,
               );
-              if(r.status()===200) assert.match(
-                r.headers()["content-security-policy"],
-                /script-src 'self'/,
-              );
+              if (r.status() === 200)
+                assert.match(
+                  r.headers()["content-security-policy"],
+                  /script-src 'self'/,
+                );
             }
           }
           if (path === "/s/bakeflow-demo")
@@ -278,6 +284,17 @@ for (const engine of process.argv.slice(2).length
       } finally {
         row.console = [...issues];
         row.network = [...network];
+        if (
+          network.size ||
+          [...issues].some(
+            (issue) =>
+              name !== "netlify" ||
+              !/^(Inline script blocked by CSP|Refused to execute a script because its hash)/.test(
+                issue,
+              ),
+          )
+        )
+          process.exitCode = 1;
         results.push(row);
         fs.writeFileSync(
           "test-output/live-" + engine + ".json",
