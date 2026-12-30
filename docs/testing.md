@@ -16,6 +16,12 @@ The workflow test exercised the sales walkthrough, monthly tier selection, deliv
 
 An English and Hindi ₹1,575 test enquiry was generated locally. Import created an unpaid draft and duplicate detection blocked the same reference. An owner changed the estimate to ₹1,600. The customer quote was rendered to a test PDF and inspected. A booked time became unavailable, including for a shopper who had previously reached review. The API rejected a second confirmed booking at capacity. Cancelling the first reopened the slot. This used synthetic data and direct browser tests. No live WhatsApp message was sent.
 
+## Public demo
+
+- Ran `npm.cmd run netlify` and `node tests/public.mjs`. The public bundle contained 19 files. A simulated 390 × 844 Edge session followed the homepage link, priced a 1 kg Belgian Chocolate birthday cake at ₹1,450, and reached the disabled WhatsApp preview with sample details. The test uses the deployment's content security policy on port 4362.
+- Verified the [live homepage](https://bakeflowindia.netlify.app/) and [sample bakery](https://bakeflowindia.netlify.app/demo/) with signed-out HTTP requests. Both returned 200 and the deployed scripts, stylesheet, logo, share image and cover matched the local build. The editor, owner and admin paths returned 404. Checked the live storefront link and ₹1,450 price in the browser.
+- Verified both QR image patterns against the corresponding public URLs. A physical phone scan still needs testing.
+
 ## Coverage
 
 - Checked document widths at 320, 360, 390, 430, 768, 1024, 1440 and 1920 pixels across the storefront, editor, marketing page and dashboards. Visually inspected selected desktop and mobile screenshots, builder and brochure. These checks do not certify every modal at every size.

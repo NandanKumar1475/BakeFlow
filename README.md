@@ -21,6 +21,19 @@ In /admin create a client with a unique lowercase ID and a strong temporary pass
 
 ## Deployment
 
+### Live BakeFlow demo
+
+[BakeFlow India](https://bakeflowindia.netlify.app/) · [Butter & Bloom sample bakery](https://bakeflowindia.netlify.app/demo/) · [Homepage QR](docs/BakeFlow-QR.png) · [Bakery QR](docs/BakeFlow-Demo-QR.png)
+
+The public site uses a manual upload on Netlify Free. Visitors can browse sample prices and preview an enquiry. The WhatsApp destination is blank. The demo collects no leads, accepts no orders or payments and has no connection to the local database. Keep using the local links above for the editor, owner and admin tools.
+
+1. Run `npm.cmd run netlify` from the project folder. It creates `netlify-public/` and `BakeFlow-Netlify.zip` from the bundled sample. The build checks the sample contact fields and rejects unexpected files in the output folder.
+2. Run `node tests/public.mjs` with Edge installed to check the demo at mobile width. Keep a copy of the last working public ZIP before publishing a replacement.
+3. To release an approved update, upload only `BakeFlow-Netlify.zip` to the existing **bakeflowindia** app in [Netlify](https://app.netlify.com/teams/bakeflow/projects). Git commits and local edits do not update the live site automatically. Check the free credit balance first.
+4. Open both public links in a signed-out window. Check the menu, pricing and disabled message preview. If the address changes, replace both QR images before sharing them again.
+
+### Client storefronts
+
 For an approved standalone pilot, extract the editor’s storefront.zip to its own folder with index.html at the root, or place just the one-file HTML export in a new folder. Never deploy the full source ZIP. The site package assumes a dedicated domain or subdomain. Serve it over HTTPS, open it online first and use the browser installation option if offered. A previously loaded device may still display a cached menu offline. In a client-owned [Netlify Free account](https://www.netlify.com/solutions/web-applications/) use manual deploy for that folder after permission. Commercial use is allowed within [plan limits](https://docs.netlify.com/manage/billing/billing-for-credit-based-plans/credit-based-pricing-plans/). Research snapshot showed 300 monthly credits, hard cap, no auto-recharge, 15 credits per published production deploy and 20 per GB bandwidth plus other metered usage. Check the dashboard and current terms before launch. Use the free subdomain. Verify HTTPS, phone, mobile layout and QR, then keep a previous export for rollback. Never upload this project, database, .env, test files or account list to static hosting.
 
 The service binds to loopback. Do not expose it directly. Multi-user online hosting is outside this pilot. Before deploying it use a managed persistent host with TLS reverse proxy, strict body and request limits, protected secrets, monitoring, tested encrypted backups and independent security review. Configure PUBLIC_ORIGIN for the external HTTPS origin. There is no verified zero-cost hosted backend included.

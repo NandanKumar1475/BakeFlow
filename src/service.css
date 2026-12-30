@@ -732,3 +732,29 @@ textarea {
     font-size: 12px;
   }
 }
+.demoInvite {
+  padding: 30px;
+  border-radius: 20px;
+  background: var(--soft);
+}
+.demoInvite h3 {
+  margin: 14px 0;
+}
+.demoBar {
+  background: var(--soft);
+  padding: 10px 4%;
+  font-size: 14px;
+  display: flex;
+  justify-content: center;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+.demoBar a {
+  color: var(--accent);
+}
+@media (max-width: 460px) {
+  .demoBar {
+    font-size: 12px;
+    gap: 8px;
+  }
+}

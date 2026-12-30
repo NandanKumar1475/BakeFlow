@@ -8,7 +8,8 @@
     "start": "node build.mjs && node server.mjs",
     "typecheck": "tsc --noEmit --allowJs --jsx react-jsx --module esnext --moduleResolution bundler --target es2022 --skipLibCheck src/app.tsx src/style.d.ts",
     "backup": "node db/snapshot.mjs backup",
-    "measure": "node build.mjs && node tests/performance.mjs"
+    "measure": "node build.mjs && node tests/performance.mjs",
+    "netlify": "node build.mjs && node netlify-build.mjs"
   },
   "keywords": [],
   "author": "",

@@ -155,7 +155,7 @@ const packages = [
     "Guided handover and training",
   ],
 ];
-export function Business({ sample, send }: any) {
+export function Business({ sample, send, publicDemo = false }: any) {
   const [recurring, R] = useState(false),
     [plan, P] = useState("Starter"),
     [name, N] = useState(""),
@@ -165,7 +165,7 @@ export function Business({ sample, send }: any) {
   return (
     <main className="marketing wrap">
       <header className="row">
-        <a href="/business">
+        <a href={publicDemo ? "/" : "/business"}>
           <img alt="BakeFlow" width="180" src="/logo.svg" />
         </a>
         <nav>
@@ -174,9 +174,9 @@ export function Business({ sample, send }: any) {
           <a href="#faq">FAQ</a>
         </nav>
         <div className="flex">
-          <a href="/owner">Sign in</a>
-          <a className="primary" href="#request">
-            Request a demo
+          {!publicDemo && <a href="/owner">Sign in</a>}
+          <a className="primary" href={publicDemo ? "/demo/" : "#request"}>
+            {publicDemo ? "Open demo" : "Request a demo"}
           </a>
         </div>
       </header>
@@ -193,7 +193,7 @@ export function Business({ sample, send }: any) {
             details straight to WhatsApp.
           </p>
           <div className="flex">
-            <a className="primary" href="/">
+            <a className="primary" href={publicDemo ? "/demo/" : "/"}>
               Try the storefront <ArrowRight size={18} />
             </a>
             <a href="#pricing">From ₹799 once</a>
@@ -282,78 +282,97 @@ export function Business({ sample, send }: any) {
             </details>
           ))}
         </div>
-        <form
-          id="request"
-          onSubmit={async (e) => {
-            e.preventDefault();
-            B(true);
-            try {
-              await send("request", { name, contact, plan });
-              G("Request saved in the admin inbox.");
-              C("");
-            } catch (err) {
-              G(String(err));
-            } finally {
-              B(false);
-            }
-          }}
-        >
-          <h3>Request a demo</h3>
-          <label>
-            Bakery name
-            <input
-              value={name}
-              required
-              maxLength={120}
-              onChange={(e) => N(e.target.value)}
-            />
-          </label>
-          <label>
-            Package
-            <select
-              aria-label="Package"
-              value={plan}
-              onChange={(e) => P(e.target.value)}
+        {publicDemo ? (
+          <section id="request" className="demoInvite">
+            <small>Sample storefront</small>
+            <h3>Try a cake enquiry</h3>
+            <p>
+              See how the {plan} menu works. Choose a cake, check the price and
+              preview the WhatsApp message. Use sample details. This demo takes
+              no orders or payments.
+            </p>
+            <a className="primary" href="/demo/">
+              Open Butter &amp; Bloom <ArrowRight size={17} />
+            </a>
+          </section>
+        ) : (
+          <form
+            id="request"
+            onSubmit={async (e) => {
+              e.preventDefault();
+              B(true);
+              try {
+                await send("request", { name, contact, plan });
+                G("Request saved in the admin inbox.");
+                C("");
+              } catch (err) {
+                G(String(err));
+              } finally {
+                B(false);
+              }
+            }}
+          >
+            <h3>Request a demo</h3>
+            <label>
+              Bakery name
+              <input
+                value={name}
+                required
+                maxLength={120}
+                onChange={(e) => N(e.target.value)}
+              />
+            </label>
+            <label>
+              Package
+              <select
+                aria-label="Package"
+                value={plan}
+                onChange={(e) => P(e.target.value)}
+              >
+                {plans.map((x: string) => (
+                  <option key={x}>{x}</option>
+                ))}
+              </select>
+            </label>
+            <label>
+              Email or WhatsApp number
+              <input
+                value={contact}
+                maxLength={120}
+                required
+                onChange={(e) => C(e.target.value)}
+              />
+            </label>
+            <button
+              className="primary"
+              disabled={busy || !name.trim() || !contact.trim()}
             >
-              {plans.map((x: string) => (
-                <option key={x}>{x}</option>
-              ))}
-            </select>
-          </label>
-          <label>
-            Email or WhatsApp number
-            <input
-              value={contact}
-              maxLength={120}
-              required
-              onChange={(e) => C(e.target.value)}
-            />
-          </label>
-          <button
-            className="primary"
-            disabled={busy || !name.trim() || !contact.trim()}
-          >
-            {busy ? "Saving…" : "Request demo"}
-          </button>
-          <output role="status">{note}</output>
-          <p>
-            These details go to the platform admin for your demo. Requests over
-            30 days old are removed when the inbox is next opened.
-          </p>
-          <a
-            href={
-              "mailto:?subject=BakeFlow%20demo&body=" +
-              encodeURIComponent("I'd like to see " + plan + " for " + name)
-            }
-          >
-            Or draft an email and add a recipient
-          </a>
-        </form>
+              {busy ? "Saving…" : "Request demo"}
+            </button>
+            <output role="status">{note}</output>
+            <p>
+              These details go to the platform admin for your demo. Requests
+              over 30 days old are removed when the inbox is next opened.
+            </p>
+            <a
+              href={
+                "mailto:?subject=BakeFlow%20demo&body=" +
+                encodeURIComponent("I'd like to see " + plan + " for " + name)
+              }
+            >
+              Or draft an email and add a recipient
+            </a>
+          </form>
+        )}
       </section>
       <footer>
-        <a href="/">Sample bakery</a>
-        <a href="/edit">Try the editor</a>
-        <a href="/owner">Owner sign in</a>
+        <a href={publicDemo ? "/demo/" : "/"}>Sample bakery</a>
+        {!publicDemo && (
+          <>
+            <a href="/edit">Try the editor</a>
+            <a href="/owner">Owner sign in</a>
+          </>
+        )}
       </footer>
     </main>
   );

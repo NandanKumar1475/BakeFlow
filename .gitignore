@@ -14,3 +14,5 @@ test-output/
 access.txt
 recovery*/
 backups/
+netlify-public/
+.netlify/

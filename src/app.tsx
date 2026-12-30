@@ -188,7 +188,7 @@ function Share({ b }: any) {
 }
 const india = (t = Date.now()) =>
   new Date(t + 19800000).toISOString().slice(0, 16);
-function Shop({ b: initial }: any) {
+function Shop({ b: initial, publicDemo = false }: any) {
   const [b, replaceShop] = state(initial),
     [busy, checking] = state(false),
     [warning, warn] = state("");
@@ -325,6 +325,12 @@ function Shop({ b: initial }: any) {
             Offline menu · Reconnect before sending. Prices and slots may have
             changed.
           </p>
+        )}
+        {publicDemo && (
+          <div className="demoBar">
+            <a href="/">← BakeFlow</a>
+            <span>Demo only · Use sample details</span>
+          </div>
         )}
         <header className="wrap row">
           <strong>
@@ -1211,6 +1217,12 @@ function Editor({ initial, onSave, permissions }: any) {
   );
 }
 async function app() {
+  if (win.bakeFlowDemo)
+    return path.startsWith("/demo/") ? (
+      <Shop b={win.shop} publicDemo />
+    ) : (
+      <Business sample={win.shop} publicDemo />
+    );
   if (!standalone && ["/owner", "/admin"].includes(path)) {
     document.title =
       path === "/admin" ? "BakeFlow · Platform" : "BakeFlow · Owner";
