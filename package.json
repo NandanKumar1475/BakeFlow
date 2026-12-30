@@ -1,0 +1,38 @@
+{
+  "name": "bakeflow",
+  "version": "0.1.0",
+  "description": "Independent bakery storefront and local order management",
+  "scripts": {
+    "test": "node build.mjs && node tests/check.mjs && node tests/office.mjs",
+    "build": "node build.mjs",
+    "start": "node build.mjs && node server.mjs",
+    "typecheck": "tsc --noEmit --allowJs --jsx react-jsx --module esnext --moduleResolution bundler --target es2022 --skipLibCheck src/app.tsx src/style.d.ts",
+    "backup": "node db/snapshot.mjs backup",
+    "measure": "node build.mjs && node tests/performance.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "UNLICENSED",
+  "type": "commonjs",
+  "dependencies": {
+    "@fontsource/dm-sans": "^6.0.1",
+    "@fontsource/fraunces": "^6.0.2",
+    "fflate": "^0.8.4",
+    "lucide-react": "^1.96.0",
+    "qrcode": "^1.5.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "sharp": "^0.35.6"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@types/qrcode": "^1.5.6",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "esbuild": "^0.28.2",
+    "lighthouse": "^13.9.1",
+    "playwright": "^1.66.1",
+    "prettier": "^3.10.3",
+    "typescript": "^7.1.2"
+  }
+}

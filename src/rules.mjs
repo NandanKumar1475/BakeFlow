@@ -1,0 +1,225 @@
+// Shared constraints for the configuration file, the store editor and API.
+export const list = (value) =>
+  value
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
+export const plans = [
+  "Basic",
+  "Professional",
+  "Business",
+  "Starter",
+  "Standard",
+  "Premium",
+];
+export const statuses = [
+  "Enquiry",
+  "Pending confirmation",
+  "Confirmed",
+  "Preparing",
+  "Ready",
+  "Delivered",
+  "Cancelled",
+];
+export const cash = (x) =>
+  Number.isFinite(x) &&
+  x >= 0 &&
+  x <= 1e8 &&
+  Math.abs(Math.round(x * 100) - x * 100) < 0.00001;
+export const str = (s, n = 180) => typeof s === "string" && s.length <= n;
+export const validDay = (s) =>
+  typeof s === "string" &&
+  /^\d{4}-\d\d-\d\d$/.test(s) &&
+  Number.isFinite(Date.parse(s)) &&
+  new Date(s).toISOString().slice(0, 10) === s;
+export const validTime = (s) => /^([01]\d|2[0-3]):[0-5]\d$/.test(s);
+export const imageData = (s) =>
+  str(s, 1800000) && /^data:image\/webp;base64,UklGR[A-Za-z0-9+/]+=*$/.test(s);
+export const only = (x, keys) =>
+  x &&
+  typeof x === "object" &&
+  !Array.isArray(x) &&
+  Object.keys(x).every((k) => keys.includes(k));
+const strings = [
+  "name",
+  "city",
+  "title",
+  "description",
+  "phone",
+  "link",
+  "slots",
+  "blocked",
+  "closed",
+  "flavours",
+  "weights",
+  "offer",
+];
+const charges = ["heart", "design", "fee", "hours"];
+const filled = (s) => str(s) && s.trim().length > 0;
+export function check(b) {
+  if (
+    !only(b, [
+      ...strings,
+      ...charges,
+      "custom",
+      "cover",
+      "logo",
+      "products",
+      "theme",
+      "recipe",
+      "fulfilment",
+      "eggFee",
+      "pickup",
+      "highlight",
+      "allowExport",
+      "allowStock",
+    ])
+  )
+    return false;
+  if (
+    !strings.every((k) =>
+      str(b[k], ["closed", "blocked"].includes(k) ? 1500 : 180),
+    ) ||
+    !charges.every((k) => cash(b[k]))
+  )
+    return false;
+  if (
+    ![
+      "name",
+      "city",
+      "title",
+      "description",
+      "flavours",
+      "weights",
+      "slots",
+    ].every((k) => filled(b[k]))
+  )
+    return false;
+  if (b.phone && !/^[6-9]\d{9}$/.test(b.phone)) return false;
+  if (
+    b.link &&
+    (!URL.canParse(b.link) ||
+      new URL(b.link).protocol !== "https:" ||
+      new URL(b.link).username ||
+      new URL(b.link).password)
+  )
+    return false;
+  if (
+    !Number.isInteger(b.hours) ||
+    b.hours > 8760 ||
+    !cash(b.eggFee ?? 0) ||
+    !str(b.pickup ?? "")
+  )
+    return false;
+  if (
+    !["Both", "Eggless", "With egg"].includes(b.recipe ?? "Both") ||
+    !["Both", "Pickup", "Delivery"].includes(b.fulfilment ?? "Both")
+  )
+    return false;
+  if (
+    !["Rose", "Pistachio", "Cocoa"].includes(b.theme) ||
+    !["custom", "highlight", "allowExport", "allowStock"].every(
+      (k) => typeof (b[k] ?? true) === "boolean",
+    )
+  )
+    return false;
+  if (!imageData(b.cover) || (b.logo !== "" && !imageData(b.logo)))
+    return false;
+  const validList = (k, test) => {
+    const items = list(b[k]);
+    return (
+      items.length && items.every(test) && new Set(items).size === items.length
+    );
+  };
+  if (
+    !validList(
+      "weights",
+      (v) => /^\d+(?:\.\d{1,3})?$/.test(v) && Number(v) > 0 && Number(v) <= 100,
+    ) ||
+    !validList("flavours", (v) => filled(v)) ||
+    !validList("slots", validTime)
+  )
+    return false;
+  if (
+    list(b.closed).some((d) => !validDay(d)) ||
+    list(b.blocked).some(
+      (d) =>
+        d.length !== 16 ||
+        d[10] !== " " ||
+        !validDay(d.slice(0, 10)) ||
+        !validTime(d.slice(11)),
+    )
+  )
+    return false;
+  return (
+    Array.isArray(b.products) &&
+    b.products.length <= 100 &&
+    b.products.every(
+      (x) =>
+        only(x, [
+          "name",
+          "category",
+          "unit",
+          "price",
+          "pic",
+          "extra",
+          "cake",
+          "available",
+        ]) &&
+        ["name", "category", "unit"].every((k) => filled(x[k])) &&
+        x.category.trim() !== "All" &&
+        cash(x.price) &&
+        x.price >= 1 &&
+        imageData(x.pic) &&
+        (x.extra === "" || imageData(x.extra)) &&
+        typeof x.cake === "boolean" &&
+        typeof x.available === "boolean",
+    )
+  );
+}
+export function ledger(l) {
+  return (
+    only(l, ["orders", "expenses", "stock"]) &&
+    ["orders", "expenses", "stock"].every(
+      (k) =>
+        Array.isArray(l[k]) &&
+        l[k].length <= 5000 &&
+        l[k].every(
+          (x) =>
+            only(x, [
+              "name",
+              "detail",
+              "date",
+              "amount",
+              "paid",
+              "status",
+              "time",
+              "phone",
+              "product",
+            ]) &&
+            filled(x.name) &&
+            str(x.detail, 1500) &&
+            validDay(x.date) &&
+            cash(x.amount) &&
+            cash(x.paid) &&
+            statuses.includes(x.status) &&
+            (k !== "orders" || x.paid <= x.amount) &&
+            (!x.time || validTime(x.time)) &&
+            (!x.phone || /^[6-9]\d{9}$/.test(x.phone)) &&
+            str(x.product ?? ""),
+        ),
+    )
+  );
+}
+export function cakePrice(b, p, o) {
+  if (!p.cake) return p.price;
+  return (
+    Math.round(
+      100 *
+        (p.price * 2 * Number(o.Kg) +
+          (o.Shape === "Heart" ? b.heart : 0) +
+          (o.Design === "Classic" ? 0 : b.design) +
+          (o.Recipe === "Eggless" ? (b.eggFee ?? 0) : 0)),
+    ) / 100
+  );
+}

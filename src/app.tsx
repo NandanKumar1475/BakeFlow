@@ -1,0 +1,2052 @@
+import { draft } from "./draft";
+import { translate } from "./language";
+import { packageSite } from "./site";
+import { Month, Responses, Trends, Costing, metrics } from "./Management";
+import { CakePreview } from "./CakePreview";
+import { list, check, cakePrice, plans, statuses } from "./rules.mjs";
+import React, { useState as state, useEffect } from "react";
+import { createRoot } from "react-dom/client";
+import {
+  ShoppingBag,
+  Share2,
+  Search,
+  ArrowRight,
+  CakeSlice,
+  MapPin,
+  X,
+  Plus,
+  Clock3,
+  Heart,
+  ChevronRight,
+  Store,
+  Settings,
+  Trash2,
+  Minus,
+  Flower2,
+  SlidersHorizontal,
+} from "lucide-react";
+import QR from "qrcode";
+import "@fontsource/dm-sans/latin-400.css";
+import "@fontsource/dm-sans/latin-600.css";
+import "@fontsource/fraunces/latin-500.css";
+import "@fontsource/fraunces/latin-500-italic.css";
+import "./style.css";
+const win = window as any,
+  standalone = !!win.shop,
+  path = location.pathname,
+  $ = document.querySelector.bind(document);
+const money = (x: number) =>
+  "₹" + x.toLocaleString("en-IN", { maximumFractionDigits: 2 });
+function save(name: string, s: BlobPart) {
+  let a = document.createElement("a");
+  a.href = URL.createObjectURL(
+    new Blob([s], { type: "application/octet-stream" }),
+  );
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+async function exportPage(b: any, pwa = false) {
+  const doc = document.implementation.createHTMLDocument("");
+  const d = doc.documentElement;
+  d.lang = "en";
+  doc.head.prepend(document.querySelector("meta[charset]")!.cloneNode(true));
+  for (const el of document.querySelectorAll(
+    "meta[name=viewport],script#licenses,style#theme",
+  ))
+    doc.head.append(el.cloneNode(true));
+  doc.body.innerHTML = '<div id="root"></div><script id="seed"></script>';
+  doc.body.append(document.querySelector("#bundle")!.cloneNode(true));
+  b = { ...b, products: b.products.filter((x: any) => x.available) };
+  d.querySelector("#root")!.innerHTML = "Opening bakery…";
+  d.querySelector("#seed")!.textContent =
+    "window.shop=" + JSON.stringify(b).replaceAll("<", "\\u003c");
+  d.querySelector("title")!.textContent = b.name + " | " + b.city;
+  d.querySelectorAll(
+    'meta[property],meta[name=description],script[type="application/ld+json"]',
+  ).forEach((el) => el.remove());
+  for (let [k, v] of Object.entries({
+    description: b.description,
+    "og:title": b.name,
+    "og:description": b.description,
+    "og:url": b.link,
+  })) {
+    let m = document.createElement("meta");
+    m.setAttribute(k === "description" ? "name" : "property", k);
+    m.content = String(v);
+    d.querySelector("head")!.append(m);
+  }
+  let s = document.createElement("script");
+  s.type = "application/ld+json";
+  s.textContent = JSON.stringify({
+    "@context": "https://schema.org",
+    "@type": "Bakery",
+    name: b.name,
+    areaServed: b.city,
+    url: b.link,
+  }).replaceAll("<", "\\u003c");
+  d.querySelector("head")!.append(s);
+  if (pwa)
+    return save(
+      "storefront.zip",
+      new Uint8Array(await packageSite(b, doc)).buffer,
+    );
+  save("index.html", "<!doctype html>" + d.outerHTML);
+}
+const LangContext = React.createContext(translate(false));
+function Modal({ title, close, children }: any) {
+  const t = React.useContext(LangContext);
+  let ref = React.useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    ref.current?.showModal();
+  }, []);
+  return (
+    <dialog ref={ref} onCancel={close} aria-label={title}>
+      <div className="row">
+        <h2>{title}</h2>
+        <button aria-label={t("Close")} onClick={close}>
+          <X />
+        </button>
+      </div>
+      {children}
+    </dialog>
+  );
+}
+function Field({ label, v, set, options, ...p }: any) {
+  const t = React.useContext(LangContext);
+  let props = {
+    ...p,
+    "aria-label": t(label),
+    value: v,
+    onChange: (e: any) => set(e.target.value),
+  };
+  return (
+    <label>
+      {t(label)}
+      {options ? (
+        <select {...props}>
+          {options.map((o: any) => (
+            <option key={o} value={o}>
+              {t(o)}
+            </option>
+          ))}
+        </select>
+      ) : (
+        <input maxLength={120} {...props} />
+      )}
+    </label>
+  );
+}
+function Share({ b }: any) {
+  const t = React.useContext(LangContext);
+  let [url, set] = state(
+      b.link || (location.protocol === "file:" ? "" : location.href),
+    ),
+    [qr, q] = state("");
+  useEffect(() => {
+    if (/^https?:\/\//.test(url)) QR.toDataURL(url, { width: 480 }).then(q);
+    else q("");
+  }, [url]);
+  return (
+    <>
+      <Field label="Storefront URL" v={url} set={set} />
+      {qr && (
+        <>
+          <img width="220" src={qr} alt="Menu QR" />
+          <p>
+            <a href={qr} download="menu.png">
+              {t("Download QR code")}
+            </a>
+          </p>
+          <a href={"https://wa.me/?text=" + encodeURIComponent(url)}>
+            {t("Share on WhatsApp")}
+          </a>
+        </>
+      )}
+      <p>{t("Use your public URL before printing.")}</p>
+    </>
+  );
+}
+const india = (t = Date.now()) =>
+  new Date(t + 19800000).toISOString().slice(0, 16);
+function Shop({ b }: any) {
+  const [modal, M] = state(""),
+    [cat, C] = state("All"),
+    [search, S] = state(""),
+    [sort, R] = state("Featured"),
+    [p, P] = state<any>({}),
+    [cart, A] = state<any[]>([]),
+    [o, O] = state<any>({}),
+    [f, F] = state<any>({
+      mode: b.fulfilment === "Delivery" ? "Delivery" : "Pickup",
+    }),
+    [alt, H] = state(false);
+  let [hi, Lang] = state(false),
+    [copied, Copy] = state(false);
+  let products = b.products.filter((x: any) => x.available),
+    cats = ["All", ...new Set<string>(products.map((x: any) => x.category))];
+  const startWeight = list(b.weights)[0];
+  const startingPrice = (x: any) =>
+    x.cake
+      ? cakePrice(b, x, {
+          Kg: startWeight,
+          Shape: "Round",
+          Design: "Classic",
+          Recipe: b.recipe === "With egg" ? "With egg" : "Eggless",
+        })
+      : x.price;
+  let shown = products.filter(
+    (x: any) =>
+      (cat === "All" || cat === x.category) &&
+      (x.name + " " + x.category + " " + translate(hi)(x.category))
+        .toLowerCase()
+        .includes(search.toLowerCase()),
+  );
+  if (sort !== "Featured")
+    shown.sort(
+      (x: any, y: any) =>
+        (startingPrice(x) - startingPrice(y)) *
+        (sort === "Lowest price" ? 1 : -1),
+    );
+  function open(x: any, custom = false) {
+    P(x);
+    H(false);
+    O(
+      x.cake
+        ? {
+            Flavour: list(b.flavours)[0],
+            Kg: list(b.weights)[0],
+            Recipe: b.recipe === "With egg" ? "With egg" : "Eggless",
+            Shape: "Round",
+            Design: custom ? "Birthday" : "Classic",
+            Message: "",
+          }
+        : {},
+    );
+    M("Personalise");
+  }
+  let price = cakePrice(b, p, o);
+  let fee = f.mode === "Delivery" ? b.fee : 0,
+    total = cart.reduce((a, x) => a + x.price * x.qty, fee);
+  const close = () => M(""),
+    count = cart.reduce((a, x) => a + x.qty, 0),
+    min = india(Date.now() + b.hours * 3600000),
+    slots = list(b.slots).filter(
+      (t: string) =>
+        !!f.date &&
+        f.date + "T" + t >= min &&
+        !list(b.closed).includes(f.date) &&
+        !list(b.blocked).includes(f.date + " " + t),
+    );
+
+  const t = translate(hi);
+  const details = (x: any) =>
+    x.options
+      ? Object.entries(x.options)
+          .map(
+            ([k, v]) =>
+              t(k) + ": " + (v ? (k === "Message" ? v : t(String(v))) : "—"),
+          )
+          .join(", ")
+      : x.unit;
+
+  let msg = [
+    hi
+      ? "नमस्ते " + b.name + "! कृपया उपलब्धता बताएं।"
+      : "Hello " + b.name + "! Please check availability for:",
+    ...cart.map(
+      (x) =>
+        x.qty +
+        " × " +
+        x.name +
+        " — " +
+        money(x.price * x.qty) +
+        "\n" +
+        details(x),
+    ),
+    t(f.mode) + " • " + f.date + " " + f.time + " IST",
+    fee || f.mode === "Delivery"
+      ? t("Address") +
+        ": " +
+        f.address +
+        " (" +
+        t("Delivery") +
+        " " +
+        money(fee) +
+        ")"
+      : b.pickup || b.city,
+    t("Name") + ": " + f.name,
+    t("Notes") + ": " + (f.notes || "—"),
+    t("Estimate") + ": " + money(total),
+    hi
+      ? "कृपया कीमत और समय की पुष्टि करें।"
+      : "Please confirm the final price and slot.",
+  ].join("\n");
+  let field = (key: string, label: string, options?: string[], props = {}) => (
+    <Field
+      label={label}
+      v={f[key] || ""}
+      set={(v: string) =>
+        F({ ...f, [key]: v, ...(key === "date" ? { time: "" } : {}) })
+      }
+      options={options}
+      required
+      {...props}
+    />
+  );
+  let cakes = products.filter((x: any) => x.cake);
+  let custom = cakes[0];
+  return (
+    <LangContext.Provider value={t}>
+      <div lang={hi ? "hi" : "en"} className="shop" data-theme={b.theme}>
+        {standalone && !navigator.onLine && (
+          <p className="offline">
+            Offline menu · Reconnect before sending. Prices and slots may have
+            changed.
+          </p>
+        )}
+        <header className="wrap row">
+          <strong>
+            {b.logo ? (
+              <img src={b.logo} width="42" alt="" />
+            ) : (
+              <CakeSlice size={34} />
+            )}{" "}
+            {b.name}
+          </strong>
+          <nav>
+            <a href="#menu">{t("Menu")}</a>
+            {b.custom && custom && (
+              <button onClick={() => open(custom, true)}>
+                {t("Custom cake")}
+              </button>
+            )}
+            <button onClick={() => M("About us")}>{t("About us")}</button>
+          </nav>
+          <div className="flex">
+            <button className="language" onClick={() => Lang(!hi)}>
+              {hi ? "EN" : "हिंदी"}
+            </button>
+            <button
+              aria-label={t("Share menu")}
+              onClick={() => M("Share menu")}
+            >
+              <Share2 size={20} />
+            </button>
+            <button
+              aria-label={t("Your bag") + " · " + count}
+              className="primary"
+              onClick={() => M("Your bag")}
+            >
+              <ShoppingBag size={18} /> <span>{t("Bag")} · </span>
+              {count}
+            </button>
+          </div>
+        </header>
+        <main className="wrap">
+          <section className="hero">
+            <img src={b.cover} alt="Bakery showcase" />
+            <article>
+              <small>
+                <MapPin size={15} />
+                {b.city} · {t("Made to order")}
+              </small>
+              <h1>
+                {b.title.split(" ").slice(0, -2).join(" ")}{" "}
+                <em>{b.title.split(" ").slice(-2).join(" ")}</em>
+              </h1>
+              <p>{b.description}</p>
+              <div className="flex">
+                <a className="primary" href="#menu">
+                  {t("Explore menu")} <ArrowRight size={18} />
+                </a>
+                {custom && b.custom && (
+                  <button onClick={() => open(custom, true)}>
+                    {t("Build a cake")} <ChevronRight size={16} />
+                  </button>
+                )}
+              </div>
+            </article>
+          </section>
+          {b.offer && <p>{b.offer}</p>}
+          <section id="menu">
+            <div className="row">
+              <h2>{t("Our menu")}</h2>
+              <div className="flex">
+                <label className="search">
+                  <Search size={19} />
+                  <input
+                    aria-label={t("Search menu")}
+                    placeholder={t("Search treats…")}
+                    value={search}
+                    onChange={(e) => S(e.target.value)}
+                  />
+                </label>
+                <label className="sort">
+                  <SlidersHorizontal size={19} />
+                  <select
+                    aria-label={t("Sort by")}
+                    value={sort}
+                    onChange={(e) => R(e.target.value)}
+                  >
+                    {["Featured", "Lowest price", "Highest price"].map((x) => (
+                      <option key={x} value={x}>
+                        {t(x)}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </div>
+            </div>
+            <div className="filters">
+              {cats.map((x) => (
+                <button key={x} aria-pressed={cat === x} onClick={() => C(x)}>
+                  {t(x)}
+                </button>
+              ))}
+            </div>
+            <div className="grid">
+              {shown.map((x: any, i: number) => (
+                <button key={i} className="product" onClick={() => open(x)}>
+                  <img loading={i > 3 ? "lazy" : "eager"} src={x.pic} alt="" />
+                  {b.bestSeller === x.name && (
+                    <small className="best">
+                      {hi ? "सबसे लोकप्रिय" : "Bestseller"}
+                    </small>
+                  )}
+                  <b>{x.name}</b>
+                  <span>
+                    {money(startingPrice(x))} ·{" "}
+                    {x.cake
+                      ? Number(list(b.weights)[0]) < 1
+                        ? Number(list(b.weights)[0]) * 1000 + " g"
+                        : list(b.weights)[0] + " kg"
+                      : x.unit}
+                  </span>
+                  <Plus size={19} />
+                </button>
+              ))}
+            </div>
+            {!shown.length && (
+              <p>{t("No treats here yet. Try another category or search.")}</p>
+            )}
+          </section>
+          <footer>
+            <button onClick={() => M("About us")}>
+              {t("About")} {b.name}
+            </button>
+            {!standalone && path === "/" && (
+              <>
+                <a href="/edit">Store editor</a>
+                <a href="/business">BakeFlow</a>
+                <a href="/owner">Sign in</a>
+              </>
+            )}
+          </footer>
+        </main>
+        {modal && (
+          <Modal key={modal} title={t(modal)} close={close}>
+            {modal === "About us" && (
+              <>
+                <p>{b.description}</p>
+                <p>
+                  {b.city} · {b.hours} {t("hours’ notice")} · {b.slots} IST
+                </p>
+                <p>
+                  {b.fulfilment !== "Pickup" &&
+                    t("Delivery") + " " + money(b.fee) + ". "}
+                  {b.fulfilment !== "Delivery" &&
+                    t("Pickup") + " · " + (b.pickup || b.city) + ". "}
+                  {t("Check allergens with the baker before ordering.")}
+                </p>
+              </>
+            )}
+            {modal === "Share menu" && <Share b={b} />}
+            {modal === "Personalise" && (
+              <>
+                <button
+                  className="gallery"
+                  disabled={!p.extra}
+                  onClick={() => H(!alt)}
+                >
+                  <img src={alt ? p.extra : p.pic} alt={p.name} />
+                  {p.extra && t("Switch photo")}
+                </button>
+                <h3>{p.name}</h3>
+                {p.cake && cakes.length > 1 && (
+                  <Field
+                    label="Cake base"
+                    options={cakes.map((x: any) => x.name)}
+                    v={p.name}
+                    set={(name: string) => {
+                      P(cakes.find((x: any) => x.name === name));
+                      H(false);
+                    }}
+                  />
+                )}
+                {p.cake && (
+                  <>
+                    <div className="two">
+                      {Object.entries({
+                        Flavour: list(b.flavours),
+                        Kg: list(b.weights),
+                        Recipe:
+                          b.recipe && b.recipe !== "Both"
+                            ? [b.recipe]
+                            : ["Eggless", "With egg"],
+                        Shape: ["Round", "Square", "Heart"],
+                        Design: ["Classic", "Birthday", "Floral"],
+                      }).map(([k, options]) => (
+                        <Field
+                          key={k}
+                          label={k}
+                          options={options}
+                          v={o[k]}
+                          set={(v: string) => O({ ...o, [k]: v })}
+                        />
+                      ))}
+                    </div>
+                    <Field
+                      label="Cake message"
+                      maxLength={36}
+                      v={o.Message}
+                      set={(v: string) => O({ ...o, Message: v })}
+                    />
+                    <CakePreview options={o} name={p.name} t={t} />
+                    <p>
+                      {t("Heart")} +{money(b.heart)} · {t("Birthday or floral")}{" "}
+                      +{money(b.design)}
+                      {b.eggFee > 0 && b.recipe !== "With egg"
+                        ? " · " + t("Eggless") + " +" + money(b.eggFee)
+                        : ""}
+                    </p>
+                  </>
+                )}
+                <button
+                  className="primary"
+                  onClick={() => {
+                    A([
+                      ...cart,
+                      {
+                        name: p.name,
+                        price,
+                        qty: 1,
+                        options: p.cake ? o : null,
+                        unit: p.unit,
+                      },
+                    ]);
+                    M("Your bag");
+                  }}
+                >
+                  {t("Add to bag")} · {money(price)}
+                </button>
+              </>
+            )}
+            {modal === "Your bag" && (
+              <>
+                {!count && <p>{t("Your bag is empty.")}</p>}
+                {cart.map((x, i) => (
+                  <section key={i}>
+                    <h3>
+                      {x.name} · {money(x.qty * x.price)}
+                    </h3>
+                    <p>{details(x)}</p>
+                    <div className="flex">
+                      {[-1, 1].map((n) => (
+                        <button
+                          key={n}
+                          aria-label={t(n < 0 ? "Remove one" : "Add one")}
+                          onClick={() =>
+                            A(
+                              cart
+                                .map((y, j) =>
+                                  i === j ? { ...y, qty: y.qty + n } : y,
+                                )
+                                .filter((y) => y.qty),
+                            )
+                          }
+                        >
+                          {n < 0 ? <Minus /> : <Plus />}
+                        </button>
+                      ))}{" "}
+                      {t("Qty")} {x.qty}
+                    </div>
+                  </section>
+                ))}
+                <button onClick={close}>{t("Continue shopping")}</button>
+                {!!count && (
+                  <form
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      if (
+                        slots.includes(f.time) &&
+                        f.date + "T" + f.time >=
+                          india(Date.now() + b.hours * 3600000)
+                      )
+                        M("Review enquiry");
+                      else {
+                        F({ ...f, time: "" });
+                        alert("That slot has passed. Choose a later time.");
+                      }
+                    }}
+                  >
+                    {field("name", "Your name", undefined, {
+                      pattern: ".*\\S.*",
+                    })}
+                    {field(
+                      "mode",
+                      "Fulfilment",
+                      b.fulfilment && b.fulfilment !== "Both"
+                        ? [b.fulfilment]
+                        : ["Pickup", "Delivery"],
+                    )}
+                    {f.mode === "Delivery" &&
+                      field("address", "Delivery address", undefined, {
+                        pattern: ".*\\S.*",
+                      })}
+                    {f.mode === "Pickup" && (
+                      <p>
+                        {t("Pickup")} · {b.pickup || b.city}
+                      </p>
+                    )}{" "}
+                    {field("date", "Preferred date", undefined, {
+                      type: "date",
+                      min: min.slice(0, 10),
+                    })}
+                    <p>
+                      {b.hours} {t("hours’ notice required.")}{" "}
+                      {f.date && !slots.length
+                        ? t("No slots available. Choose another date.")
+                        : ""}
+                    </p>
+                    {field("time", "Time (IST)", ["", ...slots])}
+                    {field("notes", "Special instructions", undefined, {
+                      required: false,
+                    })}
+                    <p>
+                      {t("Delivery")} {money(fee)} · {t("Estimate")}{" "}
+                      {money(total)}
+                    </p>
+                    <button className="primary">{t("Review enquiry")}</button>
+                  </form>
+                )}
+              </>
+            )}
+            {modal === "Review enquiry" && (
+              <>
+                <button onClick={() => Lang(!hi)}>
+                  {hi ? "English" : "हिंदी में अनुरोध"}
+                </button>
+                <pre>{msg}</pre>
+                <button
+                  onClick={async () => {
+                    try {
+                      await navigator.clipboard.writeText(msg);
+                      Copy(true);
+                      setTimeout(() => Copy(false), 2000);
+                    } catch {
+                      alert(
+                        hi
+                          ? "कृपया संदेश चुनकर कॉपी करें।"
+                          : "Select and copy the message above.",
+                      );
+                    }
+                  }}
+                >
+                  {t(copied ? "Copied" : "Copy message")}
+                </button>
+                <p>
+                  {t(
+                    "Only an estimate. Opening WhatsApp shares these details with WhatsApp. Press Send there to ask the baker. No order or payment is confirmed.",
+                  )}
+                </p>
+                <button onClick={() => M("Your bag")}>
+                  {t("Edit details")}
+                </button>
+                {b.phone ? (
+                  <a
+                    className="primary"
+                    href={
+                      "https://wa.me/91" +
+                      b.phone +
+                      "?text=" +
+                      encodeURIComponent(msg)
+                    }
+                  >
+                    {t("Open WhatsApp")}
+                  </a>
+                ) : (
+                  <p>{t("Demo only · WhatsApp number not configured.")}</p>
+                )}
+              </>
+            )}
+          </Modal>
+        )}
+      </div>
+    </LangContext.Provider>
+  );
+}
+function Photo({ label, set }: any) {
+  return (
+    <label>
+      {label}
+      <input
+        type="file"
+        accept="image/png,image/jpeg,image/webp"
+        onChange={async (e) => {
+          let f = e.target.files?.[0];
+          if (!f) return;
+          try {
+            if (
+              f.size > 8000000 ||
+              !["image/png", "image/jpeg", "image/webp"].includes(f.type)
+            )
+              throw Error();
+            let im = await createImageBitmap(f),
+              c = document.createElement("canvas"),
+              r = Math.min(1, 960 / Math.max(im.width, im.height));
+            c.width = im.width * r;
+            c.height = im.height * r;
+            c.getContext("2d")!.drawImage(im, 0, 0, c.width, c.height);
+            set(c.toDataURL("image/webp", 0.8));
+          } catch {
+            alert("Choose a valid PNG, JPEG or WebP under 8 MB.");
+          }
+        }}
+      />
+    </label>
+  );
+}
+function Editor({ initial, onSave, permissions }: any) {
+  let [b, B] = state({
+      recipe: "Both",
+      eggFee: 0,
+      fulfilment: "Both",
+      pickup: "",
+      allowStock: true,
+      allowExport: true,
+      ...initial,
+    }),
+    [preview, V] = state(false),
+    [notice, N] = state("");
+  useEffect(() => {
+    if (permissions)
+      B((prev: any) => ({
+        ...prev,
+        custom: permissions.custom,
+        allowExport: permissions.allowExport ?? true,
+        allowStock: permissions.allowStock ?? true,
+      }));
+  }, [permissions]);
+  function field(k: string, label: string, opt?: string[], x = b, update = B) {
+    let num = typeof x[k] === "number";
+    return (
+      <Field
+        label={label}
+        type={num ? "number" : "text"}
+        min={k === "price" ? 1 : 0}
+        maxLength={["closed", "blocked"].includes(k) ? 1500 : 120}
+        required={
+          !["link", "phone", "closed", "offer", "blocked", "pickup"].includes(k)
+        }
+        pattern={
+          (
+            {
+              phone: "[6-9][0-9]{9}",
+              link: "https://.+",
+              weights: "[0-9., ]+",
+              slots: "[0-9:, ]+",
+            } as any
+          )[k]
+        }
+        options={opt}
+        v={x[k]}
+        set={(v: string) => {
+          N("");
+          update({ ...x, [k]: num ? Number(v) : v });
+        }}
+      />
+    );
+  }
+  if (preview)
+    return (
+      <>
+        <button className="primary" onClick={() => V(false)}>
+          Back to editor
+        </button>
+        <Shop b={b} />
+      </>
+    );
+  return (
+    <form
+      onInvalid={(e) => {
+        const row = (e.target as HTMLElement).closest("details");
+        if (row) row.open = true;
+      }}
+      onChange={() => N("")}
+      onSubmit={async (e) => {
+        e.preventDefault();
+        if (!check(b))
+          return alert(
+            "Check required names, web address, product categories, weights and times. Use unique comma-separated options, 24-hour slots and valid dates.",
+          );
+        if (
+          new Set(b.products.map((x: any) => x.name.toLowerCase().trim()))
+            .size !== b.products.length
+        )
+          return alert("Give each product a unique name.");
+        try {
+          let action = (e.nativeEvent as SubmitEvent).submitter?.id;
+          if (action === "preview") V(true);
+          else if (action === "export" || action === "pwa") {
+            await exportPage(b, action === "pwa");
+            N("Export ready");
+          } else {
+            await onSave(b);
+            N("Saved");
+          }
+        } catch (err) {
+          alert(String(err));
+        }
+      }}
+    >
+      <h2>Store editor</h2>
+      <div className="brand-strip" data-theme={b.theme}>
+        <img src={b.cover} alt="Current cover" />
+        <div>
+          <small>{b.city}</small>
+          <h3>{b.name}</h3>
+          <span>
+            {b.products.filter((x: any) => x.available).length} visible items ·{" "}
+            {b.theme}
+          </span>
+        </div>
+      </div>
+      <details>
+        <summary>Back up or restore a menu</summary>
+        <p>
+          The file contains your public menu and contact information. Restoring
+          replaces unsaved edits. Save to apply.
+        </p>
+        {(b.allowExport !== false || path === "/admin") && (
+          <button
+            type="button"
+            onClick={() => save("bakery.json", JSON.stringify(b))}
+          >
+            Download menu data
+          </button>
+        )}
+        <label>
+          Restore from JSON
+          <input
+            type="file"
+            accept=".json"
+            onChange={async (e) => {
+              const f = e.target.files?.[0];
+              if (!f) return;
+              try {
+                if (f.size > 12000000) throw Error();
+                const data = JSON.parse(await f.text());
+                if (!check(data)) throw Error();
+                if (confirm("Replace unsaved edits with this menu?")) {
+                  B({
+                    ...data,
+                    custom: b.custom,
+                    allowExport: b.allowExport,
+                    allowStock: b.allowStock,
+                  });
+                  N("Restored · save to apply");
+                }
+              } catch {
+                alert("Choose a valid BakeFlow menu under 12 MB.");
+              }
+            }}
+          />
+        </label>
+      </details>
+      {onSave.local && (
+        <Field
+          label="Demo preset · replaces unsaved changes"
+          v=""
+          options={["", "Butter & Bloom", "Pista Bakehouse", "Cocoa Lane"]}
+          set={async (name: string) => {
+            if (!name) return;
+            let base = await fetch("/sample.json").then((r) => r.json());
+            B(
+              name === "Butter & Bloom"
+                ? base
+                : {
+                    ...base,
+                    name,
+                    theme: name === "Cocoa Lane" ? "Cocoa" : "Pistachio",
+                    cover: base.products[name === "Cocoa Lane" ? 0 : 5].pic,
+                    title:
+                      name === "Cocoa Lane"
+                        ? "Chocolate worth sharing."
+                        : "Small batches, big smiles.",
+                  },
+            );
+          }}
+        />
+      )}
+      <p>
+        {onSave.local
+          ? "Drafts stay in this browser. Export after each change."
+          : "Save to update your live store."}{" "}
+        Prices in rupees. Your menu fields are public. Leave the phone blank to
+        disable enquiries.
+      </p>
+      <section className="panel">
+        <h3>Bakery profile</h3>
+        <div className="two">
+          {field("name", "Bakery")}
+          {field("city", "City")}
+          {field("theme", "Palette", ["Rose", "Pistachio", "Cocoa"])}
+          {field("phone", "WhatsApp · 10 digits")}
+          {field("title", "Headline")}
+          {field("description", "About")}
+          {field("link", "Published URL (https)")}
+          {field("offer", "Announcement")}
+          <Photo label="Logo" set={(logo: string) => B({ ...b, logo })} />
+          <Photo label="Cover" set={(cover: string) => B({ ...b, cover })} />
+        </div>
+      </section>
+      <section className="panel">
+        <h3>Collection and delivery</h3>
+        <div className="two">
+          {field("fulfilment", "Order methods", ["Both", "Pickup", "Delivery"])}
+          {field("pickup", "Public pickup location")}
+
+          {field("blocked", "Blocked slots · YYYY-MM-DD HH:MM, …")}
+          {field("fee", "Delivery fee")}
+          {field("hours", "Notice in hours")}
+          {field("slots", "Hours IST · HH:MM,HH:MM")}
+          {field("closed", "Holidays · YYYY-MM-DD, …")}
+        </div>
+      </section>
+      <section className="panel">
+        <h3>Cake options</h3>
+        <div className="two">
+          {field("recipe", "Recipes", ["Both", "Eggless", "With egg"])}
+          {field("eggFee", "Eggless surcharge")}
+          {field("heart", "Heart surcharge")}
+          {field("design", "Special design surcharge")}
+          {field("flavours", "Flavours · comma separated")}
+          {field("weights", "Weights in kg · comma separated")}
+        </div>
+      </section>
+      <h2>Products</h2>
+      {!onSave.local && (
+        <label>
+          <input
+            type="checkbox"
+            checked={!!b.highlight}
+            onChange={() => B({ ...b, highlight: !b.highlight })}
+          />
+          Show a bestseller on my live store when one product leads with at
+          least three delivered orders. Static copies omit this label.
+        </label>
+      )}
+      <p>
+        Cakes use a 500 g base. Prices scale with weight. Add-ons apply once per
+        cake.
+      </p>
+      {b.products.map((x: any, i: number) => {
+        let update = (y: any) =>
+          B({
+            ...b,
+            products: b.products.map((z: any, j: number) => (i === j ? y : z)),
+          });
+        return (
+          <details
+            className="panel entry"
+            key={i}
+            ref={(el) => {
+              if (el && !x.name) el.open = true;
+            }}
+          >
+            <summary>
+              <img width="62" height="58" src={x.pic} alt="Product" />
+              <div>
+                <b>{x.name || "New product"}</b>
+                <p>
+                  {x.category} · {money(x.price)} ·{" "}
+                  {x.available ? "Visible" : "Hidden"}
+                </p>
+              </div>
+              <ChevronRight size={18} />
+            </summary>
+            <div className="row">
+              <b>Product details</b>
+              <button
+                type="button"
+                onClick={() => {
+                  if (confirm("Remove this product?"))
+                    B({
+                      ...b,
+                      products: b.products.filter(
+                        (_: any, j: number) => j !== i,
+                      ),
+                    });
+                }}
+              >
+                Delete
+              </button>
+            </div>
+            <div className="two">
+              {field("name", "Name", undefined, x, update)}
+              {field("category", "Category", undefined, x, update)}
+              {field("price", "Price", undefined, x, update)}
+              {!x.cake && field("unit", "Selling unit", undefined, x, update)}
+              {["pic", "extra"].map((k, j) => (
+                <Photo
+                  key={k}
+                  label={j ? "Second angle" : "Product image"}
+                  set={(s: string) => update({ ...x, [k]: s })}
+                />
+              ))}
+            </div>
+            {["cake", "available"].map((k) => (
+              <label key={k}>
+                <input
+                  type="checkbox"
+                  checked={x[k]}
+                  onChange={() =>
+                    update({
+                      ...x,
+                      [k]: !x[k],
+                      ...(k === "cake"
+                        ? { unit: x.cake ? "each" : "500 g" }
+                        : {}),
+                    })
+                  }
+                />
+                {k === "cake" ? "Customisable cake" : "Available on menu"}
+              </label>
+            ))}
+          </details>
+        );
+      })}
+      <button
+        type="button"
+        onClick={() =>
+          B({
+            ...b,
+            products: [
+              ...b.products,
+              {
+                name: "",
+                pic: b.cover,
+                extra: "",
+                price: 500,
+                available: true,
+                cake: true,
+                category: "Cakes",
+                unit: "500 g",
+              },
+            ],
+          })
+        }
+      >
+        + Add product
+      </button>
+      <div className="tools">
+        <button className="primary">Save</button>
+        <button id="preview">Preview</button>
+        {b.allowExport !== false && (
+          <>
+            <button id="export">Export HTML</button>
+            <button id="pwa">Site ZIP</button>
+          </>
+        )}
+        <output>{notice}</output>
+      </div>
+    </form>
+  );
+}
+async function app() {
+  if (!standalone && ["/owner", "/admin"].includes(path)) {
+    document.title =
+      path === "/admin" ? "BakeFlow · Platform" : "BakeFlow · Owner";
+    return <Account />;
+  }
+  let sample = standalone
+    ? win.shop
+    : await fetch(path === "/edit" ? "/sample.json" : "/demo.json").then((r) =>
+        r.json(),
+      );
+  document.title = sample.name + " | " + sample.city;
+  if (!standalone && path.startsWith("/s/")) {
+    let r = await fetch("/shop/" + path.slice(3));
+    if (!r.ok) return <p>Store unavailable</p>;
+    let b = await r.json();
+    document.title = b.name;
+    return <Shop b={b} />;
+  }
+  if (!standalone && path === "/business")
+    document.title = "BakeFlow | Simple cake enquiries for independent bakers";
+  if (standalone || path === "/") return <Shop b={sample} />;
+  if (path === "/business") return <Business photo={sample.cover} />;
+  if (path === "/edit")
+    return (
+      <main className="desk">
+        <a href="/">← Storefront</a>
+        <Editor
+          initial={
+            (await draft().catch(() => null)) ||
+            JSON.parse(localStorage.draft || "null") ||
+            sample
+          }
+          onSave={Object.assign((b: any) => draft(b), { local: true })}
+        />
+      </main>
+    );
+  return <Shop b={sample} />;
+}
+app()
+  .then((x) => createRoot($("#root")!).render(x))
+  .catch(() => ($("#root")!.textContent = "Unable to open. Please reload."));
+
+async function api(path: string, x: any = {}) {
+  let r = await fetch("/" + path, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(x),
+    }),
+    data = await r.json();
+  if (!r.ok) throw Error(data.error);
+  return data;
+}
+function csv(name: string, data: any[]) {
+  let rows = [Object.keys(data[0]), ...data.map((x) => Object.values(x))];
+  save(
+    name + ".csv",
+    "\ufeff" +
+      rows
+        .map((row) =>
+          row
+            .map(
+              (v) =>
+                '"' +
+                String(v)
+                  .replace(/^([\s]*[=+@-])/, "'$1")
+                  .replaceAll('"', '""') +
+                '"',
+            )
+            .join(","),
+        )
+        .join("\r\n"),
+  );
+}
+function Password({ done, close }: any) {
+  let [err, E] = state("");
+  return (
+    <Modal title="Change password" close={close}>
+      <form
+        onSubmit={async (e) => {
+          e.preventDefault();
+          try {
+            await api(
+              "password",
+              Object.fromEntries(new FormData(e.currentTarget)),
+            );
+            done();
+          } catch (e) {
+            E(String(e));
+          }
+        }}
+      >
+        <label>
+          Current password
+          <input
+            type="password"
+            name="current"
+            autoComplete="current-password"
+            required
+          />
+        </label>
+        <label>
+          New password
+          <input
+            type="password"
+            name="next"
+            minLength={12}
+            maxLength={180}
+            autoComplete="new-password"
+            required
+          />
+        </label>
+        <p>Use at least 12 characters. Saving signs you out on all devices.</p>
+        <p role="alert">{err}</p>
+        <button className="primary">Change and sign out</button>
+      </form>
+    </Modal>
+  );
+}
+function Account() {
+  let [password, show] = state(false);
+  let [a, U] = state<any>(),
+    [err, E] = state(""),
+    [dark, D] = state(localStorage.theme === "dark");
+  useEffect(() => {
+    api("me")
+      .then(U)
+      .catch(() => U(null));
+  }, []);
+  if (a === undefined) return <p>Opening workspace…</p>;
+  return (
+    <main className={"desk office " + (dark ? "night" : "")}>
+      <div className="row">
+        <a href="/business">
+          <img alt="BakeFlow" width="165" src="/logo.svg" />
+        </a>
+        <button
+          onClick={() => {
+            localStorage.theme = dark ? "light" : "dark";
+            D(!dark);
+          }}
+        >
+          {dark ? "Light" : "Dark"}
+        </button>
+        {a && <button onClick={() => show(true)}>Password</button>}
+        {password && (
+          <Password
+            close={() => show(false)}
+            done={() => {
+              U(null);
+              show(false);
+            }}
+          />
+        )}
+        {a && (
+          <button
+            onClick={async () => {
+              await api("logout");
+              U(null);
+            }}
+          >
+            Sign out
+          </button>
+        )}
+      </div>
+      {!a ? (
+        <form
+          className="panel login"
+          onSubmit={async (e) => {
+            e.preventDefault();
+            try {
+              await api(
+                "login",
+                Object.fromEntries(new FormData(e.currentTarget)),
+              );
+              U(await api("me"));
+              E("");
+            } catch (e) {
+              E(String(e));
+            }
+          }}
+        >
+          <h2>{path === "/admin" ? "Platform" : "Bakery"} sign in</h2>
+          <label>
+            Account ID
+            <input name="slug" autoComplete="username" required />
+          </label>
+          <label>
+            Password
+            <input
+              type="password"
+              name="password"
+              autoComplete="current-password"
+              required
+            />
+          </label>
+          <p role="alert">{err}</p>
+          <button className="primary">Sign in</button>
+        </form>
+      ) : a.slug === "admin" ? (
+        <Admin />
+      ) : (
+        <Owner a={a} U={U} />
+      )}
+    </main>
+  );
+}
+function Owner({ a, U }: any) {
+  let { b, l } = a,
+    [tab, T] = state("Overview"),
+    [draft, J] = state<any>(),
+    [filter, Q] = state(""),
+    [day, Y] = state(""),
+    [print, Z] = state<any>(),
+    [customer, selectCustomer] = state("");
+  async function write(b: any, l: any) {
+    let result = await api("save", { ...a, b, l });
+    U({ ...a, b, l, ...result });
+  }
+  let key =
+      tab === "Expenses"
+        ? "expenses"
+        : tab === "Ingredients"
+          ? "stock"
+          : "orders",
+    orders = key === "orders",
+    stock = key === "stock",
+    rows: any[] = l[key],
+    sum = (arr: any[], k = "amount") => arr.reduce((s, x) => s + x[k], 0),
+    live = l.orders.filter((x: any) => x.status !== "Cancelled"),
+    revenue = sum(live.filter((x: any) => x.status === "Delivered")),
+    expenses = sum(l.expenses),
+    due = sum(
+      live
+        .filter((x: any) => !statuses.slice(0, 2).includes(x.status))
+        .map((x: any) => ({ amount: Math.max(0, x.amount - x.paid) })),
+    ),
+    low = l.stock.filter((x: any) => x.amount <= x.paid);
+  function edit(k: string, label: string, props: any = {}) {
+    return (
+      <Field
+        label={label}
+        required
+        v={draft[k] ?? ""}
+        set={(v: string) =>
+          J({ ...draft, [k]: props.type === "number" ? Number(v) : v })
+        }
+        {...props}
+      />
+    );
+  }
+  async function commit(next: any[]) {
+    try {
+      await write(b, { ...l, [key]: next });
+      J(null);
+    } catch (e) {
+      alert(String(e));
+    }
+  }
+  const identity = (x: any) => x.phone || x.name.trim().toLowerCase();
+  let view = rows
+    .map((x, i) => ({ ...x, i }))
+    .filter(
+      (x) =>
+        (!filter ||
+          (x.name + " " + (x.phone || ""))
+            .toLowerCase()
+            .includes(filter.toLowerCase())) &&
+        (!customer || identity(x) === customer) &&
+        (!day || x.date === day),
+    )
+    .sort((x, y) =>
+      (x.date + (x.time || "")).localeCompare(y.date + (y.time || "")),
+    );
+  const customers = [...new Set(view.map(identity))];
+  const products = Array.from(
+    new Set<string>([
+      ...b.products.map((x: any) => x.name),
+      ...(draft?.product ? [draft.product] : []),
+    ]),
+  );
+  return (
+    <>
+      <div className="row">
+        <h2>{b.name}</h2>
+        <a href={"/s/" + a.slug}>Visit store ↗</a>
+      </div>
+      <div className="tabs">
+        {[
+          "Overview",
+          "Orders",
+          "Calendar",
+          "Customers",
+          "Expenses",
+          ...(b.allowStock === false ? [] : ["Ingredients"]),
+          "Store",
+        ].map((t) => (
+          <button
+            key={t}
+            aria-pressed={tab === t}
+            onClick={() => {
+              T(t);
+              selectCustomer("");
+              Q("");
+              Y("");
+            }}
+          >
+            {t}
+          </button>
+        ))}
+      </div>
+      {tab === "Store" ? (
+        <Editor initial={b} onSave={(b: any) => write(b, l)} />
+      ) : tab === "Overview" ? (
+        <>
+          <p>Manual records · Add WhatsApp enquiries after you receive them.</p>
+          <div className="stats">
+            {Object.entries({
+              "Delivered sales": revenue,
+              "Balance due": due,
+              Expenses: expenses,
+              "Profit estimate": revenue - expenses,
+            }).map(([k, v], i) => (
+              <section className="panel" key={k}>
+                <span className="flex">
+                  {React.createElement(metrics[i], { size: 17 })}
+                  {k}
+                </span>
+                <h2>{money(v)}</h2>
+              </section>
+            ))}
+          </div>
+          <p>
+            All dates · Profit subtracts recorded expenses. Balances exclude
+            enquiries, pending and cancelled orders.
+          </p>
+          <Trends orders={l.orders} />
+          {b.allowStock !== false && (
+            <>
+              <h3>Stock reminders</h3>
+              <p>
+                {low.map((x: any) => x.name).join(", ") ||
+                  "No recorded items below threshold."}
+              </p>
+            </>
+          )}
+          <Costing />
+        </>
+      ) : (
+        <>
+          <div className="tabs">
+            <button
+              className="primary"
+              onClick={() =>
+                J({
+                  i: -1,
+                  name: "",
+                  detail: "",
+                  date: day || india().slice(0, 10),
+                  ...(orders ? { phone: "", time: "", product: "" } : {}),
+                  amount: 0,
+                  paid: 0,
+                  status: "Enquiry",
+                })
+              }
+            >
+              + Add {orders ? "order" : stock ? "ingredient" : "expense"}
+            </button>
+            {!!view.length && (
+              <button
+                onClick={() =>
+                  csv(
+                    tab,
+                    view.map(({ i, ...x }) =>
+                      orders
+                        ? x
+                        : stock
+                          ? {
+                              ingredient: x.name,
+                              unit: x.detail,
+                              quantity: x.amount,
+                              minimum: x.paid,
+                              date: x.date,
+                            }
+                          : {
+                              expense: x.name,
+                              cost: x.amount,
+                              date: x.date,
+                              detail: x.detail,
+                            },
+                    ),
+                  )
+                }
+              >
+                Export CSV
+              </button>
+            )}
+          </div>
+          <div className="two">
+            <Field
+              label={orders ? "Search by name or phone" : "Search by name"}
+              v={filter}
+              set={Q}
+            />
+            <Field type="date" label="Filter date" v={day} set={Y} />
+          </div>
+          {tab === "Calendar" && (
+            <Month orders={l.orders} value={day} onDay={Y} />
+          )}
+          {tab === "Customers" && (
+            <>
+              <p>
+                Group by phone, or by name when no number is recorded. Check for
+                shared names before erasing records.
+              </p>
+              {customer && (
+                <button onClick={() => selectCustomer("")}>
+                  ← All customers
+                </button>
+              )}
+              {customers.map((id) => {
+                const history = rows.filter((x) => identity(x) === id);
+                const person = history[history.length - 1];
+                return (
+                  <section className="panel" key={id}>
+                    <div className="row">
+                      <b>
+                        {person.name} · {person.phone || "No phone"}
+                      </b>
+                      <span>
+                        {history.length} orders ·{" "}
+                        {money(
+                          sum(history.filter((x) => x.status === "Delivered")),
+                        )}{" "}
+                        delivered
+                      </span>
+                    </div>
+                    <div className="tabs">
+                      {!customer ? (
+                        <button
+                          onClick={() => {
+                            Q("");
+                            Y("");
+                            selectCustomer(id);
+                          }}
+                        >
+                          Order history
+                        </button>
+                      ) : (
+                        <button
+                          onClick={() => {
+                            if (
+                              confirm(
+                                "Erase all " +
+                                  history.length +
+                                  " orders for " +
+                                  person.name +
+                                  "? Revenue totals will change.",
+                              )
+                            ) {
+                              commit(rows.filter((x) => identity(x) !== id));
+                              selectCustomer("");
+                            }
+                          }}
+                        >
+                          Erase customer and orders
+                        </button>
+                      )}
+                    </div>
+                  </section>
+                );
+              })}
+            </>
+          )}
+          {!view.length && (
+            <p>No matching records. Add one above or clear your filters.</p>
+          )}
+          {(tab !== "Customers" || customer) &&
+            view.map((x, j) => (
+              <React.Fragment key={x.i}>
+                {tab === "Calendar" && x.date !== view[j - 1]?.date && (
+                  <h3>{x.date}</h3>
+                )}
+                <section className="panel">
+                  <div className="row">
+                    <b>
+                      {x.name} {x.phone}
+                    </b>
+                    {x.date} {x.time}
+                  </div>
+                  <p>
+                    {x.product && <b>{x.product} · </b>}
+                    {x.detail}
+                  </p>
+                  {stock
+                    ? x.amount + " left · minimum " + x.paid
+                    : money(x.amount)}{" "}
+                  {orders &&
+                    " · " +
+                      x.status +
+                      " · Paid " +
+                      money(x.paid) +
+                      (x.status !== "Cancelled"
+                        ? " · Due " + money(x.amount - x.paid)
+                        : "")}
+                  <div className="tabs">
+                    <button onClick={() => J(x)}>Edit</button>
+                    {orders && (
+                      <>
+                        <button
+                          onClick={() =>
+                            J({
+                              ...x,
+                              i: -1,
+                              date: india().slice(0, 10),
+                              status: "Enquiry",
+                              paid: 0,
+                            })
+                          }
+                        >
+                          Repeat
+                        </button>
+                        <button onClick={() => Z(x)}>Print / reply</button>
+                      </>
+                    )}
+                    <button
+                      onClick={() => {
+                        if (confirm("Delete record?"))
+                          commit(rows.filter((_, i) => i !== x.i));
+                      }}
+                    >
+                      Delete
+                    </button>
+                  </div>
+                </section>
+              </React.Fragment>
+            ))}
+          {draft && (
+            <Modal title="Record details" close={() => J(null)}>
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  let { i, ...x } = draft;
+                  commit(
+                    i < 0
+                      ? [...rows, x]
+                      : rows.map((y, j) => (i === j ? x : y)),
+                  );
+                }}
+              >
+                {edit(
+                  "name",
+                  orders ? "Customer name" : stock ? "Ingredient" : "Expense",
+                )}
+                {orders && (
+                  <>
+                    {edit("phone", "WhatsApp phone (optional)", {
+                      required: false,
+                      pattern: "[6-9][0-9]{9}",
+                      maxLength: 10,
+                      inputMode: "numeric",
+                    })}
+                    {edit("product", "Main product", {
+                      options: ["", ...products],
+                      required: false,
+                    })}
+                    {edit("time", "Time (IST)", {
+                      type: "time",
+                      required: false,
+                    })}
+                  </>
+                )}
+                {edit("detail", stock ? "Unit" : "Details", {
+                  maxLength: 1500,
+                  required: false,
+                })}
+                {edit("date", "Date", { type: "date" })}
+                {edit("amount", stock ? "Quantity" : "Amount", {
+                  type: "number",
+                  step: 0.01,
+                  min: 0,
+                })}
+                {(stock || orders) &&
+                  edit("paid", stock ? "Alert at" : "Advance / paid", {
+                    type: "number",
+                    step: 0.01,
+                    min: 0,
+                    ...(orders ? { max: draft.amount } : {}),
+                  })}
+                {orders && edit("status", "Status", { options: statuses })}
+                <p>
+                  Use customer details only with permission. Avoid sensitive
+                  payment information.
+                </p>
+                <button className="primary">Save record</button>
+              </form>
+            </Modal>
+          )}
+          {print && (
+            <Modal title={b.name} close={() => Z(null)}>
+              <Responses order={print} bakery={b.name} />
+            </Modal>
+          )}
+        </>
+      )}
+    </>
+  );
+}
+
+function Admin() {
+  let [requests, W] = state<any[]>([]);
+  let [all, A] = state<any[]>([]),
+    [c, C] = state<any>(),
+    [amount, I] = state(""),
+    [err, E] = state("");
+  async function reload() {
+    A(await api("clients"));
+    W(await api("requests"));
+  }
+  useEffect(() => {
+    reload().catch((e) => E(String(e)));
+  }, []);
+  async function act(action: string, x: any) {
+    try {
+      await api(action, x);
+      await reload();
+      C(null);
+      I("");
+      E("");
+    } catch (e) {
+      E(String(e));
+      alert(String(e));
+    }
+  }
+  return (
+    <>
+      {requests.length > 0 && (
+        <>
+          <h2>Demo requests</h2>
+          {requests.map((x) => (
+            <div className="panel row" key={x.id}>
+              {x.bakery} · {x.contact} · {x.plan}
+              <button
+                onClick={async () => W(await api("requests", { id: x.id }))}
+              >
+                Remove
+              </button>
+            </div>
+          ))}
+        </>
+      )}
+      <h2>Client accounts</h2>
+      <p>
+        {all.length} stores · {all.filter((x) => x.active).length} active ·
+        Expiry is a reminder. Suspend manually.
+      </p>
+      {!c ? (
+        <>
+          <form
+            className="panel"
+            onSubmit={(e) => {
+              e.preventDefault();
+              let form = e.currentTarget;
+              act("create", Object.fromEntries(new FormData(form))).then(() =>
+                form.reset(),
+              );
+            }}
+          >
+            <h3>New bakery</h3>
+            <div className="two">
+              <label>
+                Business name
+                <input name="name" required />
+              </label>
+              <label>
+                Store ID
+                <input name="slug" required />
+              </label>
+              <label>
+                Owner password
+                <input
+                  name="password"
+                  type="password"
+                  minLength={12}
+                  required
+                  autoComplete="new-password"
+                />
+              </label>
+              <label>
+                Theme
+                <select name="theme">
+                  <option>Rose</option>
+                  <option>Pistachio</option>
+                  <option>Cocoa</option>
+                </select>
+              </label>
+            </div>
+            <button className="primary">Create account</button>
+          </form>
+          <p role="alert">{err}</p>
+          {all.map((x) => (
+            <section className="panel" key={x.slug}>
+              <div className="row">
+                <h3>{x.b.name}</h3>
+                <button onClick={() => C(x)}>Manage {x.slug}</button>
+              </div>
+              {!!x.active && (
+                <a href={"/s/" + x.slug}>
+                  {location.origin}/s/{x.slug}
+                </a>
+              )}
+              <p>
+                {x.active ? "Active" : "Suspended"} · {x.plan} ·{" "}
+                {x.expiry
+                  ? (x.expiry < india().slice(0, 10)
+                      ? "Expired "
+                      : "Expires ") + x.expiry
+                  : "No expiry"}{" "}
+                · {x.orders} records
+              </p>
+            </section>
+          ))}
+        </>
+      ) : (
+        <>
+          <button
+            onClick={() => {
+              C(null);
+              I("");
+            }}
+          >
+            ← Accounts
+          </button>
+          <h2>{c.slug}</h2>
+          <section className="panel">
+            <label>
+              <input
+                type="checkbox"
+                checked={!!c.active}
+                onChange={() => C({ ...c, active: !c.active })}
+              />
+              Active access
+            </label>
+            <label>
+              <input
+                type="checkbox"
+                checked={c.b.custom}
+                onChange={() => C({ ...c, b: { ...c.b, custom: !c.b.custom } })}
+              />
+              Show custom cake shortcut
+            </label>
+            {["allowStock", "allowExport"].map((k) => (
+              <label key={k}>
+                <input
+                  type="checkbox"
+                  checked={c.b[k] !== false}
+                  onChange={() =>
+                    C({ ...c, b: { ...c.b, [k]: c.b[k] === false } })
+                  }
+                />
+                {k === "allowExport"
+                  ? "Show owner export tools"
+                  : "Enable ingredient tracking"}
+              </label>
+            ))}
+            <Field
+              label="Plan"
+              v={c.plan}
+              options={plans}
+              set={(plan: string) => C({ ...c, plan })}
+            />
+            <Field
+              label="Expiry"
+              type="date"
+              v={c.expiry}
+              set={(expiry: string) => C({ ...c, expiry })}
+            />
+            {c.payments.map((x: any, i: number) => (
+              <p key={i}>
+                {x.date} · {money(x.amount)}
+              </p>
+            ))}
+            <Field
+              label="New subscription payment (₹)"
+              type="number"
+              min="1"
+              v={amount}
+              set={I}
+            />
+            <p>
+              Save account updates access, payments and plan only. To include
+              menu edits, use Save at the end of the editor.
+            </p>
+            <div className="tabs">
+              <button
+                className="primary"
+                onClick={() =>
+                  act("manage", {
+                    ...c,
+                    payments: amount
+                      ? [
+                          ...c.payments,
+                          {
+                            date: india().slice(0, 10),
+                            amount: Number(amount),
+                          },
+                        ]
+                      : c.payments,
+                  })
+                }
+              >
+                Save account
+              </button>
+              <button
+                onClick={() => save(c.slug + ".json", JSON.stringify(c.b))}
+              >
+                Export configuration
+              </button>
+              <button
+                onClick={() => {
+                  let password = prompt("Temporary password (12+ characters)");
+                  if (password)
+                    act("reset", {
+                      slug: c.slug,
+                      revision: c.revision,
+                      password,
+                    });
+                }}
+              >
+                Reset access
+              </button>
+            </div>
+          </section>
+          <Editor
+            key={c.slug}
+            permissions={c.b}
+            initial={c.b}
+            onSave={async (b: any) => {
+              await api("manage", {
+                ...c,
+                b,
+                payments: amount
+                  ? [
+                      ...c.payments,
+                      { amount: Number(amount), date: india().slice(0, 10) },
+                    ]
+                  : c.payments,
+              });
+              I("");
+              await reload();
+              C(null);
+            }}
+          />
+        </>
+      )}
+    </>
+  );
+}
+function Business({ photo }: any) {
+  let [plan, P] = state("Standard"),
+    [name, N] = state(""),
+    [email, E] = state(""),
+    [note, G] = state("");
+  return (
+    <main className="desk">
+      <div className="row">
+        <img alt="BakeFlow" width="165" src="/logo.svg" />
+        <a href="/owner">Sign in</a>
+      </div>
+      <section className="hero">
+        <img src={photo} alt="" />
+        <article>
+          <small>For independent bakers</small>
+          <h1>
+            More baking. <em>Less typing.</em>
+          </h1>
+          <p>
+            Give customers one link to choose a cake, get an estimate and send
+            you the details on WhatsApp.
+          </p>
+          <a className="primary" href="/">
+            Try the bakery demo →
+          </a>
+        </article>
+      </section>
+      <h2>From menu to message</h2>
+      <div className="stats">
+        {[
+          "Show your work with a photo menu and printable QR.",
+          "Collect flavour, date, weight and delivery details in one go.",
+          "Review the estimate yourself before you accept an order.",
+        ].map((t) => (
+          <section className="panel" key={t}>
+            {t}
+          </section>
+        ))}
+      </div>
+      <h2>Choose a pilot package</h2>
+      <p>
+        Proposed prices · No online billing. Hosting for management tools by
+        separate agreement.
+      </p>
+      {plans.map((x, i) => (
+        <div key={x} className="row panel">
+          <div>
+            <b>
+              {x} · {money([199, 399, 699, 799, 1499, 2999][i])}
+              {i < 3 ? " / month" : " once"}
+            </b>
+            <p>
+              {
+                [
+                  "Menu updates",
+                  "Updates and order ledger",
+                  "Ledger and monthly reporting",
+                  "5 items and QR",
+                  "15 items and branded menu",
+                  "30 items and handover training",
+                ][i]
+              }
+            </p>
+          </div>
+          <button
+            onClick={() => {
+              P(x);
+              location.hash = "request";
+            }}
+          >
+            Select
+          </button>
+        </div>
+      ))}
+      <h2>Common questions</h2>
+      <details>
+        <summary>Is an enquiry a sale?</summary>
+        <p>
+          No. Confirm availability, allergens, final price and payment yourself.
+        </p>
+      </details>
+      <details>
+        <summary>Can I keep my menu?</summary>
+        <p>
+          Yes. One-time packages include a standalone HTML file. Changes require
+          a fresh export.
+        </p>
+      </details>
+      <h2 id="request">Request a demo</h2>
+      <Field label="Bakery name" v={name} set={N} />
+      <Field label="Package" v={plan} set={P} />
+      <Field label="Email or WhatsApp number" v={email} set={E} />
+      <p>
+        Submitting shares this information with the platform administrator for a
+        demo. Requests older than 30 days are removed when the inbox is next
+        opened.
+      </p>
+      <button
+        className="primary"
+        disabled={!email.trim() || !name.trim()}
+        onClick={async () => {
+          try {
+            await api("request", { contact: email, name, plan });
+            G("Request saved in the admin inbox.");
+            E("");
+          } catch (e) {
+            G(String(e));
+          }
+        }}
+      >
+        Request demo
+      </button>
+      <p role="status">{note}</p>
+      <pre>
+        Hi BakeFlow, I’d like a {plan} demo for {name || "my bakery"}.
+      </pre>
+      <a
+        className="primary"
+        href={
+          "mailto:?subject=BakeFlow%20demo&body=" +
+          encodeURIComponent("Please show me " + plan + " for " + name)
+        }
+      >
+        Or draft an email · add recipient
+      </a>
+    </main>
+  );
+}

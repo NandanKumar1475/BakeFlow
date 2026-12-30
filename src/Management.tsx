@@ -1,0 +1,387 @@
+import React, { useState } from "react";
+import {
+  ChevronLeft,
+  ChevronRight,
+  CalendarDays,
+  Copy,
+  Printer,
+  IndianRupee,
+  ShoppingBag,
+  Wallet,
+  TrendingUp,
+} from "lucide-react";
+export const today = () =>
+  new Date(Date.now() + 19800000).toISOString().slice(0, 10);
+type Order = {
+  name: string;
+  phone?: string;
+  product?: string;
+  date: string;
+  time?: string;
+  detail: string;
+  amount: number;
+  paid: number;
+  status: string;
+};
+const money = (v: number) =>
+  "₹" + v.toLocaleString("en-IN", { maximumFractionDigits: 2 });
+export function Month({
+  orders,
+  onDay,
+  value,
+}: {
+  orders: Order[];
+  onDay: (day: string) => void;
+  value: string;
+}) {
+  const [month, M] = useState((value || today()).slice(0, 7));
+  const [y, m] = month.split("-").map(Number);
+  const first = new Date(y, m - 1, 1);
+  const start = (first.getDay() + 6) % 7,
+    count = new Date(y, m, 0).getDate();
+  const shift = (n: number) => {
+    const next = new Date(Date.UTC(y, m - 1 + n, 1));
+    M(next.toISOString().slice(0, 7));
+    onDay("");
+  };
+  return (
+    <section className="panel month">
+      <div className="row">
+        <button aria-label="Previous month" onClick={() => shift(-1)}>
+          <ChevronLeft />
+        </button>
+        <b>
+          {first.toLocaleString("en-IN", { month: "long", year: "numeric" })}
+        </b>
+        <button aria-label="Next month" onClick={() => shift(1)}>
+          <ChevronRight />
+        </button>
+      </div>
+      <div className="weeks">
+        {"Mon Tue Wed Thu Fri Sat Sun".split(" ").map((d) => (
+          <span key={d}>{d}</span>
+        ))}
+        {Array.from({ length: start }, (_, i) => (
+          <span key={"empty" + i} />
+        ))}
+        {Array.from({ length: count }, (_, i) => {
+          const date = month + "-" + String(i + 1).padStart(2, "0"),
+            n = orders.filter(
+              (x) => x.date === date && x.status !== "Cancelled",
+            ).length;
+          return (
+            <button
+              key={date}
+              aria-label={date + " · " + n + " active"}
+              aria-pressed={value === date}
+              className={date === today() ? "today" : ""}
+              onClick={() => onDay(value === date ? "" : date)}
+            >
+              {i + 1}
+              {n > 0 && <span>{n}</span>}
+            </button>
+          );
+        })}
+      </div>
+      <p>
+        Counts include open enquiries and exclude cancellations. Select a date
+        to filter the list below.
+      </p>
+    </section>
+  );
+}
+export function Responses({
+  order: o,
+  bakery,
+}: {
+  order: Order;
+  bakery: string;
+}) {
+  const [template, set] = useState("Order summary"),
+    [copy, C] = useState("");
+  let due = Math.max(0, o.amount - o.paid);
+  const when = o.date + (o.time ? " · " + o.time + " IST" : "");
+  const greeting = "Hello " + o.name + ", ";
+  const replies: Record<string, string> = {
+    "Order summary":
+      greeting +
+      "here is your order update from " +
+      bakery +
+      ".\n" +
+      when +
+      "\n" +
+      (o.product || "") +
+      " " +
+      o.detail +
+      "\nStatus · " +
+      o.status +
+      "\nTotal " +
+      money(o.amount) +
+      " · Received " +
+      money(o.paid) +
+      (o.status === "Cancelled" ? "" : " · Balance " + money(due)),
+    "Check details":
+      greeting +
+      "please check the details for " +
+      when +
+      ".\n" +
+      o.detail +
+      "\nEstimated price " +
+      money(o.amount) +
+      ". We will confirm availability separately.\n" +
+      bakery,
+    "Request inspiration":
+      greeting +
+      "could you send a reference photo and the exact cake message for " +
+      when +
+      "? We’ll check the design and final price.\n" +
+      bakery,
+  };
+  if (
+    due &&
+    ["Confirmed", "Preparing", "Ready", "Delivered"].includes(o.status)
+  )
+    replies["Payment reminder"] =
+      greeting +
+      "the remaining balance for " +
+      when +
+      " is " +
+      money(due) +
+      ". If you have already paid, please let us know. Thank you, " +
+      bakery +
+      ".";
+  const msg = replies[template];
+  return (
+    <div className="printable">
+      <label>
+        Reply template
+        <select
+          aria-label="Reply template"
+          value={template}
+          onChange={(e) => {
+            set(e.target.value);
+            C("");
+          }}
+        >
+          {Object.keys(replies).map((k) => (
+            <option key={k}>{k}</option>
+          ))}
+        </select>
+      </label>
+      <pre>{msg}</pre>
+      <div className="tabs">
+        <button onClick={() => window.print()}>
+          <Printer size={16} />
+          Print
+        </button>
+        <button
+          onClick={async () => {
+            try {
+              await navigator.clipboard.writeText(msg);
+              C("Copied");
+            } catch {
+              C("Select and copy the message above.");
+            }
+          }}
+        >
+          <Copy size={16} />
+          Copy
+        </button>
+        {o.phone && (
+          <a
+            href={
+              "https://wa.me/91" + o.phone + "?text=" + encodeURIComponent(msg)
+            }
+          >
+            Review in WhatsApp ↗
+          </a>
+        )}
+      </div>
+      <output>{copy}</output>
+    </div>
+  );
+}
+export function Trends({ orders }: { orders: Order[] }) {
+  const months = Array.from({ length: 6 }, (_, i) => {
+    let [y, m] = today().split("-").map(Number);
+    let date = new Date(Date.UTC(y, m - 6 + i, 1)),
+      month = date.toISOString().slice(0, 7);
+    let total = orders
+      .filter((x) => x.status === "Delivered" && x.date.startsWith(month))
+      .reduce((s, x) => s + x.amount, 0);
+    return { date, total };
+  });
+  const max = Math.max(1, ...months.map((x) => x.total));
+  const top = new Map<string, number>();
+  orders
+    .filter((x) => x.status === "Delivered" && x.product)
+    .forEach((x) => top.set(x.product!, 1 + (top.get(x.product!) || 0)));
+  const ranked = [...top].sort((a, b) => b[1] - a[1]).slice(0, 3);
+  const upcoming = orders
+    .filter(
+      (o) =>
+        o.date >= today() &&
+        ["Confirmed", "Preparing", "Ready"].includes(o.status),
+    )
+    .sort((a, b) =>
+      (a.date + (a.time || "")).localeCompare(b.date + (b.time || "")),
+    )
+    .slice(0, 4);
+  return (
+    <div className="two insights">
+      <section className="panel">
+        <h3>Delivered sales</h3>
+        <p>Last six months by order date</p>
+        {months.map((m) => (
+          <div className="bar" key={m.date.toISOString()}>
+            <span>{m.date.toLocaleString("en-IN", { month: "short" })}</span>
+            <div>
+              <i style={{ width: (100 * m.total) / max + "%" }} />
+            </div>
+            <b>{money(m.total)}</b>
+          </div>
+        ))}
+        {ranked.length > 0 && (
+          <>
+            <h4>Most ordered · delivered only</h4>
+            {ranked.map(([k, n]) => (
+              <p key={k}>
+                {k} · {n} orders
+              </p>
+            ))}
+          </>
+        )}
+      </section>
+      <section className="panel">
+        <h3>Coming up</h3>
+        <p>Confirmed, preparing and ready orders</p>
+        {upcoming.length ? (
+          upcoming.map((x, i) => (
+            <p className="upcoming" key={i}>
+              <CalendarDays size={18} />
+              <span>
+                {x.date} {x.time}
+                <br />
+                <b>{x.name}</b> · {x.status}
+              </span>
+            </p>
+          ))
+        ) : (
+          <p className="hint">
+            No upcoming bookings. They’ll appear here when you confirm an order.
+          </p>
+        )}
+      </section>
+    </div>
+  );
+}
+export const metrics = [IndianRupee, Wallet, ShoppingBag, TrendingUp];
+export function Costing() {
+  const [items, set] = useState([{ name: "", price: "", pack: "", used: "" }]),
+    [work, W] = useState(""),
+    [sale, S] = useState("");
+  const cost = items.reduce(
+    (sum, x) =>
+      sum +
+      (Number(x.pack) > 0
+        ? (Number(x.price) * Number(x.used)) / Number(x.pack)
+        : 0),
+    Number(work),
+  );
+  const valid =
+    items.every(
+      (x) =>
+        !(x.name || x.pack || x.price || x.used) ||
+        (Number(x.pack) > 0 &&
+          x.used !== "" &&
+          Number(x.used) >= 0 &&
+          x.price !== "" &&
+          Number(x.price) >= 0),
+    ) &&
+    Number(work) >= 0 &&
+    Number(sale) >= 0;
+  return (
+    <section className="panel">
+      <h3>Recipe calculator</h3>
+      <p>
+        Use the same unit for pack size and amount used. Calculations reset when
+        you leave this view.
+      </p>
+      {items.map((item, i) => (
+        <div className="ingredient" key={i}>
+          {Object.entries({
+            name: "Ingredient",
+            price: "Pack price (₹)",
+            pack: "Pack size",
+            used: "Amount used",
+          }).map(([k, v]) => (
+            <label key={k}>
+              {v}
+              <input
+                type={k === "name" ? "text" : "number"}
+                min="0"
+                step="any"
+                value={item[k as keyof typeof item]}
+                onChange={(e) =>
+                  set(
+                    items.map((x, j) =>
+                      j === i ? { ...x, [k]: e.target.value } : x,
+                    ),
+                  )
+                }
+              />
+            </label>
+          ))}
+          <button
+            aria-label={"Remove ingredient " + (i + 1)}
+            onClick={() => set(items.filter((_, j) => j !== i))}
+          >
+            Remove
+          </button>
+        </div>
+      ))}
+      <button
+        onClick={() =>
+          set([...items, { name: "", price: "", pack: "", used: "" }])
+        }
+      >
+        + Cost another ingredient
+      </button>
+      <div className="two">
+        <label>
+          Labour, packaging and overhead (₹)
+          <input
+            type="number"
+            min="0"
+            value={work}
+            onChange={(e) => W(e.target.value)}
+          />
+        </label>
+        <label>
+          Selling price (₹)
+          <input
+            type="number"
+            min="0"
+            value={sale}
+            onChange={(e) => S(e.target.value)}
+          />
+        </label>
+      </div>
+      <output>
+        {valid
+          ? "Recipe cost " +
+            money(cost) +
+            (sale
+              ? " · Profit " +
+                money(Number(sale) - cost) +
+                (Number(sale) > 0
+                  ? " · Margin " +
+                    ((1 - cost / Number(sale)) * 100).toFixed(1) +
+                    "%"
+                  : "")
+              : "")
+          : "Check the amounts and use a positive pack size."}
+      </output>
+    </section>
+  );
+}

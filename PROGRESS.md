@@ -1,0 +1,20 @@
+# BakeFlow 0.1.0
+
+## Delivery status
+
+The current milestone is a personalised storefront pilot. No publication, purchase, outreach or customer payment has occurred. Spend is ₹0. The original prototype was inaccessible. The supplied brief and linked market research guided this implementation.
+
+- Phase 1 delivered locally. The standalone HTML and installable website package include a configurable menu, Hindi and English enquiry controls, cake sketch, cart, IST preparation rules, blackout dates, optional delivery, estimate, customer review and QR. Three sample palettes and profiles are available. A blank demo phone deliberately prevents sending.
+- Phase 2 delivered locally. The owner dashboard supports orders, customer history, repeat orders, a month calendar, ingredient alerts, costs, expenses, payment tracking, six-month sales, printable replies and Excel-readable CSV. Use the owner account to manage the server demo. Manual records only.
+- Phase 3 delivered as a local pilot. Platform administrators manage clients, plans, payments, reminders, menu profiles, access, selected feature switches and demo requests. No hosted multi-tenant service is running. See docs/operations.md for the outstanding production controls.
+- Sales pack delivered. The 30 linked prospects were checked against public editorial pages. Current availability and permission to contact remain unverified. Do not contact anyone without explicit authorisation.
+
+## Next commercial step
+
+Choose one interested bakery with permission to use its catalogue. Offer five items at ₹799 once as a pricing test. Confirm scope and images, build a private sample, verify a real estimate and QR with the owner and obtain approval for release. Track fulfilment time and payment. No lead has been qualified or contacted.
+
+## Boundaries
+
+A static export is independent of the server. Suspension and future price changes cannot recall it. Orders and subscription records are manually entered. Account expiry flags a reminder, with no automatic billing. The website package supports offline browsing after first load. WhatsApp still requires connectivity. Hindi covers the main customer controls and message, while custom copy, some helper text and dashboards use the baker's language or English. Pricing rules and recipes are shared across cakes, with a 500 g base and a single delivery charge. No live slot reservation, automatic stock decrement, tax invoicing, native spreadsheet file or payment reconciliation is provided.
+
+Browser checks ran in Windows Edge using viewport simulation. Real phones, WhatsApp delivery, public hosting, public SEO indexing, production load and independent penetration testing remain unverified. See docs/testing.md for executed tests.

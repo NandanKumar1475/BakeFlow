@@ -1,0 +1,16 @@
+node_modules/
+.env
+data/
+dist/
+*.zip
+*.log
+sheet.png
+photos.cjs
+media/0.jpg
+test-output/
+*.db
+*.db-*
+*.sqlite*
+access.txt
+recovery*/
+backups/
