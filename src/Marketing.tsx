@@ -304,7 +304,11 @@ function WebsiteEnquiry({
           {status === "error" && (
             <p role="alert">
               We couldn’t confirm delivery. Your details are still here. Check
-              your connection and try again.
+              your connection and try again, or email{" "}
+              <a href="mailto:bakeflowindia@gmail.com">
+                bakeflowindia@gmail.com
+              </a>
+              .
             </p>
           )}
           <button type="submit" className="primary" disabled={busy}>
@@ -451,8 +455,8 @@ export function Business({ sample, send, publicDemo = false }: any) {
               "Yes. One-time packages include the website files. Publish them on your own host. WhatsApp and fresh availability require connectivity.",
             ],
             [
-              "Does BakeFlow take payments?",
-              "No. Collect payment using your own method and record only the amount received in your private ledger.",
+              "Who handles payments?",
+              "Customers pay the bakery directly. BakeFlow membership is separate. When collection is available, approved bakeries can review the amount and refund policy before paying by UPI. BakeFlow checks bank credits before extending access.",
             ],
           ].map(([q, a]) => (
             <details key={q}>
@@ -533,11 +537,39 @@ export function Business({ sample, send, publicDemo = false }: any) {
           </form>
         )}
       </section>
+      {hosted && (
+        <section id="privacy" className="faq">
+          <small>Privacy and support</small>
+          <h2>How BakeFlow handles your data</h2>
+          <p>
+            BakeFlow uses Cloudflare and Netlify to host menus, protect
+            accounts, keep recovery copies and run the service. Enquiries go to
+            Netlify Forms and the BakeFlow inbox. Your public menu can include
+            your business phone, prices and collection details. Recently
+            published information may appear on a backup menu for up to ten
+            minutes.
+          </p>
+          <p>
+            Keep customer details in the private workspace and record only what
+            you need to fulfil orders. BakeFlow uses a sign-in cookie and stores
+            payment references for verification. Never send passwords, card
+            details, PINs or OTPs. A WhatsApp enquiry opens in WhatsApp for you
+            to review and send.
+          </p>
+          <p>
+            For account access, corrections, deletion requests, payment queries
+            or cancellations, email{" "}
+            <a href="mailto:bakeflowindia@gmail.com">bakeflowindia@gmail.com</a>
+            . Include your bakery ID, without customer information.
+          </p>
+        </section>
+      )}
       <footer>
         {hosted && (
           <>
             <a href="/register">Create a bakery</a>
             <a href="/owner">Owner sign in</a>
+            <a href="#privacy">Privacy and support</a>
           </>
         )}
         <a href={publicDemo ? "/demo/" : "/"}>Sample bakery</a>

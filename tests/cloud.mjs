@@ -251,6 +251,51 @@ try {
     { slug: "indigo", revision: latest.revision + 1, accept: true },
     409,
   );
+  // Isolated local bank fixtures. No real payment app or provider is called.
+  admin.removeAllListeners("dialog");
+  admin.on("dialog", async (d) => d.accept());
+  await admin.getByText("Merchant settings", { exact: true }).click();
+  await fill(admin, "Merchant UPI ID", "local@fixture");
+  await fill(admin, "Confirm merchant UPI ID", "local@fixture");
+  await fill(admin, "Registered payee name", "Test merchant");
+  await fill(
+    admin,
+    "Cancellation and refund policy",
+    "Example test only. Contact BakeFlow to resolve a duplicate payment.",
+  );
+  await admin.getByLabel(/I verified that/).check();
+  await admin.getByLabel("Enable live UPI requests").check();
+  await fill(admin, "Platform admin password", pass);
+  await click(admin, "Save payment settings");
+  await wait(admin, "UPI collection on");
+  await p.reload();
+  await click(p, "Plan");
+  await p.getByText(/Pay ₹199 by UPI/).click();
+  await p.getByLabel(/I accept the payment/).check();
+  await click(p, "Create payment request");
+  await p.waitForLoadState("domcontentloaded");
+  await p.waitForFunction(
+    () => !document.body.innerText.includes("Create payment request"),
+  );
+  await click(p, "Plan");
+  await p.getByAltText("BakeFlow membership UPI QR").waitFor();
+  await fill(p, "12-digit UPI reference", "123450123450");
+  await p.getByLabel(/My bank shows/).check();
+  await click(p, "Submit for bank verification");
+  await p.waitForFunction(
+    () => !document.body.innerText.includes("Submit for bank verification"),
+  );
+  await admin.reload();
+  await admin.getByText(/Indigo Oven.*Review/).click();
+  await fill(admin, "Reference from bank", "123450123450");
+  await fill(admin, "Credited amount (₹)", "199");
+  await admin.getByLabel(/Credit received/).check();
+  await click(admin, "Verify and extend");
+  await admin.getByText(/0 awaiting bank/).waitFor();
+  assert.equal((await post(p, "me")).payments.length, 1);
+  console.log(
+    "Private UPI setup, owner QR, bank review and credit passed locally.",
+  );
   await post(admin, "create", {
     slug: "second",
     name: "Second",

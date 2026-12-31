@@ -1,4 +1,5 @@
 import { Business } from "./Marketing";
+import { MerchantSetup } from "./Billing";
 import {
   AccessPanel,
   cloud,
@@ -350,6 +351,12 @@ function Shop({ b: initial, publicDemo = false }: any) {
   return (
     <LangContext.Provider value={t}>
       <div lang={hi ? "hi" : "en"} className="shop" data-theme={b.theme}>
+        {b.readOnly && (
+          <p className="offline" role="status">
+            Backup menu · Prices and availability may have changed. Please check
+            again before ordering.
+          </p>
+        )}
         {standalone && !navigator.onLine && (
           <p className="offline">
             Offline menu · Reconnect before sending. Prices and slots may have
@@ -667,6 +674,12 @@ function Shop({ b: initial, publicDemo = false }: any) {
                   <form
                     onSubmit={async (e) => {
                       e.preventDefault();
+                      if (b.readOnly) {
+                        warn(
+                          "Live availability is temporarily unavailable. Refresh later to continue.",
+                        );
+                        return;
+                      }
                       if (!canDeliver || busy) return;
                       warn("");
                       if (connected) {
@@ -1264,9 +1277,37 @@ async function app() {
     return <Account />;
   }
   if (!standalone && path.startsWith("/s/")) {
-    let r = await fetch(
+    const r = await fetch(
       cloud ? endpoint("shop", path.slice(3)) : "/shop/" + path.slice(3),
-    );
+      { signal: AbortSignal.timeout(12000) },
+    ).catch(() => null);
+    if (
+      !r ||
+      r.status >= 500 ||
+      (cloud &&
+        r.ok &&
+        !r.headers.get("content-type")?.includes("application/json"))
+    ) {
+      // Public reads only. Do not transfer query strings, cookies or a customer's draft.
+      if (
+        cloud &&
+        /^\/s\/[a-z][a-z0-9-]{2,39}$/.test(path) &&
+        !new URLSearchParams(location.search).has("fallback")
+      ) {
+        const alternate = win.bakeWorker
+          ? "https://bakeflowindia.netlify.app"
+          : "https://bakeflow.bakeflowindia.workers.dev";
+        location.replace(alternate + path + "?fallback=1");
+        return <main className="desk">Trying the backup menu…</main>;
+      }
+      return (
+        <main className="desk">
+          <h2>Menu temporarily unavailable</h2>
+          <p>Please try again in a few minutes.</p>
+          <button onClick={() => location.reload()}>Retry</button>
+        </main>
+      );
+    }
     if (!r.ok)
       return (
         <main className="desk">
@@ -1397,7 +1438,13 @@ function Account() {
   useEffect(() => {
     api("session")
       .then(U)
-      .catch(() => U(null));
+      .catch(() => {
+        if (cloud)
+          E(
+            "Could not reach the workspace. Refresh the page before signing in.",
+          );
+        U(null);
+      });
   }, []);
   if (a === undefined) return <p>Opening workspace…</p>;
   return (
@@ -1473,6 +1520,15 @@ function Account() {
           </label>
           <p role="alert">{err}</p>
           <button className="primary">Sign in</button>
+          {cloud &&
+            err.includes("Could not reach") &&
+            !(window as any).bakeWorker && (
+              <p>
+                <a href={"https://bakeflow.bakeflowindia.workers.dev" + path}>
+                  Open the Cloudflare workspace ↗
+                </a>
+              </p>
+            )}
           {cloud && path !== "/admin" && (
             <div className="authLinks">
               <a href="/register">Create a bakery</a>
@@ -2156,6 +2212,7 @@ function Admin() {
         </>
       )}
       <h2>Client accounts</h2>
+      {cloud && !c && <MerchantSetup api={api} all={all} reload={reload} />}
       <p>
         {all.length} stores · {all.filter((x) => x.active).length} active ·
         {cloud

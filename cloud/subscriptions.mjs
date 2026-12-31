@@ -1,6 +1,6 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { validId, demand, today } from "./accounts.mjs";
-const prices = { Basic: 19900, Professional: 39900, Business: 69900 };
+export const prices = { Basic: 19900, Professional: 39900, Business: 69900 };
 const planKey = (env, a) => env["BAKE_PLAN_" + a.plan.toUpperCase()];
 export const canBill = (env, a) =>
   !!(

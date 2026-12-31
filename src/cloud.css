@@ -3,6 +3,45 @@
   width: 94%;
   padding: 0 20px 50px;
 }
+.billingPanel {
+  overflow-wrap: anywhere;
+  margin: 18px 0;
+}
+.billingPanel details {
+  margin: 14px 0;
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+}
+.billingPanel summary {
+  font-weight: 600;
+  color: var(--accent);
+  cursor: pointer;
+  min-height: 40px;
+}
+.billingPanel label {
+  display: block;
+  margin: 14px 0;
+}
+.billingPanel :is(input:not([type="checkbox"]), textarea) {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+}
+.billingPanel .payQr {
+  display: block;
+  width: min(100%, 240px);
+  margin: 12px auto;
+}
+.billingPanel .policyText {
+  white-space: pre-wrap;
+}
+.billingPanel button {
+  margin: 6px 8px 6px 0;
+}
+.marketing #privacy p {
+  max-width: 70ch;
+  overflow-wrap: anywhere;
+}
 .cloudAuth header img {
   display: block;
 }

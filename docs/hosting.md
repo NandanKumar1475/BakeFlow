@@ -1,6 +1,6 @@
 # BakeFlow hosting
 
-[Netlify](https://bakeflowindia.netlify.app/) is the primary site. [Cloudflare](https://bakeflow.bakeflowindia.workers.dev/) is a secondary frontend. Share the Netlify URL with customers. Both frontends depend on Netlify Functions, Blobs and Forms. An outage or an exhausted Netlify credit allocation will affect both apps.
+[Netlify](https://bakeflowindia.netlify.app/) remains the public search destination. [Cloudflare](https://bakeflow.bakeflowindia.workers.dev/) also runs the workspace API. Read the [launch and recovery guide](launch.md) before deploying or rolling back.
 
 ## Reproducible builds
 
@@ -18,9 +18,9 @@ A manual Worker release uses `npm run deploy:worker` with an authorized Wrangler
 ## Routing, caching and privacy
 
 - Assets serve the homepage, demo, registration, recovery, owner and admin screens. The storefront rewrite serves the workspace shell without changing the bakery URL. Unknown addresses return 404. Export downloads resolve the stable JS and CSS URLs to the current hashed assets.
-- The Worker accepts only the configured production origin and known operations. It passes the host-only bakery session to the fixed Netlify workspace endpoint and relays its secure cookie. A user signs in separately on each host. Forms forward only expected enquiry fields. The payment webhook stays on Netlify. Keep billing secrets and the production origin on Netlify. Cloudflare requires no app secrets.
+- Both hosts use separate host-only cookies and the same Cloudflare Durable Objects records. Store the matching BAKE_REPLICA_KEY on both hosts. Keep payment provider secrets on Netlify. Forms and optional payment webhooks stay on Netlify.
 - Worker responses and workspace HTML are not cached. Fingerprinted bundles and WebP images are immutable for one year. Public HTML revalidates. Cloudflare pages carry noindex and canonical references to Netlify. A future domain change must update the origin check, canonical URLs, redirects and tests together.
-- Account rate limits use the IP observed by Netlify. Some proxied visitors can share a limit. Watch for 429 responses. Do not trust a client-provided forwarding header.
+- Account rate limits use the client address provided by the host. Monitor 429s and the free allowances for requests, SQLite writes, storage and compute.
 
 ## Verification and rollback
 
@@ -28,4 +28,4 @@ Use `npm run test:hosting` for a read-only Edge smoke test of both production UR
 
 Run `npm run test:worker`, `npm run typecheck`, `node tests/cloud.mjs` and `node tests/public.mjs`. The last two use local test services and Edge. For live checks run `node tests/hosting-live.mjs msedge chrome firefox webkit` with the corresponding Playwright browsers installed. The default skips login. Keep the practice account opt-in local. `node tests/hosting-performance.mjs` records three mobile Lighthouse runs per host in `test-output`.
 
-For a bad Worker release, use Deployments in the Cloudflare dashboard or `npx wrangler rollback <known-good-version-id>` with an authorized profile. This restores code and assets. On a first release without an earlier version, direct visitors to Netlify and disable only the new Worker's workers.dev route in Settings if needed. Do not delete the Worker or alter DNS. For a bad Netlify release, use Deploys to publish a known-good production deploy. Revert the faulty source change before the next automatic build. Rolling back code does not restore or delete bakery records. Check the homepage, demo, sign-in, private-store response and logout after any rollback.
+Roll back only to releases with the same storage model and binding. Follow [the recovery guide](launch.md) to avoid diverging records. Never roll back to the original unreplicated Blobs backend after migration.

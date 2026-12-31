@@ -2,7 +2,7 @@
 
 [Live site](https://bakeflowindia.netlify.app/) · [Register](https://bakeflowindia.netlify.app/register) · [Owner](https://bakeflowindia.netlify.app/owner) · [Admin](https://bakeflowindia.netlify.app/admin) · [Market comparison](docs/market-cloud.md) · [Try an offline menu](docs/Demo.html)
 
-**Start with the [hosted workspace guide](docs/cloud.md).** It covers your first sign-in, onboarding, publishing, backups, limits, deployments and billing. Netlify Functions and Blobs now support private registration, owner recovery, admin approval, unique menu URLs, expiry and payment records. Independent bakers can request UPI advances, save backups and export calendar alerts. Automatic charging is disabled. See [testing](docs/testing.md) for the checks and limitations.
+**Read [launch and recovery](docs/launch.md) before collecting payments.** **Start with the [hosted workspace guide](docs/cloud.md).** It covers your first sign-in, onboarding, publishing, backups, limits, deployments and billing. Netlify Functions and Cloudflare Durable Objects support private registration, owner recovery, admin approval, unique menu URLs, expiry and payment records. Independent bakers can request UPI advances, save backups and export calendar alerts. Automatic charging is disabled. See [testing](docs/testing.md) for the checks and limitations.
 
 The Windows application uses an independent local SQLite workspace. Its users and data do not automatically appear online. The downloadable customer menu also runs independently.
 

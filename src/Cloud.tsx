@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import QR from "qrcode";
+import { Membership } from "./Billing";
 import {
   ArrowRight,
   Store,
@@ -180,9 +181,13 @@ export function Onboarding({ api, recover = false }: any) {
             {!recover && (
               <>
                 <p>
-                  BakeFlow uses Netlify to store your account, menu and private
-                  records. Platform admins can review your profile and reset
-                  access. Only publish details you want customers to see.
+                  BakeFlow uses Cloudflare and Netlify to store your account,
+                  menu, private records and payment references. Platform admins
+                  can review your profile, verify billing and reset access.
+                  Publish only details intended for customers.{" "}
+                  <a href="/#privacy" target="_blank" rel="noreferrer">
+                    Privacy and support
+                  </a>
                 </p>
                 <label>
                   <input name="consent" type="checkbox" value="yes" required />I
@@ -374,6 +379,7 @@ export function Plan({ a, api }: any) {
           {active ? "Cancel subscription" : "Set up monthly renewal"}
         </button>
       )}
+      {!active && !a.billing && <Membership a={a} api={api} amount={amount} />}
       <a href="/#request">Ask about plans or manual renewal ↗</a>
       {error && <p role="alert">{error}</p>}
       <h3>Payments recorded</h3>

@@ -15,6 +15,12 @@ import {
 } from "./accounts.mjs";
 import { str } from "../src/rules.mjs";
 import { billing, processWebhook, canBill } from "./subscriptions.mjs";
+import {
+  configure,
+  invoiceOpen,
+  membership,
+  merchantInfo,
+} from "./membership.mjs";
 const json = { type: "json" };
 const record = (id) => (id === "admin" ? "platform-admin" : "shops/" + id);
 const maxSize = 3850000;
@@ -212,6 +218,11 @@ export async function workspace(
           ? { slug: id }
           : {
               ...summary(a),
+              merchant: a.approved
+                ? merchantInfo(await store.getWithMetadata("merchant", json))
+                : null,
+              invoice: a.invoice,
+              receipts: a.receipts || [],
               b: a.b,
               l: a.l,
               billing: canBill(env, a),
@@ -239,6 +250,10 @@ export async function workspace(
     }
     if (!admin) {
       const save = () => write(store, a, current.etag);
+      if (["invoice", "payment-reference", "void-invoice"].includes(op)) {
+        await limit(store, ip, "invoice", 12);
+        return reply(await membership({ op, a, x, store, save }));
+      }
       if (op === "save") {
         updateAccount(a, x);
         await save();
@@ -269,6 +284,11 @@ export async function workspace(
         return reply(summary(a));
       }
       if (op === "subscribe" || op === "cancel-subscription") {
+        demand(
+          op !== "subscribe" || !invoiceOpen(a),
+          "Finish the open UPI request first.",
+          409,
+        );
         await limit(store, ip, "subscriptions", 4);
         demand(
           a.revision === x.revision && id === x.slug && x.accept === true,
@@ -278,6 +298,14 @@ export async function workspace(
         return reply(await billing({ op, a, env, fetcher, store, save }));
       }
       throw new Problem("Admin access required.", 403);
+    }
+    if (op === "merchant")
+      return reply(
+        (await store.get("merchant", json)) || { enabled: false, version: 0 },
+      );
+    if (op === "merchant-save") {
+      await limit(store, ip, "merchant", 5);
+      return reply(await configure(store, a, x));
     }
     if (op === "clients") {
       const list = (await store.list()).blobs.filter(
@@ -292,6 +320,7 @@ export async function workspace(
           if (item)
             accounts.push({
               ...summary(item),
+              invoice: item.invoice,
               b: { name: item.b.name, city: item.b.city },
             });
       }
@@ -311,10 +340,35 @@ export async function workspace(
     const target = await read(x.slug);
     demand(target, "Unknown bakery.", 404);
     const client = target.data;
-    if (op === "client") return reply({ ...summary(client), b: client.b });
+    if (op === "client")
+      return reply({
+        ...summary(client),
+        b: client.b,
+        invoice: client.invoice,
+        receipts: client.receipts || [],
+      });
     demand(x.revision === client.revision, fail, 409);
-    if (op === "manage") updateAccount(client, x, true);
-    else if (op === "reset") {
+    if (op === "review-payment")
+      return reply(
+        await membership({
+          op,
+          a: client,
+          x,
+          store,
+          save: () => write(store, client, target.etag),
+        }),
+      );
+    if (op === "manage") {
+      demand(
+        !invoiceOpen(client) ||
+          (client.plan === x.plan &&
+            client.expiry === x.expiry &&
+            client.payments.length === x.payments?.length),
+        "Resolve the open UPI payment before changing billing.",
+        409,
+      );
+      updateAccount(client, x, true);
+    } else if (op === "reset") {
       strong(x.password);
       client.secret = await hash(x.password);
       client.sessions = [];

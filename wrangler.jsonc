@@ -1,7 +1,11 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "bakeflow",
-  "main": "worker/index.mjs",
+  "main": "worker/entry.mjs",
+  "durable_objects": {
+    "bindings": [{ "name": "BAKERY", "class_name": "Bakery" }]
+  },
+  "migrations": [{ "tag": "bakery-v1", "new_sqlite_classes": ["Bakery"] }],
   "compatibility_date": "2026-12-30",
   "workers_dev": true,
   "preview_urls": false,
