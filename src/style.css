@@ -83,7 +83,7 @@ a:hover {
 }
 .primary,
 .filters [aria-pressed="true"] {
-  background: var(--accent);
+  background: var(--action, var(--accent));
   color: white;
   padding: 12px 22px;
 }
@@ -518,36 +518,91 @@ pre {
   }
 }
 
-/* The centered workspace is narrower than the viewport on large screens. */
-.night,
-body:has(.office.night) {
+body.night {
   --bg: #211d21;
   --ink: #fff6ed;
   --paper: #312a31;
   --line: #594751;
   --muted: #decec9;
-  --accent: #ba405d;
+  --accent: #ffc6ce;
+  --action: #ae3454;
   --soft: #543040;
   color-scheme: dark;
 }
-.night strong,
-.night button:hover,
-.night a:hover {
-  color: #ffc6ce;
+::placeholder {
+  color: var(--muted);
+  opacity: 1;
 }
-.office.night .login a {
-  color: #ffc6ce;
-}
-.office.night .login input {
+.night .login input {
   background: var(--bg);
+}
+.night :is(input, textarea, select) {
   border-color: #927d8b;
 }
-.office.night .login :focus-visible {
-  outline: 2px solid #ffc6ce;
+.night :focus-visible {
+  outline: 2px solid var(--accent);
   outline-offset: 3px;
 }
-.office.night .primary:hover {
+.night .primary:hover,
+.night .launch a.primary:hover {
   color: var(--bg);
+}
+.night [data-theme="Pistachio"] {
+  --accent: #ade7c9;
+  --action: #306348;
+  --soft: #243f36;
+  --ink: #ecfff4;
+}
+.night [data-theme="Cocoa"] {
+  --accent: #ffd4a5;
+  --action: #864721;
+  --soft: #50362a;
+  --ink: #fff6ed;
+}
+.night :is(.pinOk, .mock small, .pitchPhoto svg, .enquirySuccess > svg) {
+  color: #96e1b5;
+}
+.night .plans > section:first-child {
+  background: #593344;
+}
+.night .choice button[aria-pressed="true"] {
+  color: var(--bg);
+}
+header .themeSwitch {
+  flex: none;
+  width: 42px;
+  padding: 0;
+  background: var(--soft);
+  color: var(--accent);
+}
+header.row {
+  flex-wrap: wrap;
+  row-gap: 8px;
+  padding-block: 12px;
+}
+@media (max-width: 520px) {
+  .marketing header .flex {
+    flex-wrap: wrap;
+  }
+  .shop header strong {
+    overflow-wrap: anywhere;
+  }
+  .shop header .flex {
+    margin-left: auto;
+  }
+  .shop header button:not(.primary) {
+    min-width: 40px;
+  }
+}
+@media (max-width: 430px) {
+  .shop header .flex {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .shop header .flex .primary {
+    margin-left: auto;
+  }
 }
 .office {
   max-width: 1180px;
@@ -575,18 +630,7 @@ body:has(.office.night) {
 .office .row {
   flex-wrap: wrap;
 }
-.desk .shop {
-  --bg: #fffcf8;
-  --paper: #fff;
-  --ink: #382320;
-  --muted: #725e59;
-  --line: #e9dfd8;
-  color-scheme: light;
-}
-.desk .shop[data-theme="Rose"] {
-  --accent: #98324a;
-  --soft: #fae8e4;
-}
+
 @media print {
   body * {
     visibility: hidden;
@@ -634,7 +678,7 @@ button:disabled {
   background: none;
 }
 .desk .shop .filters button[aria-pressed="true"] {
-  background: var(--accent);
+  background: var(--action, var(--accent));
 }
 .desk .shop .filters button[aria-pressed="false"] {
   background: var(--paper);
@@ -722,7 +766,7 @@ button:disabled {
 .bar i {
   display: block;
   height: 100%;
-  background: var(--accent);
+  background: var(--action, var(--accent));
   border-radius: 6px;
 }
 .upcoming {
@@ -767,7 +811,7 @@ button:disabled {
   outline: 1px solid var(--accent);
 }
 .weeks button span {
-  background: var(--accent);
+  background: var(--action, var(--accent));
   color: white;
   padding: 2px 8px;
   border-radius: 16px;
@@ -1098,7 +1142,7 @@ button:disabled {
   position: absolute;
   top: 10px;
   left: 10px;
-  background: var(--accent);
+  background: var(--action, var(--accent));
   color: white;
   letter-spacing: 0.04em;
   padding: 5px 10px;

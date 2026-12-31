@@ -1,3 +1,4 @@
+import { ThemeButton } from "./Theme";
 import React, { useEffect, useState } from "react";
 import QR from "qrcode";
 import { workspacePlans, freeItems } from "./rules.mjs";
@@ -40,7 +41,10 @@ export function Onboarding({ api, recover = false }: any) {
         <a href="/">
           <img src="/logo.svg" alt="IcingDesk" width={158} />
         </a>
-        <a href="/owner">Sign in →</a>
+        <div className="flex">
+          <ThemeButton compact />
+          <a href="/owner">Sign in →</a>
+        </div>
       </header>
       <div className="cloudIntro">
         <section>

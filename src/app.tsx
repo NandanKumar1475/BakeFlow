@@ -1,3 +1,4 @@
+import { ThemeButton } from "./Theme";
 import {
   Studio,
   JobFields,
@@ -418,6 +419,9 @@ function Shop({ b: initial, publicDemo = false }: any) {
             <button onClick={() => M("About us")}>{t("About us")}</button>
           </nav>
           <div className="flex">
+            {(publicDemo || connected || standalone || path === "/") && (
+              <ThemeButton compact hi={hi} />
+            )}
             <button className="language" onClick={() => Lang(!hi)}>
               {hi ? "EN" : "हिंदी"}
             </button>
@@ -1341,6 +1345,7 @@ async function app() {
       }
       return (
         <main className="desk">
+          <ThemeButton compact />
           <h2>Menu temporarily unavailable</h2>
           <p>Please try again in a few minutes.</p>
           <button onClick={() => location.reload()}>Retry</button>
@@ -1350,6 +1355,7 @@ async function app() {
     if (!r.ok)
       return (
         <main className="desk">
+          <ThemeButton compact />
           <h2>Store unavailable</h2>
           <p>This menu is private or temporarily closed.</p>
           <a href="/">Visit IcingDesk</a>
@@ -1373,7 +1379,10 @@ async function app() {
   if (path === "/edit")
     return (
       <main className="desk">
-        <a href="/">← Storefront</a>
+        <div className="row">
+          <a href="/">← Storefront</a>
+          <ThemeButton compact />
+        </div>
         <Editor
           initial={
             (await draft().catch(() => null)) ||
@@ -1483,8 +1492,7 @@ function Account() {
   const [offline, setOffline] = state(false);
   const [busy, setBusy] = state(false);
   let [a, U] = state<any>(),
-    [err, E] = state(""),
-    [dark, D] = state(localStorage.theme === "dark");
+    [err, E] = state("");
   useEffect(() => {
     api("session")
       .then(U)
@@ -1498,7 +1506,7 @@ function Account() {
         U(null);
       });
   }, []);
-  const workspaceClass = "desk office " + (dark ? "night" : "");
+  const workspaceClass = "desk office";
   if (a === undefined)
     return <main className={workspaceClass}>Opening workspace…</main>;
   return (
@@ -1507,14 +1515,7 @@ function Account() {
         <a href={cloud ? "/" : "/business"}>
           <img alt="IcingDesk" width="165" src="/logo.svg" />
         </a>
-        <button
-          onClick={() => {
-            localStorage.theme = dark ? "light" : "dark";
-            D(!dark);
-          }}
-        >
-          {dark ? "Light" : "Dark"}
-        </button>
+        <ThemeButton />
         {a && <button onClick={() => show(true)}>Password</button>}
         {password && (
           <Password
@@ -1751,7 +1752,11 @@ function Owner({ a, U }: any) {
         <h2>{b.name}</h2>
         {(!cloud || a.live) && <a href={shopLink}>Visit store ↗</a>}
       </div>
-      <div className="tabs">
+      <div
+        className="tabs workspaceTabs"
+        role="group"
+        aria-label="Workspace sections"
+      >
         {[
           "Overview",
           "Studio",

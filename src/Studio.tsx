@@ -437,8 +437,9 @@ function Kitchen({ l, save, edit, b }: any) {
         </div>
         {!!usage.unknown && (
           <p>
-            {usage.unknown} bookings have no time estimate. Edit them before
-            accepting more work.
+            {usage.unknown}{" "}
+            {usage.unknown === 1 ? "booking has" : "bookings have"} no time
+            estimate. Edit them before accepting more work.
           </p>
         )}
       </section>

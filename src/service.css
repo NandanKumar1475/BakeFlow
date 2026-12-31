@@ -724,9 +724,6 @@ textarea {
   }
 }
 @media (max-width: 370px) {
-  .marketing header .flex > a:first-child:not(:only-child) {
-    display: none;
-  }
   .marketing .choice button {
     padding: 6px;
     font-size: 12px;
@@ -809,5 +806,55 @@ textarea {
   .demoBar {
     font-size: 12px;
     gap: 8px;
+  }
+}
+
+/* Keep brand, sign-in and theme controls reachable on small devices. */
+@media (max-width: 520px) {
+  .marketing header .flex {
+    gap: 6px;
+  }
+  .marketing header img {
+    width: clamp(90px, 29vw, 124px);
+  }
+  .marketing header .themeSwitch {
+    width: 36px;
+    min-height: 36px;
+  }
+  .marketing header .flex > a {
+    display: flex;
+    align-items: center;
+    min-height: 40px;
+  }
+  .shop header .primary span {
+    display: inline;
+  }
+  .office .workspaceTabs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+    margin-block: 12px 20px;
+  }
+  .office .workspaceTabs button {
+    min-width: 0;
+    padding-inline: 3px;
+    font-size: clamp(12px, 3.5vw, 14px);
+  }
+  .office .workspaceTabs button:last-child:nth-child(3n + 2) {
+    grid-column: span 2;
+  }
+}
+@media (max-width: 359px) {
+  .marketing header .flex {
+    width: 100%;
+  }
+  .marketing header .flex a:first-of-type {
+    margin-left: auto;
+  }
+  .cloudAuth header .flex {
+    gap: 4px;
+  }
+  .cloudAuth header img {
+    width: 122px;
   }
 }

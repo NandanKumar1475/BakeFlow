@@ -1,3 +1,4 @@
+import { ThemeButton } from "./Theme";
 import { Match } from "./Studio";
 import React, { useEffect, useRef, useState } from "react";
 import {
@@ -341,6 +342,7 @@ export function Business({ sample, send, publicDemo = false }: any) {
           <a href="#faq">FAQ</a>
         </nav>
         <div className="flex">
+          <ThemeButton compact />
           {(!publicDemo || hosted) && <a href="/owner">Sign in</a>}
           <a className="primary" href={hosted ? "/register" : "#request"}>
             {hosted

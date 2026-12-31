@@ -156,6 +156,25 @@ for (const engine of process.argv.slice(2).length
                   ".png",
               });
           }
+          const theme = p.locator(".themeSwitch, .themeText").first();
+          await theme.click();
+          for (const [width, height] of sizes) {
+            await p.setViewportSize({ width, height });
+            assert(
+              await p.evaluate(
+                () =>
+                  document.body.classList.contains("night") &&
+                  getComputedStyle(document.body).backgroundColor ===
+                    "rgb(33, 29, 33)" &&
+                  document.documentElement.scrollWidth <= innerWidth + 1,
+              ),
+              path + " dark layout at " + width,
+            );
+          }
+          await theme.click();
+          assert(
+            await p.evaluate(() => !document.body.classList.contains("night")),
+          );
           await p.setViewportSize({ width: 390, height: 844 });
         };
         await go("/");

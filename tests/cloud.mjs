@@ -1,3 +1,4 @@
+import { themes } from "./themes.mjs";
 import { chromium } from "playwright";
 import { getStore } from "@netlify/blobs";
 import { BlobsServer } from "@netlify/blobs/server";
@@ -115,6 +116,7 @@ const post = async (page, op, data = {}, status = 200) => {
   return r.json();
 };
 async function checkWidths(page, name) {
+  await themes(page, name);
   for (const width of [320, 390, 768, 1440]) {
     await page.setViewportSize({ width, height: 860 });
     assert(
@@ -139,6 +141,28 @@ try {
     active: true,
     sessions: [],
   });
+  if (process.env.UI_AUDIT === "1") {
+    fs.writeFileSync("test-output/ui-issues.jsonl", "");
+    for (const [route, name] of [
+      ["/", "home"],
+      ["/recover", "recover"],
+      ["/demo/", "demo"],
+      ["/admin", "admin-login"],
+      ["/s/nonexistent", "closed"],
+    ]) {
+      await p.goto(origin + route);
+      await themes(p, name);
+      if (name === "demo") {
+        await p.locator(".product").first().click();
+        await p.locator("dialog").waitFor();
+        await themes(p, "design");
+        await p.keyboard.press("Escape");
+        await p.locator(".shop header .primary").click();
+        await themes(p, "bag");
+        await p.keyboard.press("Escape");
+      }
+    }
+  }
   await p.goto(origin + "/owner");
   await click(p, "Dark");
   await p.reload();
@@ -152,7 +176,10 @@ try {
     );
   assert.deepEqual(await backgrounds(), Array(2).fill("rgb(33, 29, 33)"));
   assert.equal(
-    await p.locator(".authLinks a").first().evaluate((el) => getComputedStyle(el).color),
+    await p
+      .locator(".authLinks a")
+      .first()
+      .evaluate((el) => getComputedStyle(el).color),
     "rgb(255, 198, 206)",
   );
   await click(p, "Light");
@@ -271,6 +298,7 @@ try {
   await checkWidths(admin, "admin");
   assert.equal((await post(admin, "clients"))[0].request.kind, "publish");
   await click(admin, "Manage indigo");
+  await themes(admin, "manage");
   await admin.getByLabel("Approve publishing").check();
   await admin.getByLabel("Plan", { exact: true }).selectOption("Basic");
   await click(admin, "Save account");
@@ -306,15 +334,18 @@ try {
   await click(p, "Orders");
   await checkWidths(p, "orders-empty");
   await click(p, "+ Add order");
+  if (process.env.UI_AUDIT === "1") await themes(p, "order-form");
   await fill(p, "Customer name", "Private client");
   await fill(p, "Amount", "1200");
   await fill(p, "Advance / paid", "120");
   await click(p, "Save record");
+  await themes(p, "orders");
   await click(p, "Request UPI payment");
   await click(p, "Reach 50% advance");
   assert.equal(await p.getByLabel("Request amount (₹)").inputValue(), "480.00");
   await fill(p, "Bakery UPI ID", "testbakery@example");
   await p.getByAltText("UPI payment request").waitFor();
+  if (process.env.UI_AUDIT === "1") await themes(p, "upi");
   await p.keyboard.press("Escape");
   const mine = await post(p, "me");
   assert.equal(mine.l.orders[0].paid, 120);
