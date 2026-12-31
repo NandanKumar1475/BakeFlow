@@ -1,3 +1,4 @@
+import { overload } from "./src/production.mjs";
 import {
   check,
   ledger,
@@ -338,11 +339,9 @@ http
             JSON.stringify(JSON.parse(a.ledger).stock)
         )
           return bad("Stock management is disabled", 403);
-        const limitError = conflict(
-          x.b,
-          x.l.orders,
-          JSON.parse(a.ledger).orders,
-        );
+        const limitError =
+          overload(x.l, JSON.parse(a.ledger).orders) ||
+          conflict(x.b, x.l.orders, JSON.parse(a.ledger).orders);
         if (limitError) return bad(limitError, 409);
         const refs = x.l.orders.map((o) => o.ref).filter(Boolean);
         if (new Set(refs).size !== refs.length)

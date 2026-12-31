@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { join, relative } from "node:path";
 import assert from "node:assert/strict";
 
-const origin = "https://bakeflowindia.netlify.app";
+const origin = "https://bakeflow.bakeflowindia.workers.dev";
 const out = "worker-public";
 const read = (name) => fs.readFileSync(join("cloud-public", name));
 const files = new Map();
@@ -49,7 +49,7 @@ for (const path of [
   const html = read(isDemo ? name : "workspace.html")
     .toString()
     .replace('<meta name="robots" content="noindex">', "")
-    .replace(/<link rel="canonical" [^>]+>|<meta property="og:url" [^>]+>/g,"")
+    .replace(/<link rel="canonical" [^>]+>|<meta property="og:url" [^>]+>/g, "")
     .replace("/main.js", main)
     .replace("/style.css", css)
     .replace("/sample.js", sample)
@@ -57,7 +57,7 @@ for (const path of [
     .replace('content="/share.jpg"', 'content="' + origin + '/share.jpg"')
     .replace(
       "<title>",
-      '<meta name="robots" content="noindex,follow">' +
+      (isDemo ? "" : '<meta name="robots" content="noindex,follow">') +
         (path === "/workspace"
           ? ""
           : '<link rel="canonical" href="' + origin + path + '">') +
@@ -91,7 +91,6 @@ files.set(
   read("_headers").toString().split("/images/*")[0].trimEnd() +
     "\n" +
     [
-      "  X-Robots-Tag: noindex, follow",
       "  Permissions-Policy: camera=(), microphone=(), geolocation=()",
       "/assets/*",
       "  Cache-Control: public, max-age=31536000, immutable",
@@ -109,7 +108,11 @@ files.set(
       "",
     ].join("\n"),
 );
-files.set("robots.txt", "User-agent: *\nDisallow: /api/\n");
+files.set("sitemap.xml", read("sitemap.xml"));
+files.set(
+  "robots.txt",
+  "User-agent: *\nDisallow: /api/\nSitemap: " + origin + "/sitemap.xml\n",
+);
 
 // Refuse stray files, links or directories. Only expire our own generated bundles.
 fs.mkdirSync(out, { recursive: true });

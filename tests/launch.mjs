@@ -4,7 +4,7 @@ import fs from "node:fs";
 import { updateAccount, publicData, summary } from "../cloud/accounts.mjs";
 import { ledger, publishable } from "../src/rules.mjs";
 import { workspace } from "../cloud/workspace.mjs";
-import { primary } from "../cloud/storage.mjs";
+import { edge, primary } from "../cloud/storage.mjs";
 
 const menu = JSON.parse(fs.readFileSync("dist/cloud-seed.json"));
 const profile = {
@@ -113,8 +113,8 @@ test("Both public builds use the approved name and a single search destination",
     const html = fs.readFileSync(dir + "/index.html", "utf8");
     assert.match(html, /<title>IcingDesk/);
     assert.equal(html.match(/rel="canonical"/g).length, 1);
-    assert(html.includes('rel="canonical" href="' + primary + '/"'));
-    assert(html.includes(primary + "/share.jpg"));
+    assert(html.includes('rel="canonical" href="' + edge + '/"'));
+    assert(html.includes(edge + "/share.jpg"));
     assert(fs.existsSync(dir + "/icon.svg"));
     assert(fs.existsSync(dir + "/robots.txt"));
   }

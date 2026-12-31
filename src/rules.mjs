@@ -214,9 +214,78 @@ function recipeBook(rows) {
     )
   );
 }
+const int = (v, max) => Number.isInteger(v) && v >= 0 && v <= max;
+function extensions(x, k) {
+  if (k !== "orders")
+    return !["job", "occasion", "quote", "reward"].some((t) => t in x);
+  const { job: j, occasion: o, quote: q, reward: r } = x;
+  return (
+    (!("job" in x) ||
+      (only(j, [
+        "recipe",
+        "base",
+        "batches",
+        "materials",
+        "minutes",
+        "extra",
+        "track",
+        "drawn",
+        "delivery",
+      ]) &&
+        str(j.recipe, 80) &&
+        cash(j.base) &&
+        cash(j.extra) &&
+        int(j.minutes, 1440) &&
+        int(j.batches, 1000) &&
+        j.batches > 0 &&
+        [j.track, j.drawn, j.delivery].every((t) => typeof t === "boolean") &&
+        Array.isArray(j.materials) &&
+        j.materials.length <= 40 &&
+        j.materials.every(
+          (i) => only(i, ["name", "qty"]) && str(i.name, 80) && cash(i.qty),
+        ))) &&
+    (!("occasion" in x) ||
+      (only(o, ["kind", "date", "consent"]) &&
+        ["Birthday", "Anniversary"].includes(o.kind) &&
+        validDay(o.date) &&
+        typeof o.consent === "boolean")) &&
+    (!("quote" in x) ||
+      (only(q, ["code", "scope", "approved"]) &&
+        str(q.code, 16) &&
+        /^[A-Z0-9-]{4,16}$/.test(q.code) &&
+        str(q.scope, 360) &&
+        typeof q.approved === "boolean")) &&
+    (r === undefined || typeof r === "boolean")
+  );
+}
 export function ledger(l) {
   return (
-    only(l, ["orders", "expenses", "stock", "recipes"]) &&
+    only(l, [
+      "orders",
+      "expenses",
+      "stock",
+      "recipes",
+      "limits",
+      "events",
+      "loyalty",
+    ]) &&
+    (l.limits === undefined ||
+      (only(l.limits, ["minutes", "deliveries"]) &&
+        int(l.limits.minutes, 1440) &&
+        int(l.limits.deliveries, 999))) &&
+    (l.loyalty === undefined || (int(l.loyalty, 100) && l.loyalty > 0)) &&
+    (l.events === undefined ||
+      (Array.isArray(l.events) &&
+        l.events.length <= 30 &&
+        l.events.every(
+          (e) =>
+            only(e, ["name", "date", "cutoff", "offer"]) &&
+            str(e.name, 60) &&
+            str(e.offer, 240) &&
+            validDay(e.date) &&
+            validDay(e.cutoff) &&
+            e.cutoff <= e.date,
+        ))) &&
     (l.recipes === undefined || recipeBook(l.recipes)) &&
     ["orders", "expenses", "stock"].every(
       (k) =>
@@ -236,7 +305,12 @@ export function ledger(l) {
               "product",
               "source",
               "ref",
+              "job",
+              "occasion",
+              "quote",
+              "reward",
             ]) &&
+            extensions(x, k) &&
             filled(x.name) &&
             str(x.detail, 1500) &&
             validDay(x.date) &&

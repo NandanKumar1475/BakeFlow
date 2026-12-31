@@ -181,8 +181,9 @@ try {
     .selectOption("Small batch");
   await p.getByText(/Recipe cost ₹18/).waitFor();
   await fill(p, "Amount used", "300");
+  await fill(p, "Pack price (₹)", "100");
   await click(p, "Update recipe");
-  await wait(p, "Recipe saved.");
+  await p.getByText(/Price increase · Flour/).waitFor();
   assert.equal((await post(p, "me")).l.recipes[0].items[0].used, "300");
   await click(p, "Plan");
   await p.getByText("Request account deletion", { exact: true }).click();
@@ -262,6 +263,14 @@ try {
   await shop.goto(origin + "/s/indigo");
   await shop.getByText("Mango cream", { exact: true }).first().waitFor();
   await checkWidths(shop, "store");
+  await shop.getByText("Cake design gallery").click();
+  await shop.locator(".designBook button").first().click();
+  await shop.getByRole("dialog").waitFor();
+  await shop.keyboard.press("Escape");
+  await shop.goto(origin + "/s/indigo#reorder=Mango%20cream");
+  await shop.getByRole("dialog").waitFor();
+  await shop.goto(origin + "/s/indigo");
+  await shop.reload();
   const shopData = await (
     await shop.request.get(origin + handler + "shop&id=indigo")
   ).json();
@@ -384,6 +393,120 @@ try {
   await click(admin, "Verify and extend");
   await admin.getByText(/0 awaiting bank/).waitFor();
   assert.equal((await post(p, "me")).payments.length, 1);
+  const current = await post(p, "me");
+  const day = mine.l.orders[0].date;
+  await post(p, "save", {
+    ...current,
+    l: {
+      ...current.l,
+      stock: [
+        {
+          name: "Flour",
+          amount: 1000,
+          paid: 10,
+          date: day,
+          status: "Enquiry",
+          detail: "g",
+        },
+      ],
+    },
+  });
+  await p.reload();
+  await click(p, "Studio");
+  await checkWidths(p, "quotes");
+  await fill(p, "Customer budget (₹)", "99");
+  await p.getByText(/0 of 1 options/).waitFor();
+  await fill(p, "Customer budget (₹)", "1500");
+  await click(p, "Draft order");
+  await fill(p, "Customer name", "Studio client");
+  await fill(p, "WhatsApp phone (optional)", "9876543219");
+  await p.getByLabel("Main product").selectOption("Mango cream");
+  await fill(p, "Hands-on minutes", "60");
+  await p.getByLabel("Delivery run").check();
+  await p.getByLabel(/Deduct ingredients/).check();
+  await p.getByText("Birthday & anniversary").click();
+  await p.getByRole("combobox", { name: "Occasion" }).selectOption("Birthday");
+  await p.getByLabel(/Customer agreed/).check();
+  await click(p, "Save record");
+  await p.getByText("Quote approval", { exact: true }).click();
+  await fill(p, "Customer-facing design and handover details", "Mango finish");
+  await click(p, "Create approval request");
+  await p.getByText(/Quote approval · Awaiting/).click();
+  const record = async () =>
+    (await post(p, "me")).l.orders.find((o) => o.name === "Studio client");
+  await fill(
+    p,
+    "Paste verified customer reply",
+    "APPROVE " + (await record()).quote.code,
+  );
+  await p.getByLabel(/I checked the sender/).check();
+  await click(p, "Record approval");
+  await p.getByText(/Reply verified/).waitFor();
+  await p.getByRole("button", { name: "Copy reorder link" }).first().waitFor();
+  await p
+    .locator(".approval")
+    .locator("..")
+    .getByRole("button", { name: "Edit", exact: true })
+    .click();
+  const stage = async (s) => {
+    await p.getByLabel("Status", { exact: true }).selectOption(s);
+    await click(p, "Save record");
+    await p
+      .getByRole("button", { name: "Save record" })
+      .waitFor({ state: "hidden" });
+  };
+  await stage("Confirmed");
+  await click(p, "Studio");
+  await click(p, "Kitchen");
+  await p.getByText(/Need 300/).waitFor();
+  await p.getByText("Daily workload limits").click();
+  await fill(p, "Minutes per day", "120");
+  await fill(p, "Deliveries per day", "1");
+  await click(p, "Save limits");
+  await wait(p, "Daily limits saved.");
+  await checkWidths(p, "kitchen");
+  await p
+    .locator(".workLine")
+    .filter({ hasText: "Studio client" })
+    .getByRole("button")
+    .click();
+  await stage("Preparing");
+  assert.equal((await post(p, "me")).l.stock[0].amount, 700);
+  await p
+    .locator(".gain")
+    .filter({ hasText: "Stock deducted" })
+    .locator("..")
+    .getByRole("button", { name: "Edit", exact: true })
+    .click();
+  await stage("Delivered");
+  assert.equal((await post(p, "me")).l.stock[0].amount, 700);
+  await click(p, "Studio");
+  await click(p, "Growth");
+  await p.getByText(/Studio client · Birthday/).waitFor();
+  await fill(p, "Festival or occasion", "Festival box");
+  await fill(p, "Order cutoff", day);
+  await fill(p, "Handover date", day);
+  await fill(p, "Offer details", "Four cakes");
+  await click(p, "Save campaign");
+  await p.getByText(/Festival box · Four cakes/).waitFor();
+  await checkWidths(p, "growth");
+  await fill(p, "Delivered orders per reward", "1");
+  await Promise.all([
+    p.waitForResponse((r) => r.url().includes("op=save")),
+    click(p, "Save reward rule"),
+  ]);
+  await click(p, "Customers");
+  p.removeAllListeners("dialog");
+  p.once("dialog", (d) => d.accept());
+  await click(p, "Record reward");
+  await p
+    .getByText(/0 reward\(s\) available/)
+    .first()
+    .waitFor();
+  assert.equal((await record()).reward, true);
+  console.log(
+    "Studio quotes, approvals, kitchen, stock, occasion, festival and loyalty passed",
+  );
   await click(admin, "Manage indigo");
   await admin.getByText("UPI history", { exact: true }).click();
   await admin.getByText(/UPI 123450123450/).waitFor();

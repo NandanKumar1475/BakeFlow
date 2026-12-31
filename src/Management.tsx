@@ -1,3 +1,4 @@
+import { changes, costOf } from "./production.mjs";
 import React, { useState } from "react";
 import {
   ChevronLeft,
@@ -325,13 +326,28 @@ export function Costing({ recipes, saveBook }: any) {
       if (!remove)
         next.push({ name: label, work: work || "0", sale: sale || "0", items });
       if (next.length > 50) throw Error("Up to 50 recipes can be saved.");
+      const prior = recipes.find((r: any) => r.name === selected);
+      const latest = next.at(-1);
+      const higher = remove ? [] : changes(prior, latest);
       await saveBook(next);
       if (remove) load("");
       else {
         select(label);
         setName(label);
       }
-      say(remove ? "Recipe removed." : "Recipe saved.");
+      say(
+        remove
+          ? "Recipe removed."
+          : higher.length
+            ? "Price increase · " +
+              higher.join(", ") +
+              ". Batch cost " +
+              money(costOf(prior)) +
+              " → " +
+              money(costOf(latest)) +
+              ". Review your selling price in Studio."
+            : "Recipe saved.",
+      );
     } catch (e) {
       say(String(e));
     } finally {

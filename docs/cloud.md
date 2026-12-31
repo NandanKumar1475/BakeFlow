@@ -1,6 +1,6 @@
 # IcingDesk 0.4 · Hosted workspace guide
 
-[Home](https://bakeflowindia.netlify.app/) · [Create a bakery](https://bakeflowindia.netlify.app/register) · [Owner](https://bakeflowindia.netlify.app/owner) · [Recovery](https://bakeflowindia.netlify.app/recover) · [Platform admin](https://bakeflowindia.netlify.app/admin) · [Website enquiries](https://app.netlify.com/projects/bakeflowindia/manage/forms/submissions)
+[Home](https://bakeflow.bakeflowindia.workers.dev/) · [Create a bakery](https://bakeflow.bakeflowindia.workers.dev/register) · [Owner](https://bakeflow.bakeflowindia.workers.dev/owner) · [Recovery](https://bakeflow.bakeflowindia.workers.dev/recover) · [Platform admin](https://bakeflow.bakeflowindia.workers.dev/admin) · [Website enquiries](https://app.netlify.com/projects/bakeflowindia/manage/forms/submissions)
 
 [Signup QR](IcingDesk-Signup-QR.png) · [Registration preview](signup-mobile.png) · [Owner preview](owner-mobile.png) · [Admin preview](admin-mobile.png)
 

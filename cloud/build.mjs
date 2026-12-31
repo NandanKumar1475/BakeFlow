@@ -37,7 +37,7 @@ files["sample.js"] = Buffer.concat([
   Buffer.from("window.bakeCloud=true;"),
   files["sample.js"],
 ]);
-const publicOrigin = "https://bakeflowindia.netlify.app";
+const publicOrigin = "https://bakeflow.bakeflowindia.workers.dev";
 for (const [name, path] of [
   ["index.html", "/"],
   ["demo/index.html", "/demo/"],

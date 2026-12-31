@@ -1,6 +1,8 @@
 # IcingDesk 0.4 · Hosted pilot
 
-[Live site](https://bakeflowindia.netlify.app/) · [Register](https://bakeflowindia.netlify.app/register) · [Owner](https://bakeflowindia.netlify.app/owner) · [Admin](https://bakeflowindia.netlify.app/admin) · [Market comparison](docs/market-cloud.md) · [Try an offline menu](docs/Demo.html)
+[Live site](https://bakeflow.bakeflowindia.workers.dev/) · [Register](https://bakeflow.bakeflowindia.workers.dev/register) · [Owner](https://bakeflow.bakeflowindia.workers.dev/owner) · [Admin](https://bakeflow.bakeflowindia.workers.dev/admin) · [Market comparison](docs/market-cloud.md) · [Try an offline menu](docs/Demo.html)
+
+[Studio guide](docs/studio.md) · [Backup site](https://bakeflowindia.netlify.app/)
 
 New self-service accounts start on the free tier. They can publish eight available products after approval, save private recipes and request a plan change or account removal. Live membership payments are paused in both production APIs. Existing domains, login accounts, backup formats and internal storage names are intentionally preserved. Use the [release checklist](docs/beta.md) and [market research](docs/research.md).
 
@@ -25,9 +27,9 @@ In /admin create a client with a unique lowercase ID and a strong temporary pass
 
 ### Hosted IcingDesk
 
-[IcingDesk India](https://bakeflowindia.netlify.app/) · [Butter & Bloom sample bakery](https://bakeflowindia.netlify.app/demo/) · [Homepage QR](docs/IcingDesk-QR.png) · [Bakery QR](docs/IcingDesk-Demo-QR.png) · [Website enquiry QR](docs/IcingDesk-Enquiry-QR.png)
+[IcingDesk India](https://bakeflow.bakeflowindia.workers.dev/) · [Butter & Bloom sample bakery](https://bakeflow.bakeflowindia.workers.dev/demo/) · [Homepage QR](docs/IcingDesk-QR.png) · [Bakery QR](docs/IcingDesk-Demo-QR.png) · [Website enquiry QR](docs/IcingDesk-Enquiry-QR.png)
 
-The [website enquiry form](https://bakeflowindia.netlify.app/#request) accepts real requests for a bakery website. Netlify stores them in the [private submissions inbox](https://app.netlify.com/projects/bakeflowindia/manage/forms/submissions) and emails the IcingDesk business inbox. The public sample has a blank WhatsApp destination and accepts no real cake orders or payments. See [handling enquiries](docs/operations.md#website-enquiries) for follow-up.
+The [website enquiry form](https://bakeflow.bakeflowindia.workers.dev/#request) accepts real requests for a bakery website. Netlify stores them in the [private submissions inbox](https://app.netlify.com/projects/bakeflowindia/manage/forms/submissions) and emails the IcingDesk business inbox. The public sample has a blank WhatsApp destination and accepts no real cake orders or payments. See [handling enquiries](docs/operations.md#website-enquiries) for follow-up.
 
 1. Run `npm.cmd run test:cloud` to prepare the site and server function, then test the workspace against Netlify’s local storage emulator.
 2. Run `node tests/public.mjs` with Edge installed to check the demo and enquiry form.

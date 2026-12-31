@@ -7,11 +7,16 @@
   NODE_VERSION = "24"
 
 [[headers]]
+  for = "/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, follow"
+
+[[headers]]
   for = "/"
   [headers.values]
-    Link = '<https://bakeflowindia.netlify.app/>; rel="canonical", </images/0.webp>; rel=preload; as=image'
+    Link = '<https://bakeflow.bakeflowindia.workers.dev/>; rel="canonical", </images/0.webp>; rel=preload; as=image'
 
 [[headers]]
   for = "/demo/"
   [headers.values]
-    Link = '<https://bakeflowindia.netlify.app/demo/>; rel="canonical", </images/0.webp>; rel=preload; as=image'
+    Link = '<https://bakeflow.bakeflowindia.workers.dev/demo/>; rel="canonical", </images/0.webp>; rel=preload; as=image'

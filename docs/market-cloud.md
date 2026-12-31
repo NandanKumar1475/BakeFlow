@@ -22,7 +22,7 @@ Offer a five-product setup for ₹799 once. Include catalogue setup, pricing, pi
 
 ### Message draft for a baker who agreed to hear from you
 
-> Hi! I’m building IcingDesk for bakers who take custom cake orders on WhatsApp. A customer can choose weight, design and delivery, see an estimate and send you one clear message. You still confirm the slot and final price. Here’s a sample menu https://bakeflowindia.netlify.app/demo/ . I can set up five products and a QR for ₹799 once. Would a short walkthrough using your own pickup rules be useful?
+> Hi! I’m building IcingDesk for bakers who take custom cake orders on WhatsApp. A customer can choose weight, design and delivery, see an estimate and send you one clear message. You still confirm the slot and final price. Here’s a sample menu https://bakeflow.bakeflowindia.workers.dev/demo/ . I can set up five products and a QR for ₹799 once. Would a short walkthrough using your own pickup rules be useful?
 
 ### Five-minute demonstration
 

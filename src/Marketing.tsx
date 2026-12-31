@@ -1,3 +1,4 @@
+import { Match } from "./Studio";
 import React, { useEffect, useRef, useState } from "react";
 import {
   ArrowRight,
@@ -397,6 +398,12 @@ export function Business({ sample, send, publicDemo = false }: any) {
           </div>
         </div>
       </section>
+      {hosted && (
+        <details className="tryMatch">
+          <summary>Try a budget quote · No sign-up required</summary>
+          <Match recipes={[]} />
+        </details>
+      )}
       <Walkthrough sample={sample} />
       <section id="pricing">
         <small>Pilot pricing</small>

@@ -1,0 +1,118 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  changes,
+  snapshot,
+  applyStock,
+  capacity,
+  shopping,
+  offers,
+  minimum,
+  occasion,
+  orderCost,
+  overload,
+  quoteText,
+  rewards,
+} from "../src/production.mjs";
+import { ledger } from "../src/rules.mjs";
+const r = {
+  name: "Velvet",
+  items: [{ name: "Flour", price: "100", pack: "500", used: "125" }],
+  sale: "100",
+  work: "45",
+};
+const day = "2027-01-01",
+  o = {
+    date: day,
+    name: "Alice",
+    amount: 200,
+    paid: 0,
+    detail: "Private",
+    status: "Confirmed",
+    job: {
+      ...snapshot(r, 2),
+      minutes: 90,
+      extra: 10,
+      delivery: true,
+      track: true,
+      drawn: false,
+    },
+  };
+const l = {
+  orders: [o],
+  expenses: [],
+  stock: [],
+  recipes: [r],
+  limits: { minutes: 100, deliveries: 1 },
+};
+test("Price floor preserves margin and respects a higher selling price", () => {
+  assert.equal(minimum(70, 30), 100);
+  assert.throws(() => minimum(70, 100));
+  assert.deepEqual(offers([r], 114, 30, 10)[0], {
+    name: r.name,
+    cost: 80,
+    price: 115,
+    profit: 35,
+    fits: false,
+  });
+  assert.equal(offers([r], 100, 10, 0)[0].price, 100);
+  assert.equal(orderCost(o), 150);
+  assert.deepEqual(changes(r, { items: [{ ...r.items[0], pack: "250" }] }), [
+    "Flour +100.0%",
+  ]);
+});
+test("Reservations aggregate, shortage is atomic, stock draws once", () => {
+  const stock = [{ name: " FLOUR ", amount: 300, detail: "g" }];
+  const job = { ...o, status: "Preparing" };
+  assert.equal(shopping({ ...l, stock, orders: [o, o] }, day)[0].buy, 200);
+  assert.deepEqual(shopping(l, "2026-12-31"), []);
+  assert.throws(() => applyStock([...stock, ...stock], job));
+  assert.throws(() => applyStock([{ ...stock[0], amount: 20 }], job));
+  const result = applyStock(stock, job);
+  assert.equal(stock[0].amount, 300);
+  assert.equal(
+    applyStock(result.stock, { ...result.order, status: "Delivered" }).stock[0]
+      .amount,
+    50,
+  );
+  assert.equal(applyStock(stock, o).stock, stock);
+});
+test("Capacity blocks new overscheduling and allows existing updates", () => {
+  assert.deepEqual(capacity([o, { ...o, status: "Cancelled" }], day), {
+    minutes: 90,
+    deliveries: 1,
+    unknown: 0,
+  });
+  assert.match(overload({ ...l, orders: [o, o] }, [o]), /production/);
+  assert.match(
+    overload({ ...l, orders: [o, o], limits: { deliveries: 1 } }, [o]),
+    /delivery/,
+  );
+  assert.equal(overload({ ...l, orders: [o, o] }, [o, o]), "");
+});
+test("Opt-in dates, quote privacy and rewards", () => {
+  assert.equal(occasion("2025-01-01", "2026-12-31"), 1);
+  assert.equal(occasion("2024-02-29", "2027-02-28"), 1);
+  const d = { ...o, status: "Delivered" };
+  assert.equal(rewards([o, d, d], 2), 1);
+  assert.equal(rewards([d, { ...d, reward: true }], 2), 0);
+  const msg = quoteText(
+    { ...o, quote: { code: "1234", scope: "Roses" } },
+    "Baker",
+  );
+  assert.match(msg, /APPROVE 1234/);
+  assert.doesNotMatch(msg, /Private|Flour|150/);
+});
+test("Reject malformed extensions without invalidating old workspaces", () => {
+  assert(ledger(l));
+  assert(!ledger({ ...l, loyalty: -1 }));
+  assert(
+    !ledger({
+      ...l,
+      events: [
+        { date: day, cutoff: "2028-01-01", offer: "Offer", name: "Sale" },
+      ],
+    }),
+  );
+  assert(!ledger({ ...l, orders: [{ ...o, job: { ...o.job, minutes: -1 } }] }));
+});

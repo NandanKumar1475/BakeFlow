@@ -16,7 +16,7 @@
     "test:worker": "npm run build:worker && node --test tests/worker.mjs && wrangler deploy --dry-run --outdir test-output/worker",
     "deploy:worker": "npm run build:worker && wrangler deploy",
     "test:resilience": "npm run test:worker && node tests/resilience.mjs",
-    "test:launch": "npm run test:resilience && node --test tests/launch.mjs && node tests/cloud.mjs && node tests/public.mjs",
+    "test:launch": "npm run test:resilience && node --test tests/launch.mjs tests/studio.mjs && node tests/cloud.mjs && node tests/public.mjs",
     "test:hosting": "node tests/hosting-live.mjs",
     "measure:hosting": "node tests/hosting-performance.mjs"
   },

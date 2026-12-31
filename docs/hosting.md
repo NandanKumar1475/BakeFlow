@@ -1,6 +1,6 @@
 # IcingDesk hosting
 
-[Netlify](https://bakeflowindia.netlify.app/) remains the public search destination. [Cloudflare](https://bakeflow.bakeflowindia.workers.dev/) also runs the workspace API. Read the [launch and recovery guide](launch.md) before deploying or rolling back.
+[Cloudflare](https://bakeflow.bakeflowindia.workers.dev/) is the primary site and search destination. [Netlify](https://bakeflowindia.netlify.app/) is the fallback. Read the [launch and recovery guide](launch.md) before deploying or rolling back.
 
 ## Reproducible builds
 
@@ -19,7 +19,7 @@ A manual Worker release uses `npm run deploy:worker` with an authorized Wrangler
 
 - Assets serve the homepage, demo, registration, recovery, owner and admin screens. The storefront rewrite serves the workspace shell without changing the bakery URL. Unknown addresses return 404. Export downloads resolve the stable JS and CSS URLs to the current hashed assets.
 - Both hosts use separate host-only cookies and the same Cloudflare Durable Objects records. Store the matching BAKE_REPLICA_KEY on both hosts. Keep payment provider secrets on Netlify. Forms and optional payment webhooks stay on Netlify.
-- Worker responses and workspace HTML are not cached. Fingerprinted bundles and WebP images are immutable for one year. Public HTML revalidates. Cloudflare pages carry noindex and canonical references to Netlify. A future domain change must update the origin check, canonical URLs, redirects and tests together.
+- Worker responses and workspace HTML are not cached. Fingerprinted bundles and WebP images are immutable for one year. Public HTML revalidates. Netlify pages carry noindex headers and public canonical references to Cloudflare. Only the Cloudflare homepage and demo are listed in its sitemap. A future domain change must update the origin check, canonical URLs, redirects and tests together.
 - Account rate limits use the client address provided by the host. Monitor 429s and the free allowances for requests, SQLite writes, storage and compute.
 
 ## Verification and rollback

@@ -12,6 +12,13 @@ import {
 } from "lucide-react";
 import { today } from "./Management";
 export const cloud = !!(window as any).bakeCloud;
+export const publicSite =
+  cloud &&
+  ["bakeflowindia.netlify.app", "bakeflow.bakeflowindia.workers.dev"].includes(
+    location.hostname,
+  )
+    ? "https://bakeflow.bakeflowindia.workers.dev"
+    : location.origin;
 export const endpoint = (op: string, id = "") =>
   ((window as any).bakeWorker
     ? "/api/workspace?op="
@@ -26,7 +33,7 @@ export function Onboarding({ api, recover = false }: any) {
     [code, setCode] = useState(""),
     [slug, id] = useState("");
   const [saved, save] = useState(false);
-  const address = location.origin + "/s/" + (slug || "your-bakery");
+  const address = publicSite + "/s/" + (slug || "your-bakery");
   return (
     <main className="desk cloudAuth">
       <header className="row">
@@ -403,8 +410,8 @@ export function AccessPanel({ a, api, update, edit, share }: any) {
         </div>
       </div>
       {a.live ? (
-        <a href={"/s/" + a.slug}>
-          {location.origin}/s/{a.slug} ↗
+        <a href={publicSite + "/s/" + a.slug}>
+          {publicSite}/s/{a.slug} ↗
         </a>
       ) : (
         <>

@@ -1,3 +1,14 @@
+import {
+  Studio,
+  JobFields,
+  Gallery,
+  Margin,
+  Loyalty,
+  Approval,
+  jobFor,
+} from "./Studio";
+import { applyStock, snapshot, orderCost } from "./production.mjs";
+import { publicSite } from "./Cloud";
 import { Business } from "./Marketing";
 import { requestLabel } from "./Cloud";
 import { MerchantSetup, PaymentHistory } from "./Billing";
@@ -266,9 +277,9 @@ function Shop({ b: initial, publicDemo = false }: any) {
         (startingPrice(x) - startingPrice(y)) *
         (sort === "Lowest price" ? 1 : -1),
     );
-  function open(x: any, custom = false) {
+  function open(x: any, custom = false, second = false) {
     P(x);
-    H(false);
+    H(second);
     O(
       x.cake
         ? {
@@ -283,6 +294,20 @@ function Shop({ b: initial, publicDemo = false }: any) {
     );
     M("Personalise");
   }
+  const [lost, reorderLost] = state(false);
+  useEffect(() => {
+    if (!connected) return;
+    const show = () => {
+      const name = new URLSearchParams(location.hash.slice(1)).get("reorder");
+      if (!name) return;
+      const current = products.find((v: any) => v.name === name);
+      reorderLost(!current);
+      if (current) open(current);
+    };
+    show();
+    window.addEventListener("hashchange", show);
+    return () => window.removeEventListener("hashchange", show);
+  }, []);
   let price = cakePrice(b, p, o);
   const zone = shipping(b, f.pin);
   const canDeliver = f.mode !== "Delivery" || !!zone;
@@ -445,6 +470,12 @@ function Shop({ b: initial, publicDemo = false }: any) {
             open={() => M("Plan your order")}
           />
           {b.offer && <p className="season">{b.offer}</p>}
+          {lost && (
+            <p role="status">
+              That product is unavailable. Choose from the current menu.
+            </p>
+          )}
+          <Gallery {...{ products, open, hi }} />
           <section id="menu">
             <div className="row">
               <h2>{t("Our menu")}</h2>
@@ -1325,7 +1356,7 @@ async function app() {
         </main>
       );
     let b = await r.json();
-    if (cloud) b.link = location.origin + path;
+    if (cloud) b.link = publicSite + path;
     document.title = b.name;
     return <Shop b={b} />;
   }
@@ -1591,6 +1622,7 @@ function Account() {
 }
 function Owner({ a, U }: any) {
   const [period, setPeriod] = state("");
+  const shopLink = (cloud ? publicSite : "") + "/s/" + a.slug;
   const [shareMenu, setSharing] = state(false),
     [pay, setPay] = state<any>();
   const [pasting, paste] = state(false),
@@ -1715,11 +1747,12 @@ function Owner({ a, U }: any) {
     <>
       <div className="row">
         <h2>{b.name}</h2>
-        {(!cloud || a.live) && <a href={"/s/" + a.slug}>Visit store ↗</a>}
+        {(!cloud || a.live) && <a href={shopLink}>Visit store ↗</a>}
       </div>
       <div className="tabs">
         {[
           "Overview",
+          "Studio",
           "Orders",
           "Calendar",
           "Customers",
@@ -1743,7 +1776,36 @@ function Owner({ a, U }: any) {
           </button>
         ))}
       </div>
-      {tab === "Plan" ? (
+      {tab === "Studio" ? (
+        <Studio
+          a={a}
+          link={shopLink}
+          save={(ledger: any) => write(b, ledger)}
+          edit={(x: any) => {
+            openQueue("All");
+            J(x);
+          }}
+          create={(choice: any, extra: number) => {
+            openQueue("All");
+            J({
+              i: -1,
+              name: "",
+              detail: choice.name,
+              product: choice.name,
+              date: india().slice(0, 10),
+              phone: "",
+              time: "",
+              amount: choice.price,
+              paid: 0,
+              status: "Enquiry",
+              job: jobFor(
+                l.recipes.find((r: any) => r.name === choice.name),
+                extra,
+              ),
+            });
+          }}
+        />
+      ) : tab === "Plan" ? (
         <>
           <Plan a={a} api={api} update={U} />
           <section className="panel launch">
@@ -1820,9 +1882,17 @@ function Owner({ a, U }: any) {
           )}
           {shareMenu && (
             <Modal title="Share menu" close={() => setSharing(false)}>
-              <Share b={{ link: location.origin + "/s/" + a.slug }} />
+              <Share b={{ link: shopLink }} />
             </Modal>
           )}
+          <button className="studioEntry" onClick={() => T("Studio")}>
+            <span>
+              <b>Open Studio</b>
+              <br />
+              Budget quotes · Kitchen plan · Repeat sales
+            </span>
+            <span>→</span>
+          </button>
           <WorkQueue orders={l.orders} open={openQueue} />
           <div className="reportFilter">
             <label>
@@ -1915,7 +1985,19 @@ function Owner({ a, U }: any) {
                     tab,
                     view.map(({ i, ...x }) =>
                       orders
-                        ? x
+                        ? {
+                            ...x,
+                            job: x.job?.recipe || "",
+                            occasion: x.occasion?.kind || "",
+                            quote: x.quote?.code || "",
+                            cost: orderCost(x) ?? "",
+                            profit:
+                              x.job &&
+                              (x.job.recipe || x.job.extra) &&
+                              x.status !== "Cancelled"
+                                ? Number((x.amount - orderCost(x)!).toFixed(2))
+                                : "",
+                          }
                         : stock
                           ? {
                               ingredient: x.name,
@@ -2002,6 +2084,20 @@ function Owner({ a, U }: any) {
                           delivered
                         </span>
                       </div>
+                      {person.phone && (
+                        <Loyalty
+                          rows={history}
+                          step={l.loyalty || 5}
+                          redeem={(target: any) =>
+                            write(b, {
+                              ...l,
+                              orders: rows.map((r) =>
+                                r === target ? { ...r, reward: true } : r,
+                              ),
+                            })
+                          }
+                        />
+                      )}
                       <div className="tabs">
                         {!customer ? (
                           <button
@@ -2079,14 +2175,76 @@ function Owner({ a, U }: any) {
                       (x.status !== "Cancelled"
                         ? " · Due " + money(x.amount - x.paid)
                         : "")}
+                  {orders && <Margin order={x} recipes={l.recipes} />}
+                  {orders &&
+                    ["Enquiry", "Pending confirmation"].includes(x.status) && (
+                      <Approval
+                        key={x.i + "-" + (x.quote?.code || "new")}
+                        o={x}
+                        b={b}
+                        save={(quote: any) =>
+                          write(b, {
+                            ...l,
+                            orders: rows.map((r, n) =>
+                              n === x.i ? { ...r, quote } : r,
+                            ),
+                          })
+                        }
+                      />
+                    )}
                   <div className="tabs">
                     <button onClick={() => J(x)}>Edit</button>
+                    {orders &&
+                      cloud &&
+                      a.live &&
+                      b.products.some(
+                        (p: any) => p.name === x.product && p.available,
+                      ) && (
+                        <button
+                          onClick={async () => {
+                            const link =
+                              shopLink +
+                              "#reorder=" +
+                              encodeURIComponent(x.product);
+                            try {
+                              await navigator.clipboard.writeText(link);
+                              alert(
+                                "Reorder link copied. The customer selects options at current prices.",
+                              );
+                            } catch {
+                              prompt("Copy this reorder link", link);
+                            }
+                          }}
+                        >
+                          Copy reorder link
+                        </button>
+                      )}
                     {orders && (
                       <>
                         <button
                           onClick={() =>
                             J({
                               ...x,
+                              quote: undefined,
+                              reward: undefined,
+                              occasion: undefined,
+                              job: x.job
+                                ? {
+                                    ...x.job,
+                                    drawn: false,
+                                    track: false,
+                                    ...(l.recipes?.find(
+                                      (r: any) => r.name === x.job.recipe,
+                                    )
+                                      ? snapshot(
+                                          l.recipes.find(
+                                            (r: any) => r.name === x.job.recipe,
+                                          ),
+                                          x.job.batches,
+                                        )
+                                      : {}),
+                                  }
+                                : undefined,
                               source: undefined,
                               ref: undefined,
                               i: -1,
@@ -2174,6 +2332,20 @@ function Owner({ a, U }: any) {
                 onSubmit={(e) => {
                   e.preventDefault();
                   let { i, ...x } = draft;
+                  if (
+                    orders &&
+                    i >= 0 &&
+                    [
+                      "product",
+                      "phone",
+                      "amount",
+                      "date",
+                      "time",
+                      "detail",
+                      "name",
+                    ].some((k) => x[k] !== rows[i][k])
+                  )
+                    delete x.quote;
                   if (orders) {
                     let err = conflict(
                       b,
@@ -2181,6 +2353,28 @@ function Owner({ a, U }: any) {
                       rows,
                     );
                     if (err) return alert(err);
+                  }
+                  if (orders && x.job?.track && !x.job.drawn) {
+                    try {
+                      const result = applyStock(l.stock, x);
+                      if (result.order !== x) {
+                        write(b, {
+                          ...l,
+                          stock: result.stock,
+                          orders:
+                            i < 0
+                              ? [...rows, result.order]
+                              : rows.map((y, k) =>
+                                  k === i ? result.order : y,
+                                ),
+                        })
+                          .then(() => J(null))
+                          .catch((e) => alert(String(e)));
+                        return;
+                      }
+                    } catch (e) {
+                      return alert(String(e));
+                    }
                   }
                   commit(
                     i < 0
@@ -2249,6 +2443,14 @@ function Owner({ a, U }: any) {
                     ...(orders ? { max: draft.amount } : {}),
                   })}
                 {orders && edit("status", "Status", { options: statuses })}
+                {orders && (
+                  <JobFields
+                    o={draft}
+                    set={J}
+                    l={l}
+                    stock={b.allowStock !== false}
+                  />
+                )}
                 <p>
                   Use customer details only with permission. Avoid sensitive
                   payment information.
@@ -2416,8 +2618,8 @@ function Admin({ collection }: any) {
                 </small>
               )}
               {!!x.active && (!cloud || x.live) && (
-                <a href={"/s/" + x.slug}>
-                  {location.origin}/s/{x.slug}
+                <a href={(cloud ? publicSite : "") + "/s/" + x.slug}>
+                  {publicSite}/s/{x.slug}
                 </a>
               )}
               <p>

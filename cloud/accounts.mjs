@@ -1,3 +1,4 @@
+import { overload } from "../src/production.mjs";
 import { randomBytes, createHash, timingSafeEqual, scrypt } from "node:crypto";
 import { promisify } from "node:util";
 import {
@@ -262,7 +263,8 @@ export function updateAccount(a, x, admin = false) {
     if (!a.approved) a.published = false;
   } else {
     demand(ledger(x.l), "Check your orders and amounts.");
-    const error = conflict(x.b, x.l.orders, a.l.orders);
+    const error =
+      overload(x.l, a.l.orders) || conflict(x.b, x.l.orders, a.l.orders);
     demand(!error, error, 409);
     const refs = x.l.orders.map((o) => o.ref).filter(Boolean);
     demand(refs.length === new Set(refs).size, "Duplicate enquiry reference.");

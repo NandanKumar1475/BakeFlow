@@ -89,12 +89,17 @@ for (const engine of process.argv.slice(2).length
                 }),
               ),
             );
+            if (name === "netlify" && r.status() === 200)
+              assert.match(r.headers()["x-robots-tag"], /noindex/);
             if (name === "cloudflare") {
-              if (r.status() === 200)
-                assert.match(r.headers()["x-robots-tag"], /noindex/);
+              if (path === "/" || path === "/demo/")
+                assert.doesNotMatch(
+                  r.headers()["x-robots-tag"] || "",
+                  /noindex/,
+                );
               assert.equal(
                 await p.locator('link[rel="canonical"]').getAttribute("href"),
-                hosts.netlify + path,
+                hosts.cloudflare + path,
               );
               if (r.status() === 200)
                 assert.match(
@@ -154,6 +159,10 @@ for (const engine of process.argv.slice(2).length
           await p.setViewportSize({ width: 390, height: 844 });
         };
         await go("/");
+        await p.locator(".tryMatch summary").click();
+        await p.getByLabel("Customer budget (₹)").fill("1200");
+        await p.getByText(/1 of 3 options/).waitFor();
+        await p.locator(".tryMatch summary").click();
         row.home = await p.evaluate(() => ({
           title: document.title,
           description: document.querySelector("meta[name=description]")
@@ -200,6 +209,11 @@ for (const engine of process.argv.slice(2).length
             window.observedAnimations.push(e.animationName),
           );
         });
+        await p.locator(".designBook summary").click();
+        await p.locator(".designBook button").first().click();
+        await p.getByRole("dialog").waitFor();
+        await p.keyboard.press("Escape");
+        await p.locator(".designBook summary").click();
         await p.locator(".product").first().click();
         await p
           .getByRole("combobox", { name: "Kg" })
@@ -253,6 +267,24 @@ for (const engine of process.argv.slice(2).length
           const data = await (await me).json();
           assert(data.slug === "bakeflow-demo" && !data.live);
           row.products = data.b.products.length;
+          for (const [name, selector] of [
+            ["Studio", ".studioHero"],
+            ["Kitchen", ".studio .panel"],
+            ["Growth", ".studio form"],
+          ]) {
+            await p.getByRole("button", { name, exact: true }).click();
+            await p.locator(selector).first().waitFor();
+            for (const [width, height] of sizes) {
+              await p.setViewportSize({ width, height });
+              assert(
+                await p.evaluate(
+                  () => document.documentElement.scrollWidth <= innerWidth + 1,
+                ),
+                name + " overflow",
+              );
+            }
+          }
+          row.studio = "Quotes, Kitchen, Growth";
           const cookie = (await context.cookies(host)).find(
             (c) => c.name === "__Host-bf",
           );
