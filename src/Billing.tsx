@@ -391,31 +391,36 @@ export function Membership({ a, api, amount }: any) {
           )}
         </>
       )}
-      {a.receipts?.length > 0 && (
-        <details>
-          <summary>UPI history</summary>
-          {a.receipts
-            .slice()
-            .reverse()
-            .map((r: any) => (
-              <section key={r.id}>
-                <p>
-                  <b>
-                    {r.status === "approved"
-                      ? "Payment verified"
-                      : "Reference rejected"}
-                  </b>{" "}
-                  · {money(r.amount)} · {r.reviewed}
-                </p>
-                <p>
-                  {r.id} · {r.plan} · UPI {r.reference}
-                </p>
-                <p>{r.through ? "Valid through " + r.through : r.reason}</p>
-              </section>
-            ))}
-        </details>
-      )}
+      <PaymentHistory receipts={a.receipts} />
       {err && <p role="alert">{err}</p>}
     </div>
+  );
+}
+
+export function PaymentHistory({ receipts }: any) {
+  if (!receipts?.length) return null;
+  return (
+    <details>
+      <summary>UPI history</summary>
+      {receipts
+        .slice()
+        .reverse()
+        .map((r: any) => (
+          <section key={r.id}>
+            <p>
+              <b>
+                {r.status === "approved"
+                  ? "Payment verified"
+                  : "Reference rejected"}
+              </b>{" "}
+              · {money(r.amount)} · {r.reviewed}
+            </p>
+            <p>
+              {r.id} · {r.plan} · UPI {r.reference}
+            </p>
+            <p>{r.through ? "Valid through " + r.through : r.reason}</p>
+          </section>
+        ))}
+    </details>
   );
 }

@@ -8,4 +8,5 @@ export default async (req, context) =>
     base: seed,
     env: process.env,
     ip: context.ip || "unknown",
+    defer: (promise) => context.waitUntil(promise),
   });

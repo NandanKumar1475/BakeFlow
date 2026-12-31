@@ -1,5 +1,5 @@
 import { Business } from "./Marketing";
-import { MerchantSetup } from "./Billing";
+import { MerchantSetup, PaymentHistory } from "./Billing";
 import {
   AccessPanel,
   cloud,
@@ -61,6 +61,9 @@ import "@fontsource/fraunces/latin-500-italic.css";
 import "./style.css";
 import "./service.css";
 const win = window as any,
+  alternate = win.bakeWorker
+    ? "https://bakeflowindia.netlify.app"
+    : "https://bakeflow.bakeflowindia.workers.dev",
   standalone = !!win.shop,
   path = location.pathname.replace(/\/+$/, "") || "/",
   $ = document.querySelector.bind(document);
@@ -1294,9 +1297,6 @@ async function app() {
         /^\/s\/[a-z][a-z0-9-]{2,39}$/.test(path) &&
         !new URLSearchParams(location.search).has("fallback")
       ) {
-        const alternate = win.bakeWorker
-          ? "https://bakeflowindia.netlify.app"
-          : "https://bakeflow.bakeflowindia.workers.dev";
         location.replace(alternate + path + "?fallback=1");
         return <main className="desk">Trying the backup menu…</main>;
       }
@@ -1351,15 +1351,24 @@ app()
   .then((x) => createRoot($("#root")!).render(x))
   .catch(() => ($("#root")!.textContent = "Unable to open. Please reload."));
 
+class WorkspaceUnavailable extends Error {}
 async function api(path: string, x: any = {}) {
+  const unavailable = () => {
+    throw new WorkspaceUnavailable(
+      path === "session" || path === "login" || path === "me"
+        ? "Could not reach the workspace. Refresh or try the other site."
+        : "Connection interrupted. Check the saved result before trying again.",
+    );
+  };
   let r = await fetch(cloud ? endpoint(path) : "/" + path, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(x),
-    }),
-    data = await r.json().catch(() => {
-      throw Error("Service unavailable. Please reload and try again.");
-    });
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(x),
+    signal:
+      cloud && path === "session" ? AbortSignal.timeout(14000) : undefined,
+  }).catch(unavailable);
+  if (r.status >= 500) return unavailable();
+  const data = await r.json().catch(unavailable);
   if (!r.ok) throw Error(data.error);
   return data;
 }
@@ -1418,7 +1427,7 @@ function Password({ done, close }: any) {
             type="password"
             name="next"
             minLength={12}
-            maxLength={180}
+            maxLength={128}
             autoComplete="new-password"
             required
           />
@@ -1432,17 +1441,21 @@ function Password({ done, close }: any) {
 }
 function Account() {
   let [password, show] = state(false);
+  const [offline, setOffline] = state(false);
+  const [busy, setBusy] = state(false);
   let [a, U] = state<any>(),
     [err, E] = state(""),
     [dark, D] = state(localStorage.theme === "dark");
   useEffect(() => {
     api("session")
       .then(U)
-      .catch(() => {
-        if (cloud)
+      .catch((e) => {
+        if (cloud) {
+          setOffline(e instanceof WorkspaceUnavailable);
           E(
             "Could not reach the workspace. Refresh the page before signing in.",
           );
+        }
         U(null);
       });
   }, []);
@@ -1474,19 +1487,40 @@ function Account() {
         {a && (
           <button
             onClick={async () => {
-              await api("logout");
-              U(null);
+              try {
+                await api("logout");
+                E("");
+                U(null);
+              } catch {
+                E(
+                  "Sign-out could not be confirmed. Please try again before leaving this device.",
+                );
+              }
             }}
           >
             Sign out
           </button>
         )}
       </div>
+      {a && err && <p role="alert">{err}</p>}
+      {cloud && a?.initialPassword && (
+        <section className="panel" role="status">
+          <h3>Secure your platform account</h3>
+          <p>
+            You’re using the initial admin password. Choose a private password
+            before accepting payments or onboarding bakeries.
+          </p>
+          <button onClick={() => show(true)}>Change initial password</button>
+        </section>
+      )}
       {!a ? (
         <form
           className="panel login"
           onSubmit={async (e) => {
             e.preventDefault();
+            if (busy) return;
+            setBusy(true);
+            setOffline(false);
             try {
               await api(
                 "login",
@@ -1495,7 +1529,10 @@ function Account() {
               U(await api("me"));
               E("");
             } catch (e) {
+              setOffline(e instanceof WorkspaceUnavailable);
               E(String(e));
+            } finally {
+              setBusy(false);
             }
           }}
         >
@@ -1519,16 +1556,16 @@ function Account() {
             />
           </label>
           <p role="alert">{err}</p>
-          <button className="primary">Sign in</button>
-          {cloud &&
-            err.includes("Could not reach") &&
-            !(window as any).bakeWorker && (
-              <p>
-                <a href={"https://bakeflow.bakeflowindia.workers.dev" + path}>
-                  Open the Cloudflare workspace ↗
-                </a>
-              </p>
-            )}
+          <button className="primary" disabled={busy}>
+            {busy ? "Signing in…" : "Sign in"}
+          </button>
+          {cloud && offline && (
+            <p>
+              <a href={alternate + path} rel="noreferrer">
+                Open the {win.bakeWorker ? "Netlify" : "Cloudflare"} workspace ↗
+              </a>
+            </p>
+          )}
           {cloud && path !== "/admin" && (
             <div className="authLinks">
               <a href="/register">Create a bakery</a>
@@ -2320,6 +2357,7 @@ function Admin() {
           </button>
           <h2>{c.slug}</h2>
           <section className="panel">
+            {cloud && <PaymentHistory receipts={c.receipts} />}
             <label>
               <input
                 type="checkbox"

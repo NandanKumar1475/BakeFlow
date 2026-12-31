@@ -243,8 +243,51 @@ try {
   data.get(backupKey).data.at -= 601000;
   assert.equal((await readMenu()).status, 503);
   edgeDown = false;
+  const changeMenu = async (published, condition) => {
+    const res = await app.dispatchFetch(edge + "/api/storage", {
+      method: "POST",
+      headers: {
+        Authorization: "Bearer " + env.BAKE_REPLICA_KEY,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        action: "save",
+        key: "shops/menu",
+        data: { ...publicCopy, published },
+        condition,
+      }),
+    });
+    assert.equal((await res.json()).modified, true);
+  };
+  await changeMenu(true, { onlyIfNew: true });
+  assert.equal((await readMenu()).status, 200);
+  const checkKey = "verified/shops/menu";
+  assert.equal(data.get(checkKey).data.version, 1);
+  const initial = data.get(checkKey).etag;
+  assert.equal((await readMenu()).status, 200);
+  assert.equal(data.get(checkKey).etag, initial, "Avoid per-visit writes");
+  edgeDown = true;
+  assert.equal(
+    (await readMenu()).headers.get("x-bakeflow-backend"),
+    "netlify-snapshot",
+  );
+  data.get(checkKey).data.at -= 601000;
+  assert.equal((await readMenu()).status, 503);
+  edgeDown = false;
+  assert.equal((await readMenu()).status, 200);
+  await changeMenu(false, { onlyIfMatch: "1" });
+  assert.equal((await readMenu()).status, 404);
+  assert.equal(data.get(checkKey).data.version, 2);
+  edgeDown = true;
+  data.get(backupKey).data.at = Date.now();
+  assert.equal(
+    (await readMenu()).status,
+    503,
+    "Do not serve a superseded public copy",
+  );
+  edgeDown = false;
   console.log(
-    "Recent public fallback, privacy and stale snapshot refusal passed",
+    "Public fallback, version revalidation, privacy and stale snapshot refusal passed",
   );
   outage = true;
   await first("logout");

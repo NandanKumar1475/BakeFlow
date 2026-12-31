@@ -178,6 +178,7 @@ try {
   await fill(admin, "Password", pass);
   await click(admin, "Sign in");
   await wait(admin, "Client accounts");
+  await wait(admin, "Change initial password");
   assert.deepEqual(
     (await post(admin, "clients")).map((x) => x.slug),
     ["indigo"],
@@ -293,6 +294,11 @@ try {
   await click(admin, "Verify and extend");
   await admin.getByText(/0 awaiting bank/).waitFor();
   assert.equal((await post(p, "me")).payments.length, 1);
+  await click(admin, "Manage indigo");
+  await admin.getByText("UPI history", { exact: true }).click();
+  await admin.getByText(/UPI 123450123450/).waitFor();
+  await wait(admin, "Payment verified");
+  await click(admin, "← Accounts");
   console.log(
     "Private UPI setup, owner QR, bank review and credit passed locally.",
   );
@@ -335,6 +341,17 @@ try {
     active: false,
   });
   await post(shop, "me", {}, 401);
+  await click(admin, "Change initial password");
+  const changed = random();
+  await fill(admin, "Current password", pass);
+  await fill(admin, "New password", changed);
+  await click(admin, "Change and sign out");
+  await fill(admin, "Account ID", "admin");
+  await fill(admin, "Password", changed);
+  await click(admin, "Sign in");
+  await wait(admin, "Client accounts");
+  assert.equal((await post(admin, "me")).initialPassword, false);
+  assert.equal(await admin.getByText("Change initial password").count(), 0);
   assert.equal(
     (
       await fetch(origin + handler + "login", {

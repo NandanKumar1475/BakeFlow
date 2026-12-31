@@ -24,7 +24,7 @@ A manual Worker release uses `npm run deploy:worker` with an authorized Wrangler
 
 ## Verification and rollback
 
-Use `npm run test:hosting` for a read-only Edge smoke test of both production URLs. Pass browser names after `--` to expand coverage. Use `npm run measure:hosting` for the live homepage comparison. Both commands write local evidence under the ignored test-output directory. Performance runs need an idle machine. Keep them separate from functional checks.
+Use `npm run test:hosting` for a read-only Edge smoke test of both production URLs. Pass browser names after `--` to expand coverage. Run `node tests/hosting-fallback.mjs` to simulate API interruptions inside an isolated browser and confirm both fallback directions. Use `npm run measure:hosting` for the live homepage comparison. Performance runs need an idle machine. Keep them separate from functional checks.
 
 Run `npm run test:worker`, `npm run typecheck`, `node tests/cloud.mjs` and `node tests/public.mjs`. The last two use local test services and Edge. For live checks run `node tests/hosting-live.mjs msedge chrome firefox webkit` with the corresponding Playwright browsers installed. The default skips login. Keep the practice account opt-in local. `node tests/hosting-performance.mjs` records three mobile Lighthouse runs per host in `test-output`.
 

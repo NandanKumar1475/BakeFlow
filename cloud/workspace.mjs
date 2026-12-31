@@ -215,7 +215,7 @@ export async function workspace(
     if (op === "me" || op === "session")
       return reply(
         admin
-          ? { slug: id }
+          ? { slug: id, initialPassword: a.revision === 0 }
           : {
               ...summary(a),
               merchant: a.approved
