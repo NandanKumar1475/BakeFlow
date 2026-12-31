@@ -139,6 +139,25 @@ try {
     active: true,
     sessions: [],
   });
+  await p.goto(origin + "/owner");
+  await click(p, "Dark");
+  await p.reload();
+  await wait(p, "Light");
+  await checkWidths(p, "dark-login");
+  const backgrounds = () =>
+    p.evaluate(() =>
+      [document.body, document.querySelector("main.office")].map(
+        (el) => getComputedStyle(el).backgroundColor,
+      ),
+    );
+  assert.deepEqual(await backgrounds(), Array(2).fill("rgb(33, 29, 33)"));
+  assert.equal(
+    await p.locator(".authLinks a").first().evaluate((el) => getComputedStyle(el).color),
+    "rgb(255, 198, 206)",
+  );
+  await click(p, "Light");
+  await wait(p, "Dark");
+  assert.deepEqual(await backgrounds(), Array(2).fill("rgb(255, 252, 248)"));
   await p.goto(origin + "/");
   await p.getByRole("link", { name: "Create bakery", exact: true }).click();
   await wait(p, "Create private workspace");

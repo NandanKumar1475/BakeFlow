@@ -518,7 +518,9 @@ pre {
   }
 }
 
-.night {
+/* The centered workspace is narrower than the viewport on large screens. */
+.night,
+body:has(.office.night) {
   --bg: #211d21;
   --ink: #fff6ed;
   --paper: #312a31;
@@ -532,6 +534,20 @@ pre {
 .night button:hover,
 .night a:hover {
   color: #ffc6ce;
+}
+.office.night .login a {
+  color: #ffc6ce;
+}
+.office.night .login input {
+  background: var(--bg);
+  border-color: #927d8b;
+}
+.office.night .login :focus-visible {
+  outline: 2px solid #ffc6ce;
+  outline-offset: 3px;
+}
+.office.night .primary:hover {
+  color: var(--bg);
 }
 .office {
   max-width: 1180px;

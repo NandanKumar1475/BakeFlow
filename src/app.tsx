@@ -1498,9 +1498,11 @@ function Account() {
         U(null);
       });
   }, []);
-  if (a === undefined) return <p>Opening workspace…</p>;
+  const workspaceClass = "desk office " + (dark ? "night" : "");
+  if (a === undefined)
+    return <main className={workspaceClass}>Opening workspace…</main>;
   return (
-    <main className={"desk office " + (dark ? "night" : "")}>
+    <main className={workspaceClass}>
       <div className="row">
         <a href={cloud ? "/" : "/business"}>
           <img alt="IcingDesk" width="165" src="/logo.svg" />
