@@ -15,8 +15,23 @@ for (const [i, item] of [sample, ...sample.products].entries()) {
   files[name] = Buffer.from(item[k].split(",")[1], "base64");
   item[k] = "/" + name;
 }
+files["icon.svg"] = fs.readFileSync("docs/icon.svg");
+const badge = await sharp(fs.readFileSync("docs/logo.svg"), { density: 130 })
+  .resize({ width: 450 })
+  .png()
+  .toBuffer();
 files["share.jpg"] = await sharp(files["images/0.webp"])
   .resize(1200, 630)
+  .composite([
+    {
+      input: Buffer.from(
+        '<svg xmlns="http://www.w3.org/2000/svg" width="530" height="162"><rect width="530" height="162" rx="28" fill="#fffaf6"/></svg>',
+      ),
+      left: 40,
+      top: 424,
+    },
+    { input: badge, left: 80, top: 449 },
+  ])
   .jpeg()
   .toBuffer();
 files["logo.svg"] = fs.readFileSync("docs/logo.svg");
@@ -38,13 +53,13 @@ files["_headers"] = Buffer.from(`/*
 files["_redirects"] = Buffer.from("/business / 301\n");
 for (const demo of [false, true]) {
   const title = demo
-    ? "Butter &amp; Bloom | BakeFlow sample bakery"
-    : "BakeFlow | WhatsApp menus for independent bakers";
+    ? "Butter &amp; Bloom | IcingDesk sample bakery"
+    : "IcingDesk | WhatsApp menus for independent bakers";
   const desc = demo
     ? "Try a cake enquiry with sample products and prices. No real orders."
-    : "Explore a custom bakery menu, cake prices and WhatsApp enquiry previews for home bakers in India.";
+    : "Create a bakery menu, turn WhatsApp enquiries into orders, track pickup dates and check recipe margins in IcingDesk.";
   files[demo ? "demo/index.html" : "index.html"] = Buffer.from(
-    `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${title}</title><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="${desc}"><meta property="og:title" content="${title}"><meta property="og:description" content="${desc}"><meta property="og:image" content="/share.jpg"><link rel="icon" href="/logo.svg"><link rel="stylesheet" href="/style.css"><script defer src="/sample.js"></script><script defer src="/main.js"></script></head><body><div id="root">Opening BakeFlow…</div></body></html>`,
+    `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${title}</title><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="${desc}"><meta property="og:title" content="${title}"><meta property="og:description" content="${desc}"><meta property="og:image" content="/share.jpg"><link rel="icon" href="/icon.svg"><link rel="stylesheet" href="/style.css"><script defer src="/sample.js"></script><script defer src="/main.js"></script></head><body><div id="root">Opening IcingDesk…</div></body></html>`,
   );
 }
 fs.mkdirSync(dir + "/images", { recursive: true });
@@ -67,5 +82,5 @@ for (const entry of fs.readdirSync(dir, {
 }
 for (const [name, contents] of Object.entries(files))
   fs.writeFileSync(dir + "/" + name, contents);
-fs.writeFileSync("BakeFlow-Netlify.zip", zipSync(files));
+fs.writeFileSync("IcingDesk-Netlify.zip", zipSync(files));
 console.log("Public bundle ready", Object.keys(files).length, "files");

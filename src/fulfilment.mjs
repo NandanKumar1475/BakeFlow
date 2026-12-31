@@ -112,7 +112,7 @@ export function readEnquiry(raw, orders, products) {
     const found = lines.map((line) => line.match(re)).filter(Boolean);
     if (found.length !== 1)
       throw Error(
-        "Paste one complete BakeFlow enquiry including its date, name and estimate.",
+        "Paste one complete IcingDesk enquiry including its date, name and estimate.",
       );
     return found[0];
   };

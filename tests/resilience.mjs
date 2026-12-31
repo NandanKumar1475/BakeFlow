@@ -49,7 +49,7 @@ const app = new Miniflare(
     modules: true,
     scriptPath: "test-output/worker/entry.js",
     compatibilityDate: "2026-12-30",
-    bindings: env,
+    bindings: { ...env, LOCAL_TEST_MODE: "payments" },
     durableObjects: { BAKERY: { className: "Bakery", useSQLite: true } },
     outboundService: async (request) => {
       if (outage) throw Error("Netlify offline");
@@ -71,6 +71,7 @@ function net(request) {
     base,
     env,
     ip: "local",
+    testCollection: true,
     send: (url, options) => {
       if (edgeDown) throw Error("Cloudflare offline");
       return app.dispatchFetch(url, { ...options, signal: undefined });

@@ -285,7 +285,7 @@ export function PasteEnquiry({ orders, products, open }: any) {
   return (
     <>
       <p>
-        Paste the customer's BakeFlow message in English or Hindi. Check the
+        Paste the customer's IcingDesk message in English or Hindi. Check the
         price and customer details before saving. Pasting does not send a reply.
       </p>
       <label>

@@ -13,7 +13,7 @@ import {
   updateAccount,
   validId,
 } from "./accounts.mjs";
-import { str } from "../src/rules.mjs";
+import { str, workspacePlans, publishable } from "../src/rules.mjs";
 import { billing, processWebhook, canBill } from "./subscriptions.mjs";
 import {
   configure,
@@ -66,10 +66,21 @@ async function limit(store, ip, kind, cap) {
 }
 export async function workspace(
   req,
-  { store, base, ip, origin, env = {}, fetcher = fetch },
+  {
+    store,
+    base,
+    ip,
+    origin,
+    env = {},
+    fetcher = fetch,
+    testCollection = false,
+  },
 ) {
   const url = new URL(req.url);
   const op = url.searchParams.get("op");
+  // The emulator opts in explicitly. Neither production adapter enables collection.
+  const collection = testCollection;
+
   const headers = new Headers({
     "Content-Type": "application/json; charset=utf-8",
     "Cache-Control": "private, no-store",
@@ -114,6 +125,20 @@ export async function workspace(
       "Please reduce the image sizes.",
       413,
     );
+    if (
+      !collection &&
+      [
+        "webhook",
+        "invoice",
+        "subscribe",
+        "cancel-subscription",
+        "merchant-save",
+        "review-payment",
+        "payment-reference",
+        "void-invoice",
+      ].includes(op)
+    )
+      return reply({ error: "Membership payments are paused." }, 403);
     if (op === "webhook")
       return reply(
         await processWebhook({
@@ -156,6 +181,7 @@ export async function workspace(
         "Enter a city and accept the privacy notice.",
       );
       const a = await newAccount(x, base);
+      a.plan = "Free";
       const recovery = random();
       a.recovery = digest(recovery);
       issue(a);
@@ -215,17 +241,18 @@ export async function workspace(
     if (op === "me" || op === "session")
       return reply(
         admin
-          ? { slug: id, initialPassword: a.revision === 0 }
+          ? { slug: id, collection, initialPassword: a.revision === 0 }
           : {
               ...summary(a),
-              merchant: a.approved
-                ? merchantInfo(await store.getWithMetadata("merchant", json))
-                : null,
+              merchant:
+                collection && a.approved
+                  ? merchantInfo(await store.getWithMetadata("merchant", json))
+                  : null,
               invoice: a.invoice,
               receipts: a.receipts || [],
               b: a.b,
               l: a.l,
-              billing: canBill(env, a),
+              billing: collection && canBill(env, a),
               subscriptionUrl:
                 a.subscription?.status === "created"
                   ? a.subscription.url
@@ -254,8 +281,53 @@ export async function workspace(
         await limit(store, ip, "invoice", 12);
         return reply(await membership({ op, a, x, store, save }));
       }
+      if (op === "request-review") {
+        if (x.kind === "delete") await limit(store, ip, "deletion", 5);
+        demand(x.slug === id && x.revision === a.revision, fail, 409);
+        demand(["publish", "plan", "delete", "withdraw"].includes(x.kind));
+        if (x.kind === "withdraw") {
+          demand(a.request, "No request pending.", 409);
+          delete a.request;
+        } else {
+          demand(!a.request, "Review already requested.", 409);
+          if (x.kind === "publish")
+            demand(
+              !a.approved &&
+                a.b.phone &&
+                a.b.products.some((p) => p.available) &&
+                publishable(a.plan, a.b),
+              "Check the phone and available items first.",
+            );
+          if (x.kind === "plan")
+            demand(
+              workspacePlans.includes(x.plan) && x.plan !== a.plan,
+              "Choose a different plan.",
+            );
+          if (x.kind === "delete")
+            demand(
+              !a.published &&
+                str(x.password, 128) &&
+                (await matches(x.password, a.secret)),
+              "Unpublish first and confirm your current password.",
+              403,
+            );
+          a.request = {
+            kind: x.kind,
+            at: today(),
+            ...(x.kind === "plan" ? { plan: x.plan } : {}),
+          };
+        }
+        a.revision++;
+        await save();
+        return reply({ ...summary(a), request: a.request ?? null });
+      }
       if (op === "save") {
         updateAccount(a, x);
+        demand(
+          Buffer.byteLength(JSON.stringify(a)) <= maxSize - 8192,
+          "Workspace nearly full. Export a backup, then reduce photos or archive older records.",
+          413,
+        );
         await save();
         return reply(summary(a));
       }
@@ -268,7 +340,15 @@ export async function workspace(
           409,
         );
         if (x.publish) {
-          demand(a.approved, "Publishing requires approval from BakeFlow.");
+          demand(
+            publishable(a.plan, a.b),
+            "Free menus support eight available items. Mark extra items unavailable.",
+          );
+          demand(
+            a.request?.kind !== "delete",
+            "Withdraw the deletion request before publishing.",
+          );
+          demand(a.approved, "Publishing requires approval from IcingDesk.");
           demand(
             !a.expiry || a.expiry >= today(),
             "Your plan has expired. Arrange renewal before publishing.",
@@ -299,6 +379,8 @@ export async function workspace(
       }
       throw new Problem("Admin access required.", 403);
     }
+    if (op === "merchant" && !collection)
+      return reply({ enabled: false, paused: true });
     if (op === "merchant")
       return reply(
         (await store.get("merchant", json)) || { enabled: false, version: 0 },
@@ -327,6 +409,7 @@ export async function workspace(
       return reply(
         accounts.sort(
           (a, b) =>
+            Number(!!b.request) - Number(!!a.request) ||
             Number(a.approved) - Number(b.approved) ||
             a.slug.localeCompare(b.slug),
         ),
@@ -367,7 +450,18 @@ export async function workspace(
         "Resolve the open UPI payment before changing billing.",
         409,
       );
+      if (!collection)
+        demand(
+          x.payments?.length === client.payments.length,
+          "Membership payments are disabled.",
+          403,
+        );
       updateAccount(client, x, true);
+      if (
+        (client.request?.kind === "publish" && client.approved) ||
+        (client.request?.kind === "plan" && client.request.plan === client.plan)
+      )
+        delete client.request;
     } else if (op === "reset") {
       strong(x.password);
       client.secret = await hash(x.password);
@@ -382,7 +476,7 @@ export async function workspace(
     if (error instanceof Problem)
       return reply({ error: error.message }, error.status);
     console.error(
-      "BakeFlow workspace request failed",
+      "IcingDesk workspace request failed",
       error?.name,
       error?.status || "",
     );

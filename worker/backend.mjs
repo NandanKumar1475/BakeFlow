@@ -143,6 +143,7 @@ export class Bakery extends DurableObject {
       origin: edge,
       ip: request.headers.get("x-bake-client") || "unknown",
       env: {},
+      testCollection: this.env.LOCAL_TEST_MODE === "payments",
     });
     response.headers.set("X-BakeFlow-Backend", "cloudflare");
     response.headers.set("X-Robots-Tag", "noindex");

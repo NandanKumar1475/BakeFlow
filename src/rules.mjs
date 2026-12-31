@@ -12,6 +12,10 @@ export const plans = [
   "Standard",
   "Premium",
 ];
+export const freeItems = 8;
+export const workspacePlans = ["Free", ...plans.slice(0, 3)];
+export const publishable = (plan, b) =>
+  plan !== "Free" || b.products.filter((p) => p.available).length <= freeItems;
 export const statuses = [
   "Enquiry",
   "Pending confirmation",
@@ -180,9 +184,40 @@ export function check(b) {
     )
   );
 }
+function recipeBook(rows) {
+  const numeric = (n) =>
+    str(n, 18) && /^\d+(\.\d{1,5})?$/.test(n) && Number(n) <= 10000000;
+  return (
+    Array.isArray(rows) &&
+    rows.length <= 50 &&
+    new Set(rows.map((r) => r?.name?.toLowerCase?.())).size === rows.length &&
+    rows.every(
+      (r) =>
+        only(r, ["name", "work", "sale", "items"]) &&
+        str(r.name, 80) &&
+        r.name.trim() &&
+        numeric(r.work) &&
+        numeric(r.sale) &&
+        Array.isArray(r.items) &&
+        r.items.length >= 1 &&
+        r.items.length <= 40 &&
+        r.items.every(
+          (i) =>
+            only(i, ["name", "price", "pack", "used"]) &&
+            str(i.name, 80) &&
+            i.name.trim() &&
+            numeric(i.price) &&
+            numeric(i.pack) &&
+            Number(i.pack) > 0 &&
+            numeric(i.used),
+        ),
+    )
+  );
+}
 export function ledger(l) {
   return (
-    only(l, ["orders", "expenses", "stock"]) &&
+    only(l, ["orders", "expenses", "stock", "recipes"]) &&
+    (l.recipes === undefined || recipeBook(l.recipes)) &&
     ["orders", "expenses", "stock"].every(
       (k) =>
         Array.isArray(l[k]) &&

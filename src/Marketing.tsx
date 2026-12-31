@@ -131,7 +131,7 @@ const packages = [
   ],
   [
     "Menu update support",
-    "Local order tracker setup",
+    "Order tracker setup",
     "Help with balances and advances",
   ],
   [
@@ -298,7 +298,7 @@ function WebsiteEnquiry({
             </label>
           </fieldset>
           <p>
-            Netlify stores your enquiry and emails it to BakeFlow so we can
+            Netlify stores your enquiry and emails it to IcingDesk so we can
             reply. Please leave out customer and payment details.
           </p>
           {status === "error" && (
@@ -332,7 +332,7 @@ export function Business({ sample, send, publicDemo = false }: any) {
     <main className="marketing wrap">
       <header className="row">
         <a href={publicDemo ? "/" : "/business"}>
-          <img alt="BakeFlow" width="180" src="/logo.svg" />
+          <img alt="IcingDesk" width="180" src="/logo.svg" />
         </a>
         <nav>
           <a href="#walkthrough">How it works</a>
@@ -359,12 +359,19 @@ export function Business({ sample, send, publicDemo = false }: any) {
             <em>Less typing.</em>
           </h1>
           <p>
-            Give customers a menu that answers “How much?” and brings the cake
-            details straight to WhatsApp.
+            Share your cake menu on WhatsApp. Turn enquiries into orders, plan
+            pickups and see what each recipe earns.
           </p>
           <div className="flex">
-            <a className="primary" href={publicDemo ? "#request" : "/"}>
-              {publicDemo ? "Get Your Bakery Website" : "Try the storefront"}{" "}
+            <a
+              className="primary"
+              href={hosted ? "/register" : publicDemo ? "#request" : "/"}
+            >
+              {hosted
+                ? "Start a free workspace"
+                : publicDemo
+                  ? "Get Your Bakery Website"
+                  : "Try the storefront"}{" "}
               <ArrowRight size={18} />
             </a>
             {publicDemo ? (
@@ -375,7 +382,7 @@ export function Business({ sample, send, publicDemo = false }: any) {
           </div>
           {publicDemo && (
             <a href="#pricing" className="leadRates">
-              From ₹799 once · View pricing
+              Free private workspace · See optional services
             </a>
           )}
         </div>
@@ -393,6 +400,13 @@ export function Business({ sample, send, publicDemo = false }: any) {
       <Walkthrough sample={sample} />
       <section id="pricing">
         <small>Pilot pricing</small>
+        {hosted && (
+          <p>
+            Set up a free workspace. After review, publish up to eight available
+            items. The services below are optional. Online membership payments
+            are paused.
+          </p>
+        )}
         <div className="row">
           <h2>Choose your setup.</h2>
           <div className="choice">
@@ -456,7 +470,7 @@ export function Business({ sample, send, publicDemo = false }: any) {
             ],
             [
               "Who handles payments?",
-              "Customers pay the bakery directly. BakeFlow membership is separate. When collection is available, approved bakeries can review the amount and refund policy before paying by UPI. BakeFlow checks bank credits before extending access.",
+              "Customers pay the bakery directly. IcingDesk membership is separate. Membership collections are paused during the beta. A request for a plan change never triggers a debit.",
             ],
           ].map(([q, a]) => (
             <details key={q}>
@@ -528,7 +542,7 @@ export function Business({ sample, send, publicDemo = false }: any) {
             </p>
             <a
               href={
-                "mailto:?subject=BakeFlow%20demo&body=" +
+                "mailto:?subject=IcingDesk%20demo&body=" +
                 encodeURIComponent("I'd like to see " + plan + " for " + name)
               }
             >
@@ -540,21 +554,21 @@ export function Business({ sample, send, publicDemo = false }: any) {
       {hosted && (
         <section id="privacy" className="faq">
           <small>Privacy and support</small>
-          <h2>How BakeFlow handles your data</h2>
+          <h2>How IcingDesk handles your data</h2>
           <p>
-            BakeFlow uses Cloudflare and Netlify to host menus, protect
+            IcingDesk uses Cloudflare and Netlify to host menus, protect
             accounts, keep recovery copies and run the service. Enquiries go to
-            Netlify Forms and the BakeFlow inbox. Your public menu can include
+            Netlify Forms and the IcingDesk inbox. Your public menu can include
             your business phone, prices and collection details. Recently
             published information may appear on a backup menu for up to ten
             minutes.
           </p>
           <p>
             Keep customer details in the private workspace and record only what
-            you need to fulfil orders. BakeFlow uses a sign-in cookie and stores
-            payment references for verification. Never send passwords, card
-            details, PINs or OTPs. A WhatsApp enquiry opens in WhatsApp for you
-            to review and send.
+            you need to fulfil orders. IcingDesk uses a sign-in cookie and
+            stores payment references for verification. Never send passwords,
+            card details, PINs or OTPs. A WhatsApp enquiry opens in WhatsApp for
+            you to review and send.
           </p>
           <p>
             For account access, corrections, deletion requests, payment queries
@@ -564,12 +578,45 @@ export function Business({ sample, send, publicDemo = false }: any) {
           </p>
         </section>
       )}
+      {hosted && (
+        <section id="terms" className="faq">
+          <small>Private beta · Pending legal review</small>
+          <h2>Terms of use</h2>
+          <p>
+            Use a workspace you are authorised to manage. Publish only photos
+            and information you can share. You are responsible for food safety,
+            allergen information, final prices, delivery, and resolving customer
+            complaints.
+          </p>
+          <p>
+            An enquiry does not reserve a slot or confirm an order. Check the
+            date, payment and details with your customer. We may pause unsafe or
+            misleading menus. The service can be interrupted, so keep a private
+            backup of your records.
+          </p>
+          <p>
+            To leave, unpublish your menu and download your backup in Plan.
+            Request account deletion from that workspace. We verify ownership
+            before removal and confirm the scope, including recovery copies. Any
+            separate WhatsApp chats or downloaded files remain under your
+            control.
+          </p>
+          <p>
+            For feedback or help, write to{" "}
+            <a href="mailto:bakeflowindia@gmail.com?subject=IcingDesk%20feedback">
+              bakeflowindia@gmail.com
+            </a>
+            . Do not include passwords or customer records.
+          </p>
+        </section>
+      )}
       <footer>
         {hosted && (
           <>
             <a href="/register">Create a bakery</a>
             <a href="/owner">Owner sign in</a>
             <a href="#privacy">Privacy and support</a>
+            <a href="#terms">Terms of use</a>
           </>
         )}
         <a href={publicDemo ? "/demo/" : "/"}>Sample bakery</a>

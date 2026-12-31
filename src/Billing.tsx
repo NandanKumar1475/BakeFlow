@@ -100,12 +100,12 @@ export function MerchantSetup({ api, all, reload }: any) {
                 maxLength={1600}
                 rows={5}
                 defaultValue={config.policy || ""}
-                placeholder="Explain eligibility, cancellations, time limits, the refund process and how to reach BakeFlow."
+                placeholder="Explain eligibility, cancellations, time limits, the refund process and how to reach IcingDesk."
               />
             </label>
             <label>
               <input type="checkbox" name="verified" /> I verified that this UPI
-              ID belongs to BakeFlow’s merchant account and reviewed the policy.
+              ID belongs to IcingDesk’s merchant account and reviewed the policy.
             </label>
             <label>
               <input
@@ -210,7 +210,7 @@ function Review({ a, api, reload }: any) {
         </label>
         <label>
           <input type="checkbox" name="bankVerified" /> Credit received in
-          BakeFlow’s account
+          IcingDesk’s account
         </label>
         <button value="approve" disabled={busy} className="primary">
           Verify and extend
@@ -245,7 +245,7 @@ export function Membership({ a, api, amount }: any) {
       "&am=" +
       i.amount.toFixed(2) +
       "&cu=INR&tn=" +
-      encodeURIComponent("BakeFlow " + i.id)
+      encodeURIComponent("IcingDesk " + i.id)
     : "";
   useEffect(() => {
     let live = true;
@@ -253,7 +253,7 @@ export function Membership({ a, api, amount }: any) {
     if (uri)
       QR.toDataURL(uri, { width: 512, margin: 4, errorCorrectionLevel: "M" })
         .then((v) => live && setQR(v))
-        .catch(() => setErr("QR unavailable. Contact BakeFlow."));
+        .catch(() => setErr("QR unavailable. Contact IcingDesk."));
     return () => {
       live = false;
     };
@@ -296,7 +296,7 @@ export function Membership({ a, api, amount }: any) {
                 <img
                   className="payQr"
                   src={qr}
-                  alt="BakeFlow membership UPI QR"
+                  alt="IcingDesk membership UPI QR"
                 />
               )}
               <a className="primary" href={uri}>
@@ -356,7 +356,7 @@ export function Membership({ a, api, amount }: any) {
         <>
           {i?.status === "rejected" && (
             <p role="alert">
-              Reference rejected · {i.reason}. If debited, contact BakeFlow
+              Reference rejected · {i.reason}. If debited, contact IcingDesk
               before paying again.
             </p>
           )}
@@ -365,7 +365,7 @@ export function Membership({ a, api, amount }: any) {
               <summary>Pay {money(amount)} by UPI</summary>
               <p>
                 One month of {a.plan}. No automatic deductions. Access extends
-                after BakeFlow verifies the credit. Contact {support} for help.
+                after IcingDesk verifies the credit. Contact {support} for help.
               </p>
               <h4>Cancellation and refunds</h4>
               <p className="policyText">{m.policy}</p>
@@ -385,7 +385,7 @@ export function Membership({ a, api, amount }: any) {
               </form>
             </details>
           ) : !m ? (
-            <p>Online collection is off. Contact BakeFlow for plan details.</p>
+            <p>Online collection is off. Contact IcingDesk for plan details.</p>
           ) : (
             <p>Renewals open seven days before expiry.</p>
           )}

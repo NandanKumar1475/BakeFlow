@@ -1,7 +1,7 @@
 {
-  "name": "bakeflow",
-  "version": "0.3.0",
-  "description": "BakeFlow hosted bakery workspaces, standalone menus and Windows pilot",
+  "name": "icingdesk",
+  "version": "0.4.0",
+  "description": "IcingDesk hosted bakery workspaces, standalone menus and Windows pilot",
   "scripts": {
     "test": "node build.mjs && node tests/check.mjs && node tests/office.mjs && node tests/workflow.mjs",
     "build": "node build.mjs",
@@ -16,6 +16,7 @@
     "test:worker": "npm run build:worker && node --test tests/worker.mjs && wrangler deploy --dry-run --outdir test-output/worker",
     "deploy:worker": "npm run build:worker && wrangler deploy",
     "test:resilience": "npm run test:worker && node tests/resilience.mjs",
+    "test:launch": "npm run test:resilience && node --test tests/launch.mjs && node tests/cloud.mjs && node tests/public.mjs",
     "test:hosting": "node tests/hosting-live.mjs",
     "measure:hosting": "node tests/hosting-performance.mjs"
   },
@@ -46,5 +47,10 @@
     "prettier": "^3.10.3",
     "typescript": "^7.1.2",
     "wrangler": "4.177.0"
+  },
+  "overrides": {
+    "miniflare": {
+      "ws": "8.23.4"
+    }
   }
 }

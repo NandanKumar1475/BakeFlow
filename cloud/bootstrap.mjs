@@ -19,7 +19,7 @@ const admin = {
 };
 fs.writeFileSync(
   dir + "/first-login.txt",
-  "BakeFlow platform admin · confidential\nAccount ID: admin\nInitial password: " +
+  "IcingDesk platform admin · confidential\nAccount ID: admin\nInitial password: " +
     password +
     "\nChange this password after signing in. Store it in your password manager and remove this file.\n",
   { flag: "wx", mode: 0o600 },

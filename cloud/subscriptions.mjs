@@ -35,7 +35,7 @@ export async function billing({ op, a, env, fetcher, save }) {
     });
     demand(
       response.ok,
-      "Payment provider unavailable. Check your plan with BakeFlow.",
+      "Payment provider unavailable. Check your plan with IcingDesk.",
       502,
     );
     return response.json();
@@ -76,7 +76,7 @@ export async function billing({ op, a, env, fetcher, save }) {
         plan.interval === 1 &&
         plan.item?.currency === "INR" &&
         plan.item.amount === prices[a.plan],
-      "Price mismatch. Contact BakeFlow.",
+      "Price mismatch. Contact IcingDesk.",
       409,
     );
     const sub = await request("subscriptions", {

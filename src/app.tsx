@@ -1,4 +1,5 @@
 import { Business } from "./Marketing";
+import { requestLabel } from "./Cloud";
 import { MerchantSetup, PaymentHistory } from "./Billing";
 import {
   AccessPanel,
@@ -368,7 +369,7 @@ function Shop({ b: initial, publicDemo = false }: any) {
         )}
         {publicDemo && (
           <div className="demoBar">
-            <a href="/">← BakeFlow</a>
+            <a href="/">← IcingDesk</a>
             <span>Demo only · Use sample details</span>
             <a href="/#request">Get your own website →</a>
           </div>
@@ -513,7 +514,7 @@ function Shop({ b: initial, publicDemo = false }: any) {
             {!standalone && path === "/" && (
               <>
                 <a href="/edit">Store editor</a>
-                <a href="/business">BakeFlow</a>
+                <a href="/business">IcingDesk</a>
                 <a href="/owner">Sign in</a>
               </>
             )}
@@ -996,6 +997,13 @@ function Editor({ initial, onSave, permissions }: any) {
       }}
     >
       <h2>Store editor</h2>
+      {cloud && (
+        <p className="reviewBox">
+          Choose your own cover and product photos. Check each price, flavour,
+          fee and pickup time before publishing. Changing a saved WhatsApp
+          number pauses the public menu for a new review.
+        </p>
+      )}
       <div className="brand-strip" data-theme={b.theme}>
         <img src={b.cover} alt="Current cover" />
         <div>
@@ -1043,7 +1051,7 @@ function Editor({ initial, onSave, permissions }: any) {
                   N("Restored · save to apply");
                 }
               } catch {
-                alert("Choose a valid BakeFlow menu under 12 MB.");
+                alert("Choose a valid IcingDesk menu under 12 MB.");
               }
             }}
           />
@@ -1239,7 +1247,7 @@ function Editor({ initial, onSave, permissions }: any) {
                 name: "",
                 pic: b.cover,
                 extra: "",
-                price: 500,
+                price: cloud ? 0 : 500,
                 available: true,
                 cake: true,
                 category: "Cakes",
@@ -1276,7 +1284,7 @@ async function app() {
     return <Onboarding api={api} recover={path === "/recover"} />;
   if (!standalone && ["/owner", "/admin"].includes(path)) {
     document.title =
-      path === "/admin" ? "BakeFlow · Platform" : "BakeFlow · Owner";
+      path === "/admin" ? "IcingDesk · Platform" : "IcingDesk · Owner";
     return <Account />;
   }
   if (!standalone && path.startsWith("/s/")) {
@@ -1313,7 +1321,7 @@ async function app() {
         <main className="desk">
           <h2>Store unavailable</h2>
           <p>This menu is private or temporarily closed.</p>
-          <a href="/">Visit BakeFlow</a>
+          <a href="/">Visit IcingDesk</a>
         </main>
       );
     let b = await r.json();
@@ -1328,7 +1336,7 @@ async function app() {
       );
   document.title = sample.name + " | " + sample.city;
   if (!standalone && path === "/business")
-    document.title = "BakeFlow | Simple cake enquiries for independent bakers";
+    document.title = "IcingDesk | Simple cake enquiries for independent bakers";
   if (standalone || path === "/") return <Shop b={sample} />;
   if (path === "/business") return <Business sample={sample} send={api} />;
   if (path === "/edit")
@@ -1464,7 +1472,7 @@ function Account() {
     <main className={"desk office " + (dark ? "night" : "")}>
       <div className="row">
         <a href={cloud ? "/" : "/business"}>
-          <img alt="BakeFlow" width="165" src="/logo.svg" />
+          <img alt="IcingDesk" width="165" src="/logo.svg" />
         </a>
         <button
           onClick={() => {
@@ -1574,7 +1582,7 @@ function Account() {
           )}
         </form>
       ) : a.slug === "admin" ? (
-        <Admin />
+        <Admin collection={a.collection} />
       ) : (
         <Owner a={a} U={U} />
       )}
@@ -1582,6 +1590,7 @@ function Account() {
   );
 }
 function Owner({ a, U }: any) {
+  const [period, setPeriod] = state("");
   const [shareMenu, setSharing] = state(false),
     [pay, setPay] = state<any>();
   const [pasting, paste] = state(false),
@@ -1603,7 +1612,10 @@ function Owner({ a, U }: any) {
     [quote, showQuote] = state<any>(),
     [customer, selectCustomer] = state("");
   async function write(b: any, l: any) {
-    let result = await api("save", { ...a, b, l });
+    let result = await api(
+      "save",
+      cloud ? { slug: a.slug, revision: a.revision, b, l } : { ...a, b, l },
+    );
     U({ ...a, b, l, ...result });
   }
   let key =
@@ -1616,9 +1628,10 @@ function Owner({ a, U }: any) {
     stock = key === "stock",
     rows: any[] = l[key],
     sum = (arr: any[], k = "amount") => arr.reduce((s, x) => s + x[k], 0),
-    live = l.orders.filter((x: any) => x.status !== "Cancelled"),
+    inPeriod = (x: any) => !period || x.date.startsWith(period),
+    live = l.orders.filter((x: any) => x.status !== "Cancelled" && inPeriod(x)),
     revenue = sum(live.filter((x: any) => x.status === "Delivered")),
-    expenses = sum(l.expenses),
+    expenses = sum(l.expenses.filter(inPeriod)),
     due = sum(
       live
         .filter((x: any) => !statuses.slice(0, 2).includes(x.status))
@@ -1668,6 +1681,30 @@ function Owner({ a, U }: any) {
       (x.date + (x.time || "")).localeCompare(y.date + (y.time || "")),
     );
   const customers = [...new Set(view.map(identity))];
+  const [page, setPage] = state(0);
+  useEffect(() => setPage(0), [tab, day, filter, stage, customer]);
+  const count =
+    tab === "Customers" && !customer ? customers.length : view.length;
+  const size = 20,
+    pages = Math.ceil(count / size),
+    current = Math.max(0, Math.min(page, pages - 1)),
+    start = current * size;
+  const pager = pages > 1 && (
+    <nav className="resultPages" aria-label="Record pages">
+      <button disabled={!current} onClick={() => setPage(current - 1)}>
+        Previous
+      </button>
+      <span aria-live="polite">
+        {start + 1}–{Math.min(start + size, count)} of {count}
+      </span>
+      <button
+        disabled={current >= pages - 1}
+        onClick={() => setPage(current + 1)}
+      >
+        Next
+      </button>
+    </nav>
+  );
   const products = Array.from(
     new Set<string>([
       ...b.products.map((x: any) => x.name),
@@ -1708,12 +1745,12 @@ function Owner({ a, U }: any) {
       </div>
       {tab === "Plan" ? (
         <>
-          <Plan a={a} api={api} />
+          <Plan a={a} api={api} update={U} />
           <section className="panel launch">
             <h3>Private workspace backup</h3>
             <p>
-              Includes your menu, customer records, expenses and stock. Keep
-              this file on an encrypted device. It contains no passwords or
+              Includes your menu, customer records, recipes, expenses and stock.
+              Keep this file on an encrypted device. It contains no passwords or
               payment credentials.
             </p>
             <div className="tabs">
@@ -1787,6 +1824,32 @@ function Owner({ a, U }: any) {
             </Modal>
           )}
           <WorkQueue orders={l.orders} open={openQueue} />
+          <div className="reportFilter">
+            <label>
+              Results by fulfilment month
+              <input
+                type="month"
+                value={period}
+                onChange={(e) => setPeriod(e.target.value)}
+              />
+            </label>
+            {period && <button onClick={() => setPeriod("")}>All dates</button>}
+            <button
+              onClick={() =>
+                csv("results-" + (period || "all"), [
+                  {
+                    period: period || "all",
+                    deliveredSales: revenue,
+                    expenses,
+                    balanceDue: due,
+                    estimatedProfit: revenue - expenses,
+                  },
+                ])
+              }
+            >
+              Download summary
+            </button>
+          </div>
           <div className="stats">
             {Object.entries({
               "Delivered sales": revenue,
@@ -1804,8 +1867,8 @@ function Owner({ a, U }: any) {
             ))}
           </div>
           <p>
-            All dates · Profit subtracts recorded expenses. Balances exclude
-            enquiries, pending and cancelled orders.
+            {period || "All dates"} · Profit subtracts recorded expenses.
+            Balances exclude enquiries, pending and cancelled orders.
           </p>
           <Trends orders={l.orders} />
           {b.allowStock !== false && (
@@ -1817,7 +1880,10 @@ function Owner({ a, U }: any) {
               </p>
             </>
           )}
-          <Costing />
+          <Costing
+            recipes={l.recipes || []}
+            saveBook={(recipes: any) => write(b, { ...l, recipes })}
+          />
         </>
       ) : (
         <>
@@ -1903,6 +1969,7 @@ function Owner({ a, U }: any) {
           {tab === "Calendar" && (
             <Month orders={l.orders} value={day} onDay={Y} />
           )}
+          {pager}
           {tab === "Customers" && (
             <>
               <p>
@@ -1914,69 +1981,74 @@ function Owner({ a, U }: any) {
                   ← All customers
                 </button>
               )}
-              {customers.map((id) => {
-                const history = rows.filter((x) => identity(x) === id);
-                const person = history[history.length - 1];
-                return (
-                  <section className="panel" key={id}>
-                    <div className="row">
-                      <b>
-                        {person.name} · {person.phone || "No phone"}
-                      </b>
-                      <span>
-                        {history.length} orders ·{" "}
-                        {money(
-                          sum(history.filter((x) => x.status === "Delivered")),
-                        )}{" "}
-                        delivered
-                      </span>
-                    </div>
-                    <div className="tabs">
-                      {!customer ? (
-                        <button
-                          onClick={() => {
-                            Q("");
-                            Y("");
-                            selectCustomer(id);
-                          }}
-                        >
-                          Order history
-                        </button>
-                      ) : (
-                        <button
-                          onClick={() => {
-                            if (
-                              confirm(
-                                "Erase all " +
-                                  history.length +
-                                  " orders for " +
-                                  person.name +
-                                  "? Revenue totals will change.",
-                              )
-                            ) {
-                              commit(rows.filter((x) => identity(x) !== id));
-                              selectCustomer("");
-                            }
-                          }}
-                        >
-                          Erase customer and orders
-                        </button>
-                      )}
-                    </div>
-                  </section>
-                );
-              })}
+              {customers
+                .slice(customer ? 0 : start, customer ? 1 : start + size)
+                .map((id) => {
+                  const history = rows.filter((x) => identity(x) === id);
+                  const person = history[history.length - 1];
+                  return (
+                    <section className="panel" key={id}>
+                      <div className="row">
+                        <b>
+                          {person.name} · {person.phone || "No phone"}
+                        </b>
+                        <span>
+                          {history.length} orders ·{" "}
+                          {money(
+                            sum(
+                              history.filter((x) => x.status === "Delivered"),
+                            ),
+                          )}{" "}
+                          delivered
+                        </span>
+                      </div>
+                      <div className="tabs">
+                        {!customer ? (
+                          <button
+                            onClick={() => {
+                              Q("");
+                              Y("");
+                              selectCustomer(id);
+                            }}
+                          >
+                            Order history
+                          </button>
+                        ) : (
+                          <button
+                            onClick={() => {
+                              if (
+                                confirm(
+                                  "Erase all " +
+                                    history.length +
+                                    " orders for " +
+                                    person.name +
+                                    "? Revenue totals will change.",
+                                )
+                              ) {
+                                commit(rows.filter((x) => identity(x) !== id));
+                                selectCustomer("");
+                              }
+                            }}
+                          >
+                            Erase customer and orders
+                          </button>
+                        )}
+                      </div>
+                    </section>
+                  );
+                })}
             </>
           )}
           {!view.length && (
             <p>No matching records. Add one above or clear your filters.</p>
           )}
           {(tab !== "Customers" || customer) &&
-            view.map((x, j) => (
+            view.slice(start, start + size).map((x, j) => (
               <React.Fragment key={x.i}>
-                {tab === "Calendar" && x.date !== view[j - 1]?.date && (
-                  <h3>{x.date}</h3>
-                )}
+                {tab === "Calendar" &&
+                  (!j || x.date !== view[start + j - 1]?.date) && (
+                    <h3>{x.date}</h3>
+                  )}
                 <section className="panel">
                   <div className="row">
                     <b>
@@ -2045,11 +2117,11 @@ function Owner({ a, U }: any) {
                                   .split(".")[0] + "Z";
                               const ref = x.ref || "Order " + (x.i + 1);
                               save(
-                                "bakeflow-" + x.date + ".ics",
+                                "icingdesk-" + x.date + ".ics",
                                 [
                                   "BEGIN:VCALENDAR",
                                   "VERSION:2.0",
-                                  "PRODID:-//BakeFlow//Pickup calendar//EN",
+                                  "PRODID:-//IcingDesk//Pickup calendar//EN",
                                   "BEGIN:VEVENT",
                                   "UID:" +
                                     stamp(when) +
@@ -2061,7 +2133,7 @@ function Owner({ a, U }: any) {
                                   "DTSTAMP:" + stamp(new Date()),
                                   "DTSTART:" + stamp(when),
                                   "DURATION:PT30M",
-                                  "SUMMARY:BakeFlow handover - " + ref,
+                                  "SUMMARY:IcingDesk handover - " + ref,
                                   "BEGIN:VALARM",
                                   "TRIGGER:-PT2H",
                                   "ACTION:DISPLAY",
@@ -2206,7 +2278,7 @@ function Owner({ a, U }: any) {
   );
 }
 
-function Admin() {
+function Admin({ collection }: any) {
   let [requests, W] = state<any[]>([]);
   let [all, A] = state<any[]>([]),
     [c, C] = state<any>(),
@@ -2249,7 +2321,17 @@ function Admin() {
         </>
       )}
       <h2>Client accounts</h2>
-      {cloud && !c && <MerchantSetup api={api} all={all} reload={reload} />}
+      {cloud &&
+        !c &&
+        (collection ? (
+          <MerchantSetup api={api} all={all} reload={reload} />
+        ) : (
+          <p className="reviewBox">
+            Membership payments are disabled.{" "}
+            {all.filter((x) => x.request).length} open requests · Review these
+            first.
+          </p>
+        ))}
       <p>
         {all.length} stores · {all.filter((x) => x.active).length} active ·
         {cloud
@@ -2307,6 +2389,11 @@ function Admin() {
             <section className="panel" key={x.slug}>
               <div className="row">
                 <h3>{x.b.name}</h3>
+                {x.request && (
+                  <b>
+                    {requestLabel(x.request)} requested · {x.request.at}
+                  </b>
+                )}
                 <button
                   onClick={async () => {
                     try {
@@ -2356,6 +2443,14 @@ function Admin() {
             ← Accounts
           </button>
           <h2>{c.slug}</h2>
+          {c.request && (
+            <p className="reviewBox">
+              {requestLabel(c.request)} requested · {c.request.at}.{" "}
+              {c.request.kind === "delete"
+                ? "Verify ownership privately before processing. Suspending access does not erase data."
+                : "Confirm the details with the bakery before saving changes."}
+            </p>
+          )}
           <section className="panel">
             {cloud && <PaymentHistory receipts={c.receipts} />}
             <label>
@@ -2407,7 +2502,7 @@ function Admin() {
             <Field
               label="Plan"
               v={c.plan}
-              options={plans}
+              options={cloud ? ["Free", ...plans] : plans}
               set={(plan: string) => C({ ...c, plan })}
             />
             <Field
@@ -2421,16 +2516,18 @@ function Admin() {
                 {x.date} · {money(x.amount)}
               </p>
             ))}
-            <Field
-              label="New subscription payment (₹)"
-              type="number"
-              min="1"
-              v={amount}
-              set={I}
-            />
+            {(!cloud || collection) && (
+              <Field
+                label="New subscription payment (₹)"
+                type="number"
+                min="1"
+                v={amount}
+                set={I}
+              />
+            )}
             <p>
-              Save account updates access, payments and plan only. To include
-              menu edits, use Save at the end of the editor.
+              Save account updates access and plan settings. To include menu
+              edits, use Save at the end of the editor.
             </p>
             <div className="tabs">
               <button

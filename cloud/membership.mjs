@@ -17,7 +17,7 @@ export function merchantInfo(row) {
   const m = row?.data;
   return m?.enabled
     ? {
-        name: "BakeFlow",
+        name: "IcingDesk",
         support: "bakeflowindia@gmail.com",
         vpa: m.vpa,
         payee: m.payee,

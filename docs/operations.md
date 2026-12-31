@@ -1,11 +1,11 @@
-# Operating BakeFlow
+# Operating IcingDesk
 
 ## Website enquiries
 
 Use the [public enquiry link](https://bakeflowindia.netlify.app/#request) for bakery website quotes. The package links select the requested plan. The form collects a bakery name, a reply email, the package or “Help me choose” and an optional message. A website request creates no order or subscription.
 
-1. Open the [private Netlify submissions inbox](https://app.netlify.com/projects/bakeflowindia/manage/forms/submissions) and select **website-enquiry**. Review both verified messages and potential spam. Ignore the labelled BakeFlow internal delivery check.
-2. New verified submissions trigger an email with a subject beginning “BakeFlow | New bakery website enquiry”. Review earlier submissions directly in Netlify. Check the supplied reply address before responding. Quotes and replies are manual.
+1. Open the [private Netlify submissions inbox](https://app.netlify.com/projects/bakeflowindia/manage/forms/submissions) and select **website-enquiry**. Review both verified messages and potential spam. Ignore the labelled IcingDesk internal delivery check.
+2. New verified submissions trigger an email with a subject beginning “IcingDesk | New bakery website enquiry”. Review earlier submissions directly in Netlify. Check the supplied reply address before responding. Quotes and replies are manual.
 3. Keep contact information private. Use it only to handle the enquiry. Review and remove data you no longer need from both Netlify and Gmail. The local demo inbox's 30-day cleanup does not cover these copies.
 4. If notifications stop, check Forms → Notifications and Gmail spam. A notification should target the business inbox for this form only. Keep the field names in `public/__forms.html` and `src/Marketing.tsx` aligned. Run `npm.cmd run netlify` and `node tests/public.mjs` before publishing an update. The automated test uses a local receiver.
 
@@ -47,6 +47,6 @@ The local implementation is a single-machine pilot. Before offering hosted acces
 - Use Store → Collection and delivery to set each PIN once. A zero zone fee means free delivery. A zero order limit means unlimited. All confirmed, preparing, ready and delivered orders count once, regardless of the number of cakes. Cancelled and pending records do not count. Reducing a limit does not cancel existing bookings.
 - Connected /s/ID pages check the latest capacity before the review step. Customers still cannot reserve a slot. Changes between review and confirmation are possible. The server checks the current revision and the proposed booking counts on save. Two saved enquiries can share a requested time. Only available capacity may be confirmed. A manual override of the published opening hours is possible for custom owner entries.
 - The shared demo, browser editor and static exports cannot read your live bookings. Mark dates or slots closed manually and republish a static menu as necessary. A customer’s address, bag and message are not posted to the availability endpoint.
-- Use Overview → Paste enquiry. Paste the full English or Hindi message received from a BakeFlow menu. Check sender identity, phone, amount, address, time and availability. The customer can edit everything, including the reference and total. Paste creates a draft only. A saved message starts as an enquiry with no payment unless the owner explicitly changes the fields. Add the verified phone separately if you need reply links.
+- Use Overview → Paste enquiry. Paste the full English or Hindi message received from a IcingDesk menu. Check sender identity, phone, amount, address, time and availability. The customer can edit everything, including the reference and total. Paste creates a draft only. A saved message starts as an enquiry with no payment unless the owner explicitly changes the fields. Add the verified phone separately if you need reply links.
 - Duplicate reference checks cover records still in that bakery's ledger. The reference identifies the bag, so corrections to the same enquiry should be made by editing it. A missing reference falls back to matching the saved name, date and details. Free-form messages, unusual formatting and large orders may need manual entry. Only the first matching product is used for ranking. Review the remaining items in Details.
 - Use View quote to review the customer-facing text and print or save a PDF. Avoid private notes in Details. Amounts are manually approved totals. The document is neither a tax invoice nor proof of payment.

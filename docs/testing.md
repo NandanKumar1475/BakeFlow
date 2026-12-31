@@ -16,7 +16,7 @@ Windows, Node 26.15.1, npm 11.21.3 and installed Edge via Playwright. Test fixtu
 | npm.cmd test | Store, owner, platform, data isolation, offline site package and recovery tests passed |
 | npm.cmd audit | Reported zero known dependency vulnerabilities during this run |
 | npm.cmd run measure | Lighthouse 13.9.1 mobile lab run against the local demo. 98 performance, 100 accessibility, 100 best practices, 100 SEO. LCP 2.3 seconds, CLS 0.002 |
-| Start-BakeFlow.cmd | Started on 127.0.0.1 port 4321. Edge loaded the demo, editor, business page, owner, platform and bloom store with HTTP 200 |
+| Start-IcingDesk.cmd | Started on 127.0.0.1 port 4321. Edge loaded the demo, editor, business page, owner, platform and bloom store with HTTP 200 |
 
 ## Added in 0.2
 

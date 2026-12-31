@@ -31,7 +31,7 @@ async function noteVersion(blobs, id, version, at) {
 }
 export async function runNetlify(
   req,
-  { blobs, base, env, ip, send = fetch, defer },
+  { blobs, base, env, ip, send = fetch, defer, testCollection = false },
 ) {
   const url = new URL(req.url);
   const origin = env.BAKE_ORIGIN || primary;
@@ -73,7 +73,14 @@ export async function runNetlify(
     });
     // The marker is written after all legacy records exist. Imports are create-only and safe to retry.
     await initialize(blobs, store);
-    const response = await workspace(req, { store, base, ip, env, origin });
+    const response = await workspace(req, {
+      store,
+      base,
+      ip,
+      env,
+      origin,
+      testCollection,
+    });
     response.headers.set("X-BakeFlow-Backend", "netlify");
     // A private or unpublished revision also invalidates any older public version.
     if (observation && [200, 404].includes(response.status)) {

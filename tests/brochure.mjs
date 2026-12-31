@@ -9,7 +9,7 @@ try {
     format: "A4",
     printBackground: true,
     preferCSSPageSize: true,
-    path: "docs/BakeFlow-brochure.pdf",
+    path: "docs/IcingDesk-brochure.pdf",
   });
 } finally {
   await browser.close();

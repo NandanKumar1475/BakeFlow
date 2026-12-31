@@ -104,7 +104,7 @@ let licenses = [
 fs.writeFileSync("docs/NOTICE.txt", licenses);
 fs.writeFileSync(
   "dist/index.html",
-  '<!doctype html><html lang="en"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name="description" content="Explore handmade cakes, customise your order and review a WhatsApp enquiry."><title>BakeFlow</title><script type="text/plain" id="licenses">' +
+  '<!doctype html><html lang="en"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name="description" content="Explore handmade cakes, customise your order and review a WhatsApp enquiry."><title>IcingDesk</title><script type="text/plain" id="licenses">' +
     licenses.replaceAll("<", "&lt;") +
     '</script><style id="theme">' +
     fs.readFileSync("dist/app.css") +

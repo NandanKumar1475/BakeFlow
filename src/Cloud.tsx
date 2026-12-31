@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import QR from "qrcode";
+import { workspacePlans, freeItems } from "./rules.mjs";
 import { Membership } from "./Billing";
 import {
   ArrowRight,
@@ -30,7 +31,7 @@ export function Onboarding({ api, recover = false }: any) {
     <main className="desk cloudAuth">
       <header className="row">
         <a href="/">
-          <img src="/logo.svg" alt="BakeFlow" width={158} />
+          <img src="/logo.svg" alt="IcingDesk" width={158} />
         </a>
         <a href="/owner">Sign in →</a>
       </header>
@@ -50,7 +51,7 @@ export function Onboarding({ api, recover = false }: any) {
               <small>Your storefront link</small>
               <b>{address}</b>
               <p>
-                Only you can publish after BakeFlow approves your store.
+                Only you can publish after IcingDesk approves your store.
                 Creating a draft is free.
               </p>
             </div>
@@ -181,12 +182,16 @@ export function Onboarding({ api, recover = false }: any) {
             {!recover && (
               <>
                 <p>
-                  BakeFlow uses Cloudflare and Netlify to store your account,
+                  IcingDesk uses Cloudflare and Netlify to store your account,
                   menu, private records and payment references. Platform admins
                   can review your profile, verify billing and reset access.
                   Publish only details intended for customers.{" "}
                   <a href="/#privacy" target="_blank" rel="noreferrer">
                     Privacy and support
+                  </a>{" "}
+                  ·{" "}
+                  <a href="/#terms" target="_blank" rel="noreferrer">
+                    Terms of use
                   </a>
                 </p>
                 <label>
@@ -208,6 +213,133 @@ export function Onboarding({ api, recover = false }: any) {
         )}
       </div>
     </main>
+  );
+}
+export const requestLabel = (r: any) =>
+  r?.kind === "publish"
+    ? "Menu approval"
+    : r?.kind === "plan"
+      ? "Change to " + r.plan
+      : "Account deletion";
+function ReviewRequest({ a, api, update, menu = false }: any) {
+  const [busy, setBusy] = useState(false),
+    [error, setError] = useState("");
+  async function send(kind: string, extra: any = {}) {
+    if (busy) return;
+    setBusy(true);
+    setError("");
+    try {
+      const result = await api("request-review", {
+        slug: a.slug,
+        revision: a.revision,
+        kind,
+        ...extra,
+      });
+      update({ ...a, ...result });
+    } catch (e) {
+      setError(String(e));
+    } finally {
+      setBusy(false);
+    }
+  }
+  if (a.request)
+    return (
+      <div className="reviewBox">
+        <p role="status">
+          <b>{requestLabel(a.request)} requested</b> · {a.request.at}
+        </p>
+        <p>
+          Refresh to check for updates. Questions?{" "}
+          <a href="mailto:bakeflowindia@gmail.com">Contact support</a>.
+        </p>
+        <button disabled={busy} onClick={() => send("withdraw")}>
+          Withdraw request
+        </button>
+        {error && <p role="alert">{error}</p>}
+      </div>
+    );
+  return (
+    <div className="reviewBox">
+      {menu ? (
+        <>
+          <p>
+            We’ll review your menu and WhatsApp number. You decide when to
+            publish.
+          </p>
+          <button
+            className="primary"
+            disabled={busy}
+            onClick={() => send("publish")}
+          >
+            Request menu approval
+          </button>
+        </>
+      ) : (
+        <>
+          <details>
+            <summary>Request a plan change</summary>
+            <p>
+              This sends a request for review. It does not change access or
+              authorise a payment.
+            </p>
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                send("plan", {
+                  plan: new FormData(e.currentTarget).get("plan"),
+                });
+              }}
+            >
+              <label>
+                Requested plan
+                <select name="plan">
+                  {workspacePlans
+                    .filter((p) => p !== a.plan)
+                    .map((p) => (
+                      <option key={p}>{p}</option>
+                    ))}
+                </select>
+              </label>
+              <button disabled={busy}>Send plan request</button>
+            </form>
+          </details>
+          <details>
+            <summary>Request account deletion</summary>
+            <p>
+              Download a backup first. We’ll confirm ownership and the scope of
+              removal before deleting anything. This request can be withdrawn
+              until we process it.
+            </p>
+            {a.published ? (
+              <p>Unpublish from Overview first.</p>
+            ) : (
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  const f = e.currentTarget;
+                  const password = new FormData(f).get("password");
+                  f.reset();
+                  send("delete", { password });
+                }}
+              >
+                <label>
+                  Confirm your password
+                  <input
+                    required
+                    name="password"
+                    type="password"
+                    maxLength={128}
+                    autoComplete="current-password"
+                  />
+                </label>
+                <button disabled={busy}>Send deletion request</button>
+              </form>
+            )}
+          </details>
+        </>
+      )}
+      {error && <p role="alert">{error}</p>}
+    </div>
   );
 }
 export function AccessPanel({ a, api, update, edit, share }: any) {
@@ -280,7 +412,7 @@ export function AccessPanel({ a, api, update, edit, share }: any) {
             {[
               [!!a.b.phone, "WhatsApp number"],
               [a.b.products.some((p: any) => p.available), "Available item"],
-              [a.approved, "BakeFlow approval"],
+              [a.approved, "IcingDesk approval"],
             ].map(([ok, title]) => (
               <span key={title as string} className={ok ? "done" : ""}>
                 {ok ? (
@@ -292,27 +424,28 @@ export function AccessPanel({ a, api, update, edit, share }: any) {
               </span>
             ))}
           </div>
-          <p>
-            {!a.approved ? (
-              <>
-                To request approval, include your account ID <b>{a.slug}</b> in
-                the{" "}
-                <a href="/#request" target="_blank" rel="noreferrer">
-                  website enquiry form ↗
-                </a>
-                .
-              </>
-            ) : (
-              "Publishing makes your menu, business phone and pickup details public."
-            )}
-          </p>
+          {a.plan === "Free" && (
+            <p>
+              Free pilot · {a.b.products.filter((p: any) => p.available).length}{" "}
+              of {freeItems} available items
+            </p>
+          )}
+          {a.request || (!a.approved && ready) ? (
+            <ReviewRequest {...{ a, api, update }} menu />
+          ) : (
+            <p>
+              {a.approved
+                ? "Publishing makes your menu, business phone and pickup details public."
+                : "Add your WhatsApp number and one item to request a review here."}
+            </p>
+          )}
         </>
       )}
       {error && <p role="alert">{error}</p>}
     </section>
   );
 }
-export function Plan({ a, api }: any) {
+export function Plan({ a, api, update }: any) {
   const [error, report] = useState(""),
     [busy, setBusy] = useState(false);
   const active =
@@ -355,7 +488,11 @@ export function Plan({ a, api }: any) {
       </small>
       <h3>
         {a.plan}
-        {amount ? " · " + rupees(amount) + " / month" : " · One-time setup"}
+        {a.plan === "Free"
+          ? " · Private beta"
+          : amount
+            ? " · " + rupees(amount) + " / month"
+            : " · One-time setup"}
       </h3>
       <p>
         {a.expiry
@@ -369,6 +506,11 @@ export function Plan({ a, api }: any) {
         A lapsed plan pauses the public menu. You keep access to your records
         unless your account is suspended.
       </p>
+      {amount && !active && !a.billing && !a.merchant ? (
+        <p>
+          Listed service price only. No automatic charge or payment is due here.
+        </p>
+      ) : null}
       {a.billing && active && a.subscriptionUrl && (
         <a className="primary" href={a.subscriptionUrl}>
           Continue on Razorpay
@@ -380,7 +522,22 @@ export function Plan({ a, api }: any) {
         </button>
       )}
       {!active && !a.billing && <Membership a={a} api={api} amount={amount} />}
-      <a href="/#request">Ask about plans or manual renewal ↗</a>
+      {a.plan === "Free" && (
+        <p>
+          No payment required. Publish up to {freeItems} available items after
+          approval. You can keep other products private.
+        </p>
+      )}
+      <ReviewRequest {...{ a, api, update }} />
+      <p>
+        <a href="/#terms" target="_blank" rel="noreferrer">
+          Terms of use
+        </a>{" "}
+        ·{" "}
+        <a href="mailto:bakeflowindia@gmail.com?subject=IcingDesk%20feedback">
+          Help and feedback
+        </a>
+      </p>
       {error && <p role="alert">{error}</p>}
       <h3>Payments recorded</h3>
       {a.payments.length ? (

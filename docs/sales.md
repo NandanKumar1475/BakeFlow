@@ -4,7 +4,7 @@
 
 1. What name, logo, colours, city, description, pickup point and public WhatsApp number may appear? Who approves changes?
 2. Which five items should lead the menu? Supply names, two rights-cleared photos per item, categories, 500 g prices or pack units, and availability.
-3. Which weights, flavours, egg choices, shapes, design fees, writing limits and allergy disclosures apply? Confirm BakeFlow’s options match. Decline unsupported combinations before launch.
+3. Which weights, flavours, egg choices, shapes, design fees, writing limits and allergy disclosures apply? Confirm IcingDesk’s options match. Decline unsupported combinations before launch.
 4. What are the preparation hours, dates off, appointment times, blocked slots, delivery area, flat fee and pickup rules?
 5. Who confirms enquiries and advances? Agree on payment, refunds, data retention, edits, URL ownership, support, deadlines and handover.
 6. Obtain written approval for the final test quote, image rights, business contact details, chosen host and publication. Never request card details, personal passwords or OTPs.
@@ -19,7 +19,7 @@
 
 Hello [name],
 
-I noticed [specific public product]. BakeFlow lets a customer choose the cake, weight, message and date, then review an estimate before sending it on WhatsApp. You confirm every booking. I offer a five-item menu and QR file for ₹799 once. Would you like a short walkthrough this week?
+I noticed [specific public product]. IcingDesk lets a customer choose the cake, weight, message and date, then review an estimate before sending it on WhatsApp. You confirm every booking. I offer a five-item menu and QR file for ₹799 once. Would you like a short walkthrough this week?
 
 [Your name and contact]
 

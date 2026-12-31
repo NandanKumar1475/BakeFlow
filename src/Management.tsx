@@ -276,7 +276,68 @@ export function Trends({ orders }: { orders: Order[] }) {
   );
 }
 export const metrics = [IndianRupee, Wallet, ShoppingBag, TrendingUp];
-export function Costing() {
+export function Costing({ recipes, saveBook }: any) {
+  const [name, setName] = useState(""),
+    [notice, say] = useState(""),
+    [busy, pending] = useState(false);
+  const [selected, select] = useState("");
+  const load = (n: string) => {
+    const r = recipes.find((x: any) => x.name === n);
+    setName(n);
+    select(n);
+    W(r?.work ?? "");
+    S(r?.sale ?? "");
+    set(r?.items ?? [{ name: "", price: "", pack: "", used: "" }]);
+    say("");
+  };
+  async function storeRecipe(remove = false) {
+    if (busy) return;
+    const label = name.trim();
+    if (
+      !remove &&
+      (!label ||
+        !valid ||
+        !items.length ||
+        items.some((i) => !i.name.trim() || !i.pack || !i.used || !i.price))
+    ) {
+      say(
+        "Name the recipe and fill in each ingredient, price, pack size and amount used.",
+      );
+      return;
+    }
+    if (
+      !remove &&
+      recipes.some(
+        (r: any) =>
+          r.name !== selected && r.name.toLowerCase() === label.toLowerCase(),
+      )
+    ) {
+      say(
+        "That name is already saved. Choose it in Saved recipes to update it.",
+      );
+      return;
+    }
+    if (remove && !confirm("Remove " + selected + " from saved recipes?"))
+      return;
+    pending(true);
+    try {
+      const next = recipes.filter((r: any) => r.name !== selected);
+      if (!remove)
+        next.push({ name: label, work: work || "0", sale: sale || "0", items });
+      if (next.length > 50) throw Error("Up to 50 recipes can be saved.");
+      await saveBook(next);
+      if (remove) load("");
+      else {
+        select(label);
+        setName(label);
+      }
+      say(remove ? "Recipe removed." : "Recipe saved.");
+    } catch (e) {
+      say(String(e));
+    } finally {
+      pending(false);
+    }
+  }
   const [items, set] = useState([{ name: "", price: "", pack: "", used: "" }]),
     [work, W] = useState(""),
     [sale, S] = useState("");
@@ -304,9 +365,32 @@ export function Costing() {
     <section className="panel">
       <h3>Recipe calculator</h3>
       <p>
-        Use the same unit for pack size and amount used. Calculations reset when
-        you leave this view.
+        Use the same unit for pack size and amount used. Save a recipe to keep
+        costs private in your workspace.
       </p>
+      <div className="two">
+        <label>
+          Saved recipes
+          <select
+            disabled={busy}
+            value={selected}
+            onChange={(e) => load(e.target.value)}
+          >
+            <option value="">New recipe</option>
+            {recipes.map((r: any) => (
+              <option key={r.name}>{r.name}</option>
+            ))}
+          </select>
+        </label>
+        <label>
+          Recipe name
+          <input
+            maxLength={80}
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+          />
+        </label>
+      </div>
       {items.map((item, i) => (
         <div className="ingredient" key={i}>
           {Object.entries({
@@ -366,6 +450,21 @@ export function Costing() {
             onChange={(e) => S(e.target.value)}
           />
         </label>
+      </div>
+      <div className="tabs">
+        <button
+          disabled={busy}
+          className="primary"
+          onClick={() => storeRecipe()}
+        >
+          {selected ? "Update recipe" : "Save recipe"}
+        </button>
+        {selected && (
+          <button disabled={busy} onClick={() => storeRecipe(true)}>
+            Remove recipe
+          </button>
+        )}
+        <span role="status">{notice}</span>
       </div>
       <output>
         {valid

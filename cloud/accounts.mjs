@@ -6,6 +6,7 @@ import {
   ledger,
   only,
   plans,
+  publishable,
   str,
   validDay,
 } from "../src/rules.mjs";
@@ -21,6 +22,7 @@ export const validId = (id) =>
     "owner",
     "demo",
     "bakeflow",
+    "icingdesk",
     "support",
     "register",
     "billing",
@@ -84,6 +86,11 @@ export async function newAccount(x, base, approved = false) {
   const b = {
     ...base,
     name: x.name.trim(),
+    fulfilment: "Pickup",
+    fee: 0,
+    heart: 0,
+    design: 0,
+    flavours: "Original",
     city: x.city?.trim() || base.city,
     theme: x.theme,
     products: [],
@@ -109,6 +116,7 @@ export async function newAccount(x, base, approved = false) {
 export function summary(a) {
   const {
     slug,
+    request,
     plan,
     expiry,
     active,
@@ -120,6 +128,7 @@ export function summary(a) {
   } = a;
   return {
     slug,
+    request: request ?? null,
     plan,
     expiry,
     active,
@@ -219,7 +228,7 @@ export function updateAccount(a, x, admin = false) {
     demand(
       typeof x.approved === "boolean" &&
         typeof x.active === "boolean" &&
-        plans.includes(x.plan) &&
+        (x.plan === "Free" || plans.includes(x.plan)) &&
         (!x.expiry ? x.expiry === "" : validDay(x.expiry)),
     );
     demand(
@@ -265,8 +274,19 @@ export function updateAccount(a, x, admin = false) {
       );
     for (const k of ["custom", "allowExport", "allowStock"])
       x.b[k] = a.b[k] ?? true;
+    if (a.b.phone && a.b.phone !== x.b.phone) {
+      a.approved = false;
+      a.published = false;
+      if (a.request?.kind === "publish") delete a.request;
+    }
     a.l = x.l;
   }
+  if (a.published && x.b.phone)
+    demand(
+      publishable(a.plan, x.b),
+      "Free menus can display eight items. Mark extra items unavailable or unpublish first.",
+      409,
+    );
   a.b = x.b;
   if (!a.b.phone || !a.b.products.some((p) => p.available)) a.published = false;
   a.revision++;

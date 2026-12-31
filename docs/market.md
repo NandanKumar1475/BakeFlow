@@ -6,7 +6,7 @@ Public pages reviewed during development. Prices are snapshots in the vendor’s
 |---|---|---|
 | [Take App India](https://www.take.app/countries/india) · [limits](https://www.take.app/help/subscription-plans-and-features) | Structured WhatsApp checkout, free Basic up to 50 orders/month | A WhatsApp link alone has weak pricing power. Sell setup and bakery-specific options. |
 | [Bakesy](https://www.bakesy.app/faqs) | Home bakery shop, invoice entry and a $9.99 monthly subscription after trial | Keep manual order entry for social enquiries. |
-| [Dukaan](https://mydukaan.io/pricing) | An annual offer of ₹1,999 for a general online store | At ₹199/month BakeFlow already costs ₹2,388 annually. Include ongoing service to justify it. |
+| [Dukaan](https://mydukaan.io/pricing) | An annual offer of ₹1,999 for a general online store | At ₹199/month IcingDesk already costs ₹2,388 annually. Include ongoing service to justify it. |
 | [Shopify India](https://www.shopify.com/in/pricing) | Basic advertised from ₹1,499/month billed annually | Full commerce suits more complex stores. Avoid promising equivalent fulfilment or payments. |
 | [DotPe](https://dotpe.in/contact-us.html) | Omnichannel ordering, POS, inventory and reports. No comparable price verified here. | Start with independent operators who can accept orders manually. |
 

@@ -1,6 +1,8 @@
-# BakeFlow 0.3 · Hosted pilot
+# IcingDesk 0.4 · Hosted pilot
 
 [Live site](https://bakeflowindia.netlify.app/) · [Register](https://bakeflowindia.netlify.app/register) · [Owner](https://bakeflowindia.netlify.app/owner) · [Admin](https://bakeflowindia.netlify.app/admin) · [Market comparison](docs/market-cloud.md) · [Try an offline menu](docs/Demo.html)
+
+New self-service accounts start on the free tier. They can publish eight available products after approval, save private recipes and request a plan change or account removal. Live membership payments are paused in both production APIs. Existing domains, login accounts, backup formats and internal storage names are intentionally preserved. Use the [release checklist](docs/beta.md) and [market research](docs/research.md).
 
 **Read [launch and recovery](docs/launch.md) before collecting payments.** **Start with the [hosted workspace guide](docs/cloud.md).** It covers your first sign-in, onboarding, publishing, backups, limits, deployments and billing. Netlify Functions and Cloudflare Durable Objects support private registration, owner recovery, admin approval, unique menu URLs, expiry and payment records. Independent bakers can request UPI advances, save backups and export calendar alerts. Automatic charging is disabled. See [testing](docs/testing.md) for the checks and limitations.
 
@@ -9,7 +11,7 @@ The Windows application uses an independent local SQLite workspace. Its users an
 ## Windows local pilot
 
 1. Extract the ZIP to its own folder. Install Node.js 24 LTS or newer with npm if missing. Tested here with Node 26 and Edge.
-2. Double-click **Start-BakeFlow.cmd**. Keep its console open. First installation needs internet. Alternatively run npm ci and npm start from PowerShell using npm.cmd.
+2. Double-click **Start-IcingDesk.cmd**. Keep its console open. First installation needs internet. Alternatively run npm ci and npm start from PowerShell using npm.cmd.
 3. Visit [the demo](http://127.0.0.1:4321/), [editor](http://127.0.0.1:4321/edit), [marketing](http://127.0.0.1:4321/business), [owner](http://127.0.0.1:4321/owner) or [admin](http://127.0.0.1:4321/admin). Use this exact host for sign-in.
 4. On first startup the server writes unique credentials for admin and bloom in data/access.txt. Move these to a password manager and remove the plaintext file. Keep the data directory private. Stop with Ctrl+C. If port 4321 is occupied check for a running instance first. To change it copy .env.example to .env and edit both PORT and PUBLIC_ORIGIN.
 
@@ -21,22 +23,22 @@ In /admin create a client with a unique lowercase ID and a strong temporary pass
 
 ## Deployment
 
-### Hosted BakeFlow
+### Hosted IcingDesk
 
-[BakeFlow India](https://bakeflowindia.netlify.app/) · [Butter & Bloom sample bakery](https://bakeflowindia.netlify.app/demo/) · [Homepage QR](docs/BakeFlow-QR.png) · [Bakery QR](docs/BakeFlow-Demo-QR.png) · [Website enquiry QR](docs/BakeFlow-Enquiry-QR.png)
+[IcingDesk India](https://bakeflowindia.netlify.app/) · [Butter & Bloom sample bakery](https://bakeflowindia.netlify.app/demo/) · [Homepage QR](docs/IcingDesk-QR.png) · [Bakery QR](docs/IcingDesk-Demo-QR.png) · [Website enquiry QR](docs/IcingDesk-Enquiry-QR.png)
 
-The [website enquiry form](https://bakeflowindia.netlify.app/#request) accepts real requests for a bakery website. Netlify stores them in the [private submissions inbox](https://app.netlify.com/projects/bakeflowindia/manage/forms/submissions) and emails the BakeFlow business inbox. The public sample has a blank WhatsApp destination and accepts no real cake orders or payments. See [handling enquiries](docs/operations.md#website-enquiries) for follow-up.
+The [website enquiry form](https://bakeflowindia.netlify.app/#request) accepts real requests for a bakery website. Netlify stores them in the [private submissions inbox](https://app.netlify.com/projects/bakeflowindia/manage/forms/submissions) and emails the IcingDesk business inbox. The public sample has a blank WhatsApp destination and accepts no real cake orders or payments. See [handling enquiries](docs/operations.md#website-enquiries) for follow-up.
 
 1. Run `npm.cmd run test:cloud` to prepare the site and server function, then test the workspace against Netlify’s local storage emulator.
 2. Run `node tests/public.mjs` with Edge installed to check the demo and enquiry form.
-3. Follow the [release procedure](docs/cloud.md#repeatable-releases) to publish both cloud folders together. The older `BakeFlow-Netlify.zip` contains the static demo only. Uploading it to the production site would remove the live backend. Local edits and Git commits do not automatically update the site.
+3. Follow the [release procedure](docs/cloud.md#repeatable-releases) to publish both cloud folders together. The older `IcingDesk-Netlify.zip` contains the static demo only. Uploading it to the production site would remove the live backend. Pushing main triggers both production builds.
 4. Open both public links in a signed-out window. Check the menu, pricing and disabled cake message preview. Check that Netlify Forms lists `website-enquiry`. Keep form detection enabled and include `__forms.html` when publishing. The notification recipient is configured privately under Forms → Notifications. If the address changes, replace the affected QR images before sharing them again.
 
 ### Client storefronts
 
 For an approved standalone pilot, extract the editor’s storefront.zip to its own folder with index.html at the root, or place just the one-file HTML export in a new folder. Never deploy the full source ZIP. The site package assumes a dedicated domain or subdomain. Serve it over HTTPS, open it online first and use the browser installation option if offered. A previously loaded device may still display a cached menu offline. In a client-owned [Netlify Free account](https://www.netlify.com/solutions/web-applications/) use manual deploy for that folder after permission. Commercial use is allowed within [plan limits](https://docs.netlify.com/manage/billing/billing-for-credit-based-plans/credit-based-pricing-plans/). Research snapshot showed 300 monthly credits, hard cap, no auto-recharge, 15 credits per published production deploy and 20 per GB bandwidth plus other metered usage. Check the dashboard and current terms before launch. Use the free subdomain. Verify HTTPS, phone, mobile layout and QR, then keep a previous export for rollback. Never upload this project, database, .env, test files or account list to static hosting.
 
-The local service binds to loopback. Keep it private. The online release uses a separate server-side function and Netlify-managed storage.
+The local service binds to loopback. Keep it private. The online release uses a separate server-side function and a shared Cloudflare record store with a Netlify standby.
 
 ## Local operations and recovery
 

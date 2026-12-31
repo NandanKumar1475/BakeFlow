@@ -30,7 +30,7 @@ function inspect(db) {
     db.prepare("PRAGMA integrity_check").get().integrity_check !== "ok" ||
     !db.prepare("SELECT slug FROM accounts WHERE slug='admin'").get()
   )
-    throw Error("Not a valid BakeFlow snapshot");
+    throw Error("Not a valid IcingDesk snapshot");
 }
 inspect(db);
 await backup(db, file);

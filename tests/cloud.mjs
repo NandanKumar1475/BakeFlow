@@ -27,6 +27,7 @@ const policy = fs
   .readFileSync("cloud-public/_headers", "utf8")
   .split("Content-Security-Policy: ")[1]
   .split("\n")[0];
+let testCollection = false;
 const handler = "/.netlify/functions/workspace?op=";
 const server = http.createServer(async (req, res) => {
   try {
@@ -42,6 +43,7 @@ const server = http.createServer(async (req, res) => {
         store,
         base,
         ip: "local",
+        testCollection,
         origin,
       });
       res.writeHead(response.status, Object.fromEntries(response.headers));
@@ -156,12 +158,61 @@ try {
   console.log("Signup, private workspace and mobile layout passed");
   const before = await post(p, "me");
   assert.equal(before.live, false);
+  assert.equal(before.plan, "Free");
+  assert.equal(before.b.fee, 0);
+  assert.equal(before.b.fulfilment, "Pickup");
+  await post(
+    p,
+    "request-review",
+    { slug: "indigo", revision: 0, kind: "publish" },
+    400,
+  );
+  await fill(p, "Recipe name", "Small batch");
+  await fill(p, "Ingredient", "Flour");
+  await fill(p, "Pack price (₹)", "90");
+  await fill(p, "Pack size", "1000");
+  await fill(p, "Amount used", "200");
+  await fill(p, "Selling price (₹)", "100");
+  await click(p, "Save recipe");
+  await wait(p, "Recipe saved.");
+  await p.reload();
+  await p
+    .getByRole("combobox", { name: "Saved recipes" })
+    .selectOption("Small batch");
+  await p.getByText(/Recipe cost ₹18/).waitFor();
+  await fill(p, "Amount used", "300");
+  await click(p, "Update recipe");
+  await wait(p, "Recipe saved.");
+  assert.equal((await post(p, "me")).l.recipes[0].items[0].used, "300");
+  await click(p, "Plan");
+  await p.getByText("Request account deletion", { exact: true }).click();
+  await fill(p, "Confirm your password", pass);
+  await click(p, "Send deletion request");
+  await wait(p, "Account deletion requested");
+  await click(p, "Withdraw request");
+  await p.getByText("Request a plan change", { exact: true }).click();
+  await p.getByLabel("Requested plan").selectOption("Professional");
+  await click(p, "Send plan request");
+  await wait(p, "Change to Professional requested");
+  assert.equal((await post(p, "me")).plan, "Free");
+  await click(p, "Withdraw request");
+  await wait(p, "Request a plan change");
+  await click(p, "Overview");
+  console.log(
+    "Saved recipe, recalculation, plan request and non-destructive deletion request passed",
+  );
   await post(p, "clients", {}, 403);
-  await post(p, "publish", { slug: "indigo", revision: 0, publish: true }, 400);
+  await post(
+    p,
+    "publish",
+    { slug: "indigo", revision: (await post(p, "me")).revision, publish: true },
+    400,
+  );
   await click(p, "Set up store");
   await fill(p, "WhatsApp · 10 digits", "9000000001");
   await click(p, "+ Add product");
   await fill(p, "Name", "Mango cream");
+  await fill(p, "Price", "500");
   await click(p, "Save");
   await wait(p, "Saved");
   const download = p.waitForEvent("download", { timeout: 8000 });
@@ -173,6 +224,17 @@ try {
   await wait(exported, "Mango cream");
   await exported.close();
   await post(p, "save", before, 409);
+  await click(p, "Overview");
+  await click(p, "Request menu approval");
+  await wait(p, "Menu approval requested");
+  const review = await post(p, "me");
+  await post(
+    p,
+    "request-review",
+    { slug: review.slug, revision: review.revision, kind: "publish" },
+    409,
+  );
+  await checkWidths(p, "requested");
   await admin.goto(origin + "/admin");
   await fill(admin, "Account ID", "admin");
   await fill(admin, "Password", pass);
@@ -184,12 +246,17 @@ try {
     ["indigo"],
   );
   await wait(admin, "Manage indigo");
+  await admin.getByText(/Membership payments are disabled/).waitFor();
+  await post(admin, "merchant-save", {}, 403);
   await checkWidths(admin, "admin");
+  assert.equal((await post(admin, "clients"))[0].request.kind, "publish");
   await click(admin, "Manage indigo");
   await admin.getByLabel("Approve publishing").check();
+  await admin.getByLabel("Plan", { exact: true }).selectOption("Basic");
   await click(admin, "Save account");
   await wait(admin, "Manage indigo");
   await p.reload();
+  assert.equal((await post(p, "me")).request, null);
   await click(p, "Publish menu");
   await wait(p, "Your menu is live");
   await shop.goto(origin + "/s/indigo");
@@ -206,7 +273,10 @@ try {
       "payments" in shopData
     ),
   );
+  assert(!JSON.stringify(shopData).includes("Small batch"));
+  await checkWidths(p, "approved");
   await click(p, "Orders");
+  await checkWidths(p, "orders-empty");
   await click(p, "+ Add order");
   await fill(p, "Customer name", "Private client");
   await fill(p, "Amount", "1200");
@@ -230,12 +300,30 @@ try {
   const ics = fs.readFileSync(await (await calendar).path(), "utf8");
   assert.match(ics, /T073000Z/);
   assert(!ics.includes("Private client"));
-  await click(p, "Plan");
+  await click(p, "Overview");
+  const summaryFile = p.waitForEvent("download");
+  await click(p, "Download summary");
+  assert.match(
+    fs.readFileSync(await (await summaryFile).path(), "utf8"),
+    /estimatedProfit/,
+  );
+  for (const tab of [
+    "Customers",
+    "Calendar",
+    "Ingredients",
+    "Expenses",
+    "Store",
+    "Plan",
+  ]) {
+    await click(p, tab);
+    await checkWidths(p, tab.toLowerCase());
+  }
   const backup = p.waitForEvent("download", { timeout: 8000 });
   await click(p, "Download backup");
   const file = JSON.parse(fs.readFileSync(await (await backup).path(), "utf8"));
   assert.equal(file.l.orders[0].name, "Private client");
   assert.equal(file.secret, undefined);
+  assert.equal(file.l.recipes[0].name, "Small batch");
   const latest = await post(p, "me");
   await post(p, "save", {
     slug: file.slug,
@@ -250,8 +338,10 @@ try {
     p,
     "subscribe",
     { slug: "indigo", revision: latest.revision + 1, accept: true },
-    409,
+    403,
   );
+  testCollection = true;
+  await admin.reload();
   // Isolated local bank fixtures. No real payment app or provider is called.
   admin.removeAllListeners("dialog");
   admin.on("dialog", async (d) => d.accept());
@@ -262,7 +352,7 @@ try {
   await fill(
     admin,
     "Cancellation and refund policy",
-    "Example test only. Contact BakeFlow to resolve a duplicate payment.",
+    "Example test only. Contact IcingDesk to resolve a duplicate payment.",
   );
   await admin.getByLabel(/I verified that/).check();
   await admin.getByLabel("Enable live UPI requests").check();
@@ -279,7 +369,7 @@ try {
     () => !document.body.innerText.includes("Create payment request"),
   );
   await click(p, "Plan");
-  await p.getByAltText("BakeFlow membership UPI QR").waitFor();
+  await p.getByAltText("IcingDesk membership UPI QR").waitFor();
   await fill(p, "12-digit UPI reference", "123450123450");
   await p.getByLabel(/My bank shows/).check();
   await click(p, "Submit for bank verification");
@@ -311,6 +401,28 @@ try {
   const other = await newPage();
   await post(other, "login", { slug: "second", password: pass });
   await post(other, "save", mine, 409);
+  const otherState = await post(other, "me");
+  const order = mine.l.orders[0];
+  const many = Array.from({ length: 23 }, (_, i) => ({
+    ...order,
+    name: "Page " + (i + 1),
+    status: "Enquiry",
+  }));
+  await post(other, "save", {
+    ...otherState,
+    l: { ...otherState.l, orders: many },
+  });
+  await other.goto(origin + "/owner");
+  await click(other, "Orders");
+  await wait(other, "1–20 of 23");
+  await click(other, "Next");
+  await wait(other, "21–23 of 23");
+  await fill(other, "Search by name or phone", "Page 22");
+  await wait(other, "Page 22");
+  assert.equal(await other.getByText("Page 21", { exact: true }).count(), 0);
+  const filled = await post(other, "me");
+  await post(other, "save", { ...filled, l: otherState.l });
+  console.log("Order pagination, search and summary download passed");
   assert.equal((await post(other, "me")).l.orders.length, 0);
   assert.equal(
     (await other.request.get(origin + handler + "shop&id=second")).status(),

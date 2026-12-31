@@ -33,7 +33,7 @@ const boot = asset(
     origin +
     '"+location.pathname.replace(/\\/$/,"");document.head.append(link)}',
 );
-for (const name of ["NOTICE.txt", "logo.svg", "share.jpg"])
+for (const name of ["NOTICE.txt", "logo.svg", "icon.svg", "share.jpg"])
   files.set(name, read(name));
 for (const path of [
   "/",
@@ -49,6 +49,7 @@ for (const path of [
   const html = read(isDemo ? name : "workspace.html")
     .toString()
     .replace('<meta name="robots" content="noindex">', "")
+    .replace(/<link rel="canonical" [^>]+>|<meta property="og:url" [^>]+>/g,"")
     .replace("/main.js", main)
     .replace("/style.css", css)
     .replace("/sample.js", sample)

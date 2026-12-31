@@ -81,6 +81,14 @@ for (const engine of process.argv.slice(2).length
             );
             assert.equal(p.url(), host + path);
             await p.locator(selector).first().waitFor();
+            await p.evaluate(() =>
+              Promise.all(
+                [...document.images].map((im) => {
+                  im.loading = "eager";
+                  return im.decode();
+                }),
+              ),
+            );
             if (name === "cloudflare") {
               if (r.status() === 200)
                 assert.match(r.headers()["x-robots-tag"], /noindex/);
@@ -175,6 +183,14 @@ for (const engine of process.argv.slice(2).length
         assert.equal(await f.evaluate((form) => form.checkValidity()), false);
         await p.getByText("Try the storefront").click();
         await p.getByText("Demo only · Use sample details").waitFor();
+        await p.evaluate(() =>
+          Promise.all(
+            [...document.images].map((im) => {
+              im.loading = "eager";
+              return im.decode();
+            }),
+          ),
+        );
         await p.getByRole("link", { name: "Get your own website" }).click();
         await f.waitFor();
         await go("/demo/");

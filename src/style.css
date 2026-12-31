@@ -588,7 +588,7 @@ pre {
   }
 }
 
-.night img[alt="BakeFlow"] {
+.night img[alt="IcingDesk"] {
   background: #fffcf8;
   border-radius: 12px;
   padding: 4px;
@@ -774,7 +774,7 @@ button:disabled {
 .office .stats {
   gap: 8px;
 }
-.office .row img[alt="BakeFlow"] {
+.office .row img[alt="IcingDesk"] {
   display: block;
 }
 .office .panel {
@@ -807,7 +807,7 @@ button:disabled {
   .weeks button span {
     padding: 0 4px;
   }
-  .office .row img[alt="BakeFlow"] {
+  .office .row img[alt="IcingDesk"] {
     width: 118px;
   }
   .office > .row:first-child {

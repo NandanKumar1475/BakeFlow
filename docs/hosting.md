@@ -1,4 +1,4 @@
-# BakeFlow hosting
+# IcingDesk hosting
 
 [Netlify](https://bakeflowindia.netlify.app/) remains the public search destination. [Cloudflare](https://bakeflow.bakeflowindia.workers.dev/) also runs the workspace API. Read the [launch and recovery guide](launch.md) before deploying or rolling back.
 
@@ -11,7 +11,7 @@ Use Node 24 and the repository lockfile. Run `npm ci` from the project root. The
 | Existing Netlify project | `npm run cloud` | `cloud-public` and `cloud-functions` per `netlify.toml` |
 | Existing bakeflow Worker | `npm run build:worker` | `npx wrangler deploy` per `wrangler.jsonc` |
 
-For native continuous deployment connect each existing project to the same GitHub repository. Set production to `main` and avoid branch previews for this deployment. Limit the provider installations to BakeFlow. The Cloudflare build command and deploy command are separate settings in [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/). The [Netlify Git integration](https://docs.netlify.com/build/git-workflows/repo-permissions-linking/) reads the committed build settings. Connecting a repository can trigger a production build. Confirm the provider deployment histories show the same source revision before declaring automatic publishing active.
+For native continuous deployment connect each existing project to the same GitHub repository. Set production to `main` and avoid branch previews for this deployment. Limit the provider installations to IcingDesk. The Cloudflare build command and deploy command are separate settings in [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/). The [Netlify Git integration](https://docs.netlify.com/build/git-workflows/repo-permissions-linking/) reads the committed build settings. Connecting a repository can trigger a production build. Confirm the provider deployment histories show the same source revision before declaring automatic publishing active.
 
 A manual Worker release uses `npm run deploy:worker` with an authorized Wrangler profile, or the same built module and [Static Assets Direct Upload API](https://developers.cloudflare.com/workers/static-assets/direct-upload/) in the connected account. The two control files become asset configuration on direct uploads. Never publish the repository root, source maps, local login files, test output or the function source as assets. The existing manual Netlify procedure is in [cloud.md](cloud.md).
 

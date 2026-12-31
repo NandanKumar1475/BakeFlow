@@ -1,4 +1,8 @@
-# BakeFlow 0.3.0
+# IcingDesk 0.4
+
+See the [beta release](docs/beta.md) for current operation, [priorities](docs/priorities.md) and [naming research](docs/research.md). Older entries below describe earlier releases.
+
+# IcingDesk 0.3.0
 
 ## Hosted pilot
 

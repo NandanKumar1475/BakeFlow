@@ -37,9 +37,44 @@ files["sample.js"] = Buffer.concat([
   Buffer.from("window.bakeCloud=true;"),
   files["sample.js"],
 ]);
+const publicOrigin = "https://bakeflowindia.netlify.app";
+for (const [name, path] of [
+  ["index.html", "/"],
+  ["demo/index.html", "/demo/"],
+]) {
+  const page = publicOrigin + path;
+  files[name] = Buffer.from(
+    files[name]
+      .toString()
+      .replace(
+        'content="/share.jpg"',
+        'content="' + publicOrigin + '/share.jpg"',
+      )
+      .replace(
+        "<title>",
+        '<link rel="canonical" href="' +
+          page +
+          '"><meta property="og:url" content="' +
+          page +
+          '"><meta property="og:site_name" content="IcingDesk"><meta name="twitter:card" content="summary_large_image"><title>',
+      ),
+  );
+}
+files["robots.txt"] = Buffer.from(
+  "User-agent: *\nAllow: /\nDisallow: /.netlify/\nSitemap: " +
+    publicOrigin +
+    "/sitemap.xml\n",
+);
+files["sitemap.xml"] = Buffer.from(
+  '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>' +
+    publicOrigin +
+    "/</loc></url><url><loc>" +
+    publicOrigin +
+    "/demo/</loc></url></urlset>",
+);
 files["workspace.js"] = Buffer.from("window.bakeCloud=true;");
 files["workspace.html"] = Buffer.from(
-  `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>BakeFlow · Bakery workspace</title><link rel="icon" href="/logo.svg"><link rel="stylesheet" href="/style.css"><script defer src="/workspace.js"></script><script defer src="/main.js"></script></head><body><div id="root">Opening BakeFlow…</div></body></html>`,
+  `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>IcingDesk · Bakery workspace</title><link rel="icon" href="/icon.svg"><link rel="stylesheet" href="/style.css"><script defer src="/workspace.js"></script><script defer src="/main.js"></script></head><body><div id="root">Opening IcingDesk…</div></body></html>`,
 );
 files["_redirects"] = Buffer.from(
   [
