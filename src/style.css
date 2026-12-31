@@ -562,9 +562,7 @@ body.night {
 .night :is(.pinOk, .mock small, .pitchPhoto svg, .enquirySuccess > svg) {
   color: #96e1b5;
 }
-.night .plans > section:first-child {
-  background: #593344;
-}
+
 .night .choice button[aria-pressed="true"] {
   color: var(--bg);
 }

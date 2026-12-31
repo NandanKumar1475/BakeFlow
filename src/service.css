@@ -566,34 +566,171 @@ textarea {
   display: flex;
   flex-direction: column;
 }
-.plans > section:first-child {
-  background: var(--ink);
-  color: white;
+.plans .chosen {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+  background: var(--soft);
 }
-.plans > section:first-child p {
-  color: #f8e9e1;
+.plans > section {
+  min-width: 0;
+  padding: 0;
+  overflow-wrap: anywhere;
 }
-.plans p,
-.plans a {
+.marketing .plans .planPick {
   display: flex;
-  gap: 10px;
+  align-items: stretch;
+  flex-direction: column;
+  flex: 1;
+  width: 100%;
+  text-align: left;
+  font-weight: 400;
+  font-size: 16px;
+  background: transparent;
+  color: var(--ink);
+  border-radius: 21px 21px 0 0;
+  padding: 24px;
+  gap: 13px;
+  justify-content: flex-start;
+}
+.plans .planPick:hover {
+  background: var(--soft);
+}
+.plans .planPick:focus-visible {
+  outline-offset: -5px;
+}
+.planTitle,
+.viewPlan,
+.fitResult,
+.guideToggle,
+.freePath a,
+.plans a,
+.benefit,
+.planTitle span {
+  display: flex;
+  gap: 8px;
   align-items: center;
-  margin: 5px 0;
+}
+.planTitle,
+.viewPlan,
+.fitResult,
+.guideToggle {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.planTitle {
+  font-size: 19px;
+  font-weight: 600;
+}
+.planTitle span,
+.orderCount {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--accent);
+}
+.planPrice {
+  display: block;
+  font:
+    500 clamp(33px, 3vw, 44px)/1.2 Fraunces,
+    serif;
+  margin-bottom: 6px;
+}
+.planPrice span {
+  font:
+    400 15px "DM Sans",
+    sans-serif;
+  color: var(--muted);
+}
+.benefit {
+  align-items: baseline;
+}
+.benefit svg {
+  flex: none;
+  align-self: flex-start;
+  margin-top: 3px;
+  color: var(--accent);
+}
+.viewPlan {
+  margin-top: auto;
+  padding-top: 14px;
+  color: var(--accent);
+  font-weight: 600;
+}
+.viewPlan span,
+.guideToggle span:last-child {
+  font-size: 21px;
+}
+.planDetails {
+  padding: 0 24px 16px;
+  font-size: 15px;
+}
+.planDetails p {
+  margin: 6px 0;
+  color: var(--muted);
 }
 .plans a {
-  margin-top: auto;
-  padding-top: 26px;
+  border-top: 1px solid var(--line);
+  padding: 17px 24px;
+  justify-content: space-between;
+  border-radius: 0 0 21px 21px;
 }
-.plans svg {
-  flex-shrink: 0;
+.plans a:hover,
+.fitResult button:hover {
+  background: var(--ink);
+  color: var(--bg);
 }
-.plans h3 {
-  font-size: 42px;
-  margin: 18px 0;
+.planGuide {
+  background: var(--soft);
+  border-radius: 17px;
 }
-.plans h3 span {
-  font: 400 16px "DM Sans";
-  letter-spacing: normal;
+.marketing .guideToggle {
+  width: 100%;
+  padding: 14px 20px;
+  text-align: left;
+  flex-wrap: nowrap;
+  color: var(--ink);
+}
+#guideInputs {
+  padding: 0 20px 16px;
+}
+.fitInputs {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+}
+.fitInputs input,
+.fitInputs select {
+  margin-top: 6px;
+  min-width: 0;
+}
+.fitResult {
+  margin-top: 14px;
+  background: var(--paper);
+  border-radius: 12px;
+  padding: 14px;
+}
+.fitResult a {
+  color: var(--accent);
+  text-decoration: underline;
+}
+.fitResult button {
+  background: var(--soft);
+  color: var(--ink);
+}
+#guideInputs p {
+  font-size: 14px;
+  margin-bottom: 0;
+  color: var(--muted);
+}
+.freePath a {
+  display: inline-flex;
+  color: var(--accent);
+  margin-right: 8px;
+}
+#pricing .row {
+  flex-wrap: wrap;
+}
+#pricing .choice {
+  flex-wrap: wrap;
 }
 .faq {
   align-items: start;
@@ -621,7 +758,6 @@ textarea {
   .faq {
     gap: 26px;
   }
-  .marketing .plans > section,
   .mock {
     padding: 20px;
   }
@@ -785,11 +921,7 @@ textarea {
   color: #235d43;
   margin-bottom: 12px;
 }
-.marketing .plans > section:first-child a:hover {
-  color: white;
-  background: transparent;
-  text-decoration: underline;
-}
+
 .demoBar {
   background: var(--soft);
   padding: 10px 4%;

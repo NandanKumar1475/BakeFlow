@@ -317,3 +317,51 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+.recoveryTools .privateCode {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--soft);
+  border-radius: 14px;
+  padding: 10px 14px;
+  gap: 8px;
+}
+.privateCode span {
+  font-size: 14px;
+  color: var(--muted);
+}
+.recoveryTools code {
+  padding: 4px;
+  user-select: all;
+  min-width: 0;
+}
+.recoveryButtons {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+.recoveryTools button {
+  color: var(--accent);
+  background: var(--paper);
+  min-height: 44px;
+  font-size: 14px;
+}
+.recoveryButtons button {
+  border: 1px solid var(--line);
+  flex: 1 1 135px;
+  white-space: nowrap;
+}
+.recoveryTools p {
+  color: var(--muted);
+  font-size: 14px;
+}
+.recoveryTools [role="status"]:empty {
+  display: none;
+}
+.recoveryTools button:hover {
+  border-color: var(--accent);
+  text-decoration: underline;
+}

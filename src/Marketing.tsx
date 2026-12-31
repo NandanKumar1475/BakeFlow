@@ -10,7 +10,7 @@ import {
   Store,
   Truck,
 } from "lucide-react";
-import { plans, cakePrice } from "./rules.mjs";
+import { plans, cakePrice, freeItems } from "./rules.mjs";
 const price = (v: number) => "₹" + v.toLocaleString("en-IN");
 function Walkthrough({ sample }: any) {
   const [kg, K] = useState("1"),
@@ -160,6 +160,287 @@ const packages = [
 const rates = [199, 399, 699, 799, 1499, 2999];
 const undecided = "Help me choose";
 
+const descriptions = [
+  [
+    "Occasional menu edits",
+    "Send a small price, flavour or availability change each month. Choose this if you already handle your own orders.",
+  ],
+  [
+    "Keeping track of deposits",
+    "Get help setting up an order tracker and recording advances and outstanding balances. You still confirm payments yourself.",
+  ],
+  [
+    "Reviewing monthly sales",
+    "Review direct orders and your ledger with reporting assistance. Bring your order history and recorded expenses.",
+  ],
+  [
+    "A small launch menu",
+    "Send up to five items with prices and your WhatsApp number. Share the menu QR at your counter or in a delivery box.",
+  ],
+  [
+    "A branded menu with local delivery",
+    "Send up to 15 listings, photos, your logo and a list of delivery PIN codes with fees. Customers can check their area before enquiring on WhatsApp.",
+  ],
+  [
+    "A larger catalogue and guided setup",
+    "Prepare up to 30 items, your photos and brand details. Learn how to use the finished menu in a guided handover.",
+  ],
+];
+function PackagePicker({
+  publicDemo,
+  hosted,
+  plan,
+  select,
+}: {
+  publicDemo: boolean;
+  hosted: boolean;
+  plan: string;
+  select: (value: string) => void;
+}) {
+  const [monthly, setMonthly] = useState(false);
+  const [open, expand] = useState(-1);
+  const [profit, setProfit] = useState("300");
+  const [count, setCount] = useState("6");
+  const [goal, setGoal] = useState(hosted ? "self" : "setup");
+  const [need, setNeed] = useState("0");
+  const n = Number(count);
+  const valid = Number.isSafeInteger(n) && n > 0 && n <= 100000;
+  const free = hosted && goal === "self" && n <= freeItems;
+  const fit = monthly
+    ? Number(need)
+    : !valid
+      ? -1
+      : free
+        ? -2
+        : n > 30
+          ? -3
+          : goal === "training" || n > 15
+            ? 5
+            : goal === "delivery" || n > 5
+              ? 4
+              : 3;
+  const margin = Number(profit);
+  const good = margin > 0 && margin <= 1e7 && /^\d+(\.\d{1,2})?$/.test(profit);
+  function choose(i: number) {
+    expand(i);
+    select(plans[i]);
+  }
+  function mode(next: boolean) {
+    if (next === monthly) return;
+    setMonthly(next);
+    expand(-1);
+    select(publicDemo ? undecided : plans[next ? 0 : 3]);
+  }
+  const [help, show] = useState(false);
+  return (
+    <section id="pricing">
+      <small>Pricing</small>
+      <div className="row">
+        <h2>Choose your setup.</h2>
+        <div className="choice">
+          <button aria-pressed={!monthly} onClick={() => mode(false)}>
+            One-time menu
+          </button>
+          <button aria-pressed={monthly} onClick={() => mode(true)}>
+            Monthly support
+          </button>
+        </div>
+      </div>
+      {hosted && (
+        <p className="freePath">
+          <a href="/register">
+            Start free · ₹0 <ArrowRight size={16} />
+          </a>{" "}
+          Publish up to {freeItems} available items after approval. Paid
+          services are optional. Online membership payments are paused.
+        </p>
+      )}
+      <p>
+        {monthly
+          ? "Get help with an existing menu. Confirm setup and manual renewal by enquiry. No automatic charges."
+          : "Each setup includes a standalone menu file, WhatsApp enquiries and a QR code. Hosting and domain are separate. Workspace limits stay the same."}
+      </p>
+      <div className="planGuide">
+        <button
+          className="guideToggle"
+          aria-expanded={help}
+          aria-controls="guideInputs"
+          onClick={() => show(!help)}
+        >
+          <span>Which option fits my bakery?</span>
+          <span aria-hidden>{help ? "−" : "+"}</span>
+        </button>
+        <div id="guideInputs" hidden={!help}>
+          <div className="fitInputs">
+            {monthly ? (
+              <label>
+                Where do you need help?
+                <select value={need} onChange={(e) => setNeed(e.target.value)}>
+                  <option value="0">Small menu changes</option>
+                  <option value="1">Tracking orders and advances</option>
+                  <option value="2">Ledger and monthly reporting</option>
+                </select>
+              </label>
+            ) : (
+              <>
+                <label>
+                  Items on your menu
+                  <input
+                    type="number"
+                    min="1"
+                    max="100000"
+                    value={count}
+                    onChange={(e) => setCount(e.target.value)}
+                  />
+                </label>
+                <label>
+                  What do you need?
+                  <select
+                    value={goal}
+                    onChange={(e) => setGoal(e.target.value)}
+                  >
+                    {hosted && (
+                      <option value="self">I can build my own menu</option>
+                    )}
+                    <option value="setup">A ready-made menu file</option>
+                    <option value="delivery">Branding and PIN code fees</option>
+                    <option value="training">
+                      Guided handover and training
+                    </option>
+                  </select>
+                </label>
+              </>
+            )}
+            <label>
+              Profit per extra order (₹)
+              <input
+                type="number"
+                step=".01"
+                min=".01"
+                value={profit}
+                onChange={(e) => setProfit(e.target.value)}
+              />
+            </label>
+          </div>
+          {!monthly && goal === "self" && valid && n > freeItems && (
+            <p>
+              For a free storefront, feature your top {freeItems} items. To
+              display your whole range, the options below are standalone files
+              you host separately.
+            </p>
+          )}
+          <div className="fitResult" aria-live="polite">
+            {fit === -1 ? (
+              "Enter a positive whole number of menu items."
+            ) : fit === -2 ? (
+              <>
+                <b>The free workspace fits your menu.</b> Build it yourself and
+                publish after approval. <a href="/register">Start free</a>
+              </>
+            ) : fit === -3 ? (
+              <>
+                Above 30 items?{" "}
+                <a
+                  href="#request"
+                  onClick={() => select(publicDemo ? undecided : plans[5])}
+                >
+                  Ask for a custom scope
+                </a>{" "}
+                before choosing a package.
+              </>
+            ) : (
+              <>
+                <b>
+                  Suggested · {plans[fit]} {price(rates[fit])}
+                  {monthly ? " per month" : " once"}
+                </b>
+                <button
+                  onClick={() => {
+                    choose(fit);
+                    const card = document.getElementById("package-" + fit);
+                    card?.focus({ preventScroll: true });
+                    card?.scrollIntoView({ block: "center" });
+                  }}
+                >
+                  View {plans[fit]} details <ArrowRight size={16} />
+                </button>
+              </>
+            )}
+          </div>
+          <p>
+            {good
+              ? "Order estimates use your profit after costs. They cover the listed fee only and assume each extra order earns the same profit."
+              : "Enter a positive profit with up to two decimal places to estimate orders."}{" "}
+            Your profit figure stays on this page.
+          </p>
+        </div>
+      </div>
+      <div className="plans">
+        {[0, 1, 2].map((pos) => {
+          const i = pos + (monthly ? 0 : 3),
+            title = plans[i],
+            active = plan === title,
+            expanded = active && open === i;
+          const orders = good
+            ? Math.ceil((rates[i] * 100) / Math.round(margin * 100))
+            : 0;
+          return (
+            <section key={title} className={active ? "chosen" : ""}>
+              <button
+                className="planPick"
+                id={"package-" + i}
+                aria-expanded={expanded}
+                aria-controls={"features-" + i}
+                onClick={() => (expanded ? expand(-1) : choose(i))}
+              >
+                <span className="planTitle">
+                  {title}
+                  {active && (
+                    <span>
+                      <Check size={15} /> Selected
+                    </span>
+                  )}
+                </span>
+                <span className="planPrice">
+                  {price(rates[i])}
+                  <span>{monthly ? " / month" : " once"}</span>
+                </span>
+                {packages[i].map((x) => (
+                  <span className="benefit" key={x}>
+                    <Check size={17} />
+                    {x}
+                  </span>
+                ))}
+                {help && good && (
+                  <span className="orderCount">
+                    {orders} extra {orders === 1 ? "order" : "orders"}
+                    {monthly ? " / month" : ""} to cover the fee
+                  </span>
+                )}
+                <span className="viewPlan">
+                  {expanded ? "Hide details" : "View details"}{" "}
+                  <span aria-hidden>{expanded ? "−" : "+"}</span>
+                </span>
+              </button>
+              <div
+                className="planDetails"
+                id={"features-" + i}
+                hidden={!expanded}
+              >
+                <b>{descriptions[i][0]}</b>
+                <p>{descriptions[i][1]}</p>
+              </div>
+              <a href="#request" onClick={() => choose(i)}>
+                {publicDemo ? "Enquire about" : "Explore"} {title}{" "}
+                <ArrowRight size={16} />
+              </a>
+            </section>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
 function WebsiteEnquiry({
   plan,
   selectPlan,
@@ -324,8 +605,7 @@ function WebsiteEnquiry({
 
 export function Business({ sample, send, publicDemo = false }: any) {
   const hosted = !!(window as any).bakeCloud;
-  const [recurring, R] = useState(false),
-    [plan, P] = useState(publicDemo ? undecided : "Starter"),
+  const [plan, P] = useState(publicDemo ? undecided : "Starter"),
     [name, N] = useState(""),
     [contact, C] = useState(""),
     [note, G] = useState(""),
@@ -407,59 +687,7 @@ export function Business({ sample, send, publicDemo = false }: any) {
         </details>
       )}
       <Walkthrough sample={sample} />
-      <section id="pricing">
-        <small>Pilot pricing</small>
-        {hosted && (
-          <p>
-            Set up a free workspace. After review, publish up to eight available
-            items. The services below are optional. Online membership payments
-            are paused.
-          </p>
-        )}
-        <div className="row">
-          <h2>Choose your setup.</h2>
-          <div className="choice">
-            <button aria-pressed={!recurring} onClick={() => R(false)}>
-              One-time menu
-            </button>
-            <button aria-pressed={recurring} onClick={() => R(true)}>
-              Monthly support
-            </button>
-          </div>
-        </div>
-        <p>
-          {recurring
-            ? hosted
-              ? "Monthly support for your bakery workspace. Send an enquiry to agree on setup and renewal. No automatic charge on signup."
-              : "Proposed support plans for an existing menu. No automatic billing or cloud dashboard included."
-            : "Every package includes a standalone menu file, WhatsApp enquiries and a QR code. Domain and hosting are separate."}
-        </p>
-        <div className="plans">
-          {[0, 1, 2].map((n) => {
-            const i = n + (recurring ? 0 : 3),
-              title = plans[i];
-            return (
-              <section key={title}>
-                <b>{title}</b>
-                <h3>
-                  {price(rates[i])}
-                  <span>{recurring ? " / month" : " once"}</span>
-                </h3>
-                {packages[i].map((x) => (
-                  <p key={x}>
-                    <Check size={17} />
-                    {x}
-                  </p>
-                ))}
-                <a href="#request" onClick={() => P(title)}>
-                  {publicDemo ? "Enquire about" : "Explore"} {title}{" "}
-                  <ArrowRight size={16} />
-                </a>
-              </section>
-            );
-          })}
-        </div>
-      </section>
+      <PackagePicker {...{ plan, publicDemo, hosted }} select={P} />
       <section className="faq" id="faq">
         <div>
           <small>Questions</small>

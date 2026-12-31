@@ -163,6 +163,21 @@ try {
       }
     }
   }
+  await p.goto(origin + "/");
+  await p.locator(".guideToggle").click();
+  await p.getByText(/The free workspace fits/).waitFor();
+  await fill(p, "Items on your menu", "12");
+  await click(p, "View Standard details");
+  await p.locator("#features-4").waitFor();
+  assert.equal(
+    await p.locator("#package-4 .orderCount").innerText(),
+    "5 extra orders to cover the fee",
+  );
+  await themes(p, "pricing");
+  await fill(p, "Items on your menu", "31");
+  await p.getByText("Ask for a custom scope").waitFor();
+  await fill(p, "Profit per extra order (₹)", "0");
+  assert.equal(await p.locator(".orderCount").count(), 0);
   await p.goto(origin + "/owner");
   await click(p, "Dark");
   await p.reload();
@@ -196,7 +211,53 @@ try {
   await p.getByRole("checkbox").check();
   await click(p, "Create private workspace");
   await wait(p, "Save your recovery code");
+  assert.equal(await p.locator(".recovery code").count(), 0);
+  await p.evaluate(() =>
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: {
+        writeText: async (v) => {
+          window.copied = v;
+        },
+      },
+    }),
+  );
+  await click(p, "Copy code");
+  await wait(p, "Code copied. Paste it into your password manager.");
+  await click(p, "Show code");
   const recovery = await p.locator("code").innerText();
+  assert(
+    await p.evaluate(
+      () =>
+        window.copied === document.querySelector(".recovery code").innerText,
+    ),
+  );
+  await click(p, "Hide code");
+  const downloaded = p.waitForEvent("download");
+  await click(p, "Download .txt");
+  const fileText = fs.readFileSync(await (await downloaded).path(), "utf8");
+  assert(
+    fileText.includes(recovery) &&
+      fileText.includes("Account ID: indigo") &&
+      !fileText.includes(pass),
+  );
+  await p.evaluate(() => {
+    delete window.copied;
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: undefined,
+    });
+  });
+  await click(p, "Copy code");
+  await wait(
+    p,
+    "Clipboard unavailable. Select the code above and copy it manually.",
+  );
+  assert(await p.locator(".recovery code").isVisible());
+  await click(p, "Hide code");
+  await p.evaluate(() => delete navigator.clipboard);
+  await themes(p, "private-tools");
+  console.log("Masked recovery, copy, fallback and private download passed");
   await p.getByRole("checkbox").check();
   await click(p, "Open workspace");
   await wait(p, "Indigo Oven");

@@ -4,6 +4,10 @@ import QR from "qrcode";
 import { workspacePlans, freeItems } from "./rules.mjs";
 import { Membership } from "./Billing";
 import {
+  Copy,
+  Download,
+  Eye,
+  EyeOff,
   ArrowRight,
   Store,
   QrCode,
@@ -28,6 +32,79 @@ export const endpoint = (op: string, id = "") =>
   (id ? "&id=" + encodeURIComponent(id) : "");
 const rupees = (v: number) =>
   "₹" + v.toLocaleString("en-IN", { maximumFractionDigits: 2 });
+function RecoveryTools({ code, slug }: { code: string; slug: string }) {
+  const [visible, show] = useState(false),
+    [status, say] = useState("");
+  useEffect(() => {
+    const hide = () => {
+      if (document.hidden) show(false);
+    };
+    document.addEventListener("visibilitychange", hide);
+    return () => document.removeEventListener("visibilitychange", hide);
+  }, []);
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(code);
+      say("Code copied. Paste it into your password manager.");
+    } catch {
+      show(true);
+      say("Clipboard unavailable. Select the code above and copy it manually.");
+    }
+  }
+  function download() {
+    const contents = [
+      "IcingDesk | Private account recovery",
+      "Account ID: " + slug,
+      "One-time code: " + code,
+      "Recover access: " + publicSite + "/recover",
+      "",
+      "Keep this file private. A new code replaces the old one.",
+    ].join("\r\n");
+    const href = URL.createObjectURL(
+      new Blob([contents], { type: "text/plain;charset=utf-8" }),
+    );
+    const a = document.createElement("a");
+    a.href = href;
+    a.download = "IcingDesk-recovery.txt";
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(href), 30000);
+    say(
+      "Download requested. Check your downloads and move the file somewhere private.",
+    );
+  }
+  return (
+    <div className="recoveryTools">
+      <div className="privateCode">
+        {visible ? <code>{code}</code> : <span>Code hidden for privacy</span>}
+        <button
+          type="button"
+          aria-expanded={visible}
+          onClick={() => show(!visible)}
+        >
+          {visible ? <EyeOff size={17} /> : <Eye size={17} />}
+          {visible ? "Hide code" : "Show code"}
+        </button>
+      </div>
+      <div className="recoveryButtons">
+        <button type="button" onClick={copy}>
+          <Copy size={17} />
+          Copy code
+        </button>
+        <button type="button" onClick={download}>
+          <Download size={17} />
+          Download .txt
+        </button>
+      </div>
+      <p role="status">{status}</p>
+      <p>
+        The file contains your ID and code in plain text. Avoid shared devices.
+        You won’t see this code again after leaving.
+      </p>
+    </div>
+  );
+}
 export function Onboarding({ api, recover = false }: any) {
   const [busy, setBusy] = useState(false),
     [problem, report] = useState(""),
@@ -78,7 +155,7 @@ export function Onboarding({ api, recover = false }: any) {
               Your account ID is <b>{slug}</b>. Store this one-time code in your
               password manager. It replaces any previous code.
             </p>
-            <code>{code}</code>
+            <RecoveryTools slug={slug} code={code} />
             <label>
               <input
                 type="checkbox"

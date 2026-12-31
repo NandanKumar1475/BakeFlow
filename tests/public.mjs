@@ -86,6 +86,22 @@ try {
     );
   }
   await p.setViewportSize({ width: 390, height: 844 });
+  for (const monthly of [true, false]) {
+    await p
+      .getByRole("button", {
+        name: monthly ? "Monthly support" : "One-time menu",
+      })
+      .click();
+    for (const card of await p.locator(".planPick").all()) {
+      await card.locator(".planPrice").click();
+      assert.equal(await card.getAttribute("aria-expanded"), "true");
+      const name = await card
+        .locator(".planTitle")
+        .evaluate((el) => el.firstChild.textContent);
+      assert.equal(await f.getByLabel("Package").inputValue(), name);
+      assert.equal(await p.locator(".planDetails:visible").count(), 1);
+    }
+  }
   await p.getByRole("link", { name: "Enquire about Standard" }).click();
   assert.equal(await f.getByLabel("Package").inputValue(), "Standard");
   const bakery = f.getByLabel("Bakery name"),

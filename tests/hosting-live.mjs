@@ -200,6 +200,16 @@ for (const engine of process.argv.slice(2).length
             .map((r) => [new URL(r.name).pathname, r.encodedBodySize]),
         }));
         assert.equal(row.home.anchors, 0);
+        await p.locator(".guideToggle").click();
+        await p.getByText(/The free workspace fits/).waitFor();
+        await p.getByLabel("Items on your menu").fill("12");
+        await p.locator("#package-4 .planPrice").click();
+        await p.locator("#features-4").waitFor();
+        assert.match(
+          await p.locator("#package-4 .orderCount").innerText(),
+          /5 extra orders/,
+        );
+        await p.locator(".guideToggle").click();
         await p.getByRole("button", { name: "Monthly support" }).click();
         await p.getByRole("button", { name: "One-time menu" }).click();
         await p.getByRole("link", { name: "Enquire about Standard" }).click();
