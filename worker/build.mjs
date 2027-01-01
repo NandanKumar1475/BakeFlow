@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { join, relative } from "node:path";
 import assert from "node:assert/strict";
 
-const origin = "https://bakeflow.bakeflowindia.workers.dev";
+const origin = "https://icingdesk.bakeflowindia.workers.dev";
 const out = "worker-public";
 const read = (name) => fs.readFileSync(join("cloud-public", name));
 const files = new Map();

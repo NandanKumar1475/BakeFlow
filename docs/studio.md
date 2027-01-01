@@ -1,6 +1,6 @@
 # Working with IcingDesk Studio
 
-Open [Owner](https://bakeflow.bakeflowindia.workers.dev/owner) and choose **Studio**. The [public sample](https://bakeflow.bakeflowindia.workers.dev/) uses example costs and contains no private recipes.
+Open [Owner](https://icingdesk.bakeflowindia.workers.dev/owner) and choose **Studio**. The [public sample](https://icingdesk.bakeflowindia.workers.dev/) uses example costs and contains no private recipes.
 
 ## Price a cake
 
@@ -29,11 +29,11 @@ Membership payments remain disabled. Netlify is the [backup](https://bakeflowind
 
 ## Try the new workspace tools
 
-- [Try a practice dashboard](https://bakeflow.bakeflowindia.workers.dev/demo/#practice) with sample bookings and costs. It resets on refresh. Use sample data only. The homepage preview puts the public bakery name and theme in the link fragment. It does not create an account.
-- New owners with an empty menu can use **Overview → Guided setup**. Add a business number, first cake and pickup slots. Review the image and price before requesting publication. The mobile storefront suggests up to two available, lower-priced non-cake items when the bag includes a cake. It never adds them automatically.
-- In **Chat & quotes**, paste a conversation with permission. English keyword matching recognises common date, budget, phone, time and cake phrases. Check suggestions manually, especially conflicting messages. Enter base and upgrade costs for up to three customer options. Download or copy the quote, then save the selected draft separately. An indicated slot is not a reservation.
-- Use **Health & reports** for a text report. The score subtracts 25 per flagged category, with overdue balances and low stock checked across dates. The margin and missing-cost checks use delivered orders in the selected month. This is a planning aid.
-- **Festival poster** generates a 1080 × 1350 PNG on the device. Verify the product, price and image rights before posting.
+- [Try a practice dashboard](https://icingdesk.bakeflowindia.workers.dev/demo/#practice) with sample bookings and costs. It resets on refresh. Use sample data only. The homepage preview puts the public bakery name and theme in the link fragment. It keeps the preview settings in this tab for signup. It does not create an account.
+- New owners with an empty menu can use **Overview → Guided setup**. Add a business number, first cake and pickup slots. Review the image and price before requesting publication. The mobile storefront suggests up to two available, lower-priced non-cake items when the bag includes a cake. Set Cake add-on to Featured to suggest an item first or Never to exclude it. Customers choose whether to add it.
+- In **Chat & quotes**, paste a conversation with permission. English and limited Hindi keyword matching recognises common date, budget, phone, time and cake phrases. Check suggestions manually, especially conflicting messages. Enter base and upgrade costs for up to three customer options. Select options and confirm the brief. Check all prices above budget. Verify deposits separately before recording a payment. Download, print or copy the quote, then save the selected draft separately. An indicated slot is not a reservation.
+- Use **Health & reports** for a printable monthly report or delivery CSV. The report shows order counts and current stock and balance alerts across dates. The margin and missing-cost checks use delivered orders in the selected month. This is a planning aid.
+- **Festival poster** generates a 1080 × 1350 feed or 1080 × 1920 story PNG with an optional published storefront QR on the device. Verify the product, price and image rights before posting.
 - The dashboard language selector translates navigation, key actions and summary labels into Hindi or Marathi. Detailed forms and exports are in English.
 
 ## Customer access and consent

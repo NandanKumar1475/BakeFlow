@@ -471,9 +471,10 @@ import { conflict, fullDates } from "./fulfilment.mjs";
 import { validDay } from "./rules.mjs";
 export function chatFields(text: string, products: any[]) {
   const msg = text
+    .replace(/^\[\d{1,2}:\d{2}(?:\s*[ap]m)?\]\s*/gim, "")
     .replace(/[०-९]/g, (d) => String(d.charCodeAt(0) - 2406))
-    .replaceAll("कल", " tomorrow ")
-    .replaceAll("आज", " today ")
+    .replace(/(^|\s)कल(?=\s|$)/gu, " tomorrow ")
+    .replace(/(^|\s)आज(?=\s|$)/gu, " today ")
     .replaceAll("किलो", "kg ")
     .replaceAll("चॉकलेट", "chocolate")
     .replaceAll("बजट", " budget ")
@@ -563,7 +564,9 @@ export function chatFields(text: string, products: any[]) {
     detail: [
       product?.name || "Custom cake",
       pick(/\d+(?:\.\d+)?\s*(kg|g)\b/gi)?.[0],
-      flavor,
+      flavor && !product?.name.toLowerCase().includes(flavor.toLowerCase())
+        ? flavor
+        : "",
       ...["eggless", "birthday", "anniversary", "pickup"].filter((v) =>
         msg.toLowerCase().includes(v),
       ),
@@ -599,7 +602,7 @@ export function ChatDesk({ a, create }: any) {
     +margin <= 90 &&
     margin !== "" &&
     up.every((x) => +x >= 0 && +x <= 1e6) &&
-    +up[1] >= +up[0] &&
+    (!up[1] || +up[1] > +up[0]) &&
     +extra >= 0 &&
     +extra <= 1000000;
   const options = valid
@@ -609,7 +612,7 @@ export function ChatDesk({ a, create }: any) {
           cost: +cost + n + Number(extra),
           name: ["Classic", "Celebration", "Signature"][i],
         }))
-        .filter((x, i, all) => !i || x.price > all[i - 1].price)
+        .filter((x, i, all) => !i || (up[i - 1] && x.price > all[i - 1].price))
     : [];
   const slots = o?.date
     ? available(
@@ -882,7 +885,7 @@ export function ChatDesk({ a, create }: any) {
                       recipe: "",
                       track: false,
                       drawn: false,
-                      delivery: /delivery/i.test(o.detail),
+                      delivery: /deliver/i.test(internal),
                     },
                   })
                 }

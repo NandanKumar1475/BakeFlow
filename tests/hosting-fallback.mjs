@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 const browser = await chromium.launch({ channel: "msedge" });
 const hosts = [
   "https://bakeflowindia.netlify.app",
-  "https://bakeflow.bakeflowindia.workers.dev",
+  "https://icingdesk.bakeflowindia.workers.dev",
 ];
 // Only intercept requests in this fresh local browser. Do not interrupt either live service.
 try {

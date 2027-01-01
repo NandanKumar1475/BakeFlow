@@ -36,6 +36,12 @@ export async function workshopTest({
     .click();
   await demo.locator(".suggestions button").first().click();
   await demo.keyboard.press("Escape");
+  await demo.goto(origin + "/register");
+  assert.equal(
+    await demo.getByLabel("Bakery name").inputValue(),
+    "Lime Bakery",
+  );
+  assert.equal(await demo.getByLabel("Menu theme").inputValue(), "Pistachio");
   await demo.goto(origin + "/");
   await demo
     .getByRole("link", { name: "Try dashboard", exact: true })
@@ -43,6 +49,42 @@ export async function workshopTest({
     .click();
   await wait(demo, "Reset demo");
   await click(demo, "Chat & quotes");
+  for (const [text, time, budget, brief] of [
+    [
+      "1 kg chocolate cake tomorrow at 6pm. Budget ₹1500. Sorry, make that 2 kg vanilla instead, no chocolate. 7pm works. Advance ₹500 paid.",
+      "19:00",
+      "1500",
+      /2 kg.*vanilla.*no chocolate/,
+    ],
+    [
+      "My name is Priya. 2 kg red velvet cake Friday 18:30. Budget 2k. No nuts. Deliver to Indiranagar.",
+      "18:30",
+      "2000",
+      /red velvet.*No nuts/i,
+    ],
+    [
+      "कल शाम 6 बजे 1 किलो चॉकलेट केक चाहिए। बजट ₹1200",
+      "18:00",
+      "1200",
+      /1 kg.*chocolate/,
+    ],
+  ]) {
+    await demo
+      .getByRole("textbox", { name: "Conversation", exact: true })
+      .fill(text);
+    await click(demo, "Read conversation");
+    assert.equal(await demo.getByLabel("Requested time").inputValue(), time);
+    assert.equal(await demo.getByLabel("Budget (₹)").inputValue(), budget);
+    assert.match(
+      await demo.getByLabel("Cake brief", { exact: true }).inputValue(),
+      brief,
+    );
+    assert(
+      await demo
+        .getByRole("button", { name: "Download customer quote" })
+        .isDisabled(),
+    );
+  }
   await demo
     .getByRole("textbox", { name: "Conversation", exact: true })
     .fill(

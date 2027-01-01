@@ -4,7 +4,8 @@ import fs from "node:fs";
 import { updateAccount, publicData, summary } from "../cloud/accounts.mjs";
 import { ledger, publishable } from "../src/rules.mjs";
 import { workspace } from "../cloud/workspace.mjs";
-import { edge, primary } from "../cloud/storage.mjs";
+const edge = "https://icingdesk.bakeflowindia.workers.dev";
+import { primary } from "../cloud/storage.mjs";
 
 const menu = JSON.parse(fs.readFileSync("dist/cloud-seed.json"));
 const profile = {

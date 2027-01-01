@@ -13,7 +13,7 @@
     "cloud": "node build.mjs && node netlify-build.mjs && node cloud/build.mjs",
     "test:cloud": "npm run cloud && node tests/cloud.mjs",
     "build:worker": "npm run cloud && node worker/build.mjs",
-    "test:worker": "npm run build:worker && node --test tests/worker.mjs && wrangler deploy --dry-run --outdir test-output/worker",
+    "test:worker": "npm run build:worker && node --test tests/worker.mjs tests/brand.mjs && wrangler deploy --dry-run --outdir test-output/worker",
     "deploy:worker": "npm run build:worker && wrangler deploy",
     "test:resilience": "npm run test:worker && node tests/resilience.mjs",
     "test:launch": "npm run test:resilience && node --test tests/launch.mjs tests/studio.mjs && node tests/cloud.mjs && node tests/cloud.mjs --workshop && node tests/public.mjs",

@@ -4,7 +4,7 @@ import fs from "node:fs";
 import assert from "node:assert/strict";
 import { chromium, firefox, webkit } from "playwright";
 const hosts = {
-  cloudflare: "https://bakeflow.bakeflowindia.workers.dev",
+  cloudflare: "https://icingdesk.bakeflowindia.workers.dev",
   netlify: "https://bakeflowindia.netlify.app",
 };
 const sizes = [

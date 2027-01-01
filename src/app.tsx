@@ -84,7 +84,7 @@ import "./service.css";
 const win = window as any,
   alternate = win.bakeWorker
     ? "https://bakeflowindia.netlify.app"
-    : "https://bakeflow.bakeflowindia.workers.dev",
+    : "https://icingdesk.bakeflowindia.workers.dev",
   standalone = !!win.shop,
   path = location.pathname.replace(/\/+$/, "") || "/",
   $ = document.querySelector.bind(document);

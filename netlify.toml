@@ -14,9 +14,9 @@
 [[headers]]
   for = "/"
   [headers.values]
-    Link = '<https://bakeflow.bakeflowindia.workers.dev/>; rel="canonical", </images/0.webp>; rel=preload; as=image'
+    Link = '<https://icingdesk.bakeflowindia.workers.dev/>; rel="canonical", </images/0.webp>; rel=preload; as=image'
 
 [[headers]]
   for = "/demo/"
   [headers.values]
-    Link = '<https://bakeflow.bakeflowindia.workers.dev/demo/>; rel="canonical", </images/0.webp>; rel=preload; as=image'
+    Link = '<https://icingdesk.bakeflowindia.workers.dev/demo/>; rel="canonical", </images/0.webp>; rel=preload; as=image'

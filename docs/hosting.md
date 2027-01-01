@@ -1,6 +1,6 @@
 # IcingDesk hosting
 
-[Cloudflare](https://bakeflow.bakeflowindia.workers.dev/) is the primary site and search destination. [Netlify](https://bakeflowindia.netlify.app/) is the fallback. Read the [launch and recovery guide](launch.md) before deploying or rolling back.
+[Cloudflare](https://icingdesk.bakeflowindia.workers.dev/) is the primary site and search destination. [Netlify](https://bakeflowindia.netlify.app/) is the fallback. Read the [launch and recovery guide](launch.md) before deploying or rolling back.
 
 ## Reproducible builds
 
@@ -29,3 +29,9 @@ Use `npm run test:hosting` for a read-only Edge smoke test of both production UR
 Run `npm run test:worker`, `npm run typecheck`, `node tests/cloud.mjs` and `node tests/public.mjs`. The last two use local test services and Edge. For live checks run `node tests/hosting-live.mjs msedge chrome firefox webkit` with the corresponding Playwright browsers installed. The default skips login. Keep the practice account opt-in local. `node tests/hosting-performance.mjs` records three mobile Lighthouse runs per host in `test-output`.
 
 Roll back only to releases with the same storage model and binding. Follow [the recovery guide](launch.md) to avoid diverging records. Never roll back to the original unreplicated Blobs backend after migration.
+
+## IcingDesk branded entry point
+
+GitHub main builds both Workers with `npm run build:worker`. The icingdesk project deploys with `npx wrangler deploy --config icingdesk/wrangler.jsonc`. Static files are served directly. The ORIGIN binding sends the two public API paths to the existing bakeflow service. Keep that service, its Durable Objects and its workers.dev address active. Each hostname requires a separate sign-in. The original address remains usable for old links. Canonical URLs point to IcingDesk. Netlify remains the backup.
+
+For a frontend rollback select a known working deployment in the icingdesk project. For a backend rollback check stored record compatibility before switching the bakeflow deployment. Never roll back customer data to fix a frontend issue.

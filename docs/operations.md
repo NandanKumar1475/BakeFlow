@@ -2,7 +2,7 @@
 
 ## Website enquiries
 
-Use the [public enquiry link](https://bakeflow.bakeflowindia.workers.dev/#request) for bakery website quotes. The package links select the requested plan. The form collects a bakery name, a reply email, the package or “Help me choose” and an optional message. A website request creates no order or subscription.
+Use the [public enquiry link](https://icingdesk.bakeflowindia.workers.dev/#request) for bakery website quotes. The package links select the requested plan. The form collects a bakery name, a reply email, the package or “Help me choose” and an optional message. A website request creates no order or subscription.
 
 1. Open the [private Netlify submissions inbox](https://app.netlify.com/projects/bakeflowindia/manage/forms/submissions) and select **website-enquiry**. Review both verified messages and potential spam. Ignore the labelled IcingDesk internal delivery check.
 2. New verified submissions trigger an email with a subject beginning “IcingDesk | New bakery website enquiry”. Review earlier submissions directly in Netlify. Check the supplied reply address before responding. Quotes and replies are manual.

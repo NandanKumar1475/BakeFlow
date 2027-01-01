@@ -3,7 +3,7 @@ import lighthouse from "lighthouse";
 import { chromium } from "playwright";
 const urls = {
   netlify: "https://bakeflowindia.netlify.app/",
-  cloudflare: "https://bakeflow.bakeflowindia.workers.dev/",
+  cloudflare: "https://icingdesk.bakeflowindia.workers.dev/",
 };
 fs.mkdirSync("test-output", { recursive: true });
 const runs = [];

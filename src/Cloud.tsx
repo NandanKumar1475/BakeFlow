@@ -22,7 +22,7 @@ export const publicSite =
   ["bakeflowindia.netlify.app", "bakeflow.bakeflowindia.workers.dev"].includes(
     location.hostname,
   )
-    ? "https://bakeflow.bakeflowindia.workers.dev"
+    ? "https://icingdesk.bakeflowindia.workers.dev"
     : location.origin;
 export const endpoint = (op: string, id = "") =>
   ((window as any).bakeWorker
@@ -202,6 +202,11 @@ export function Onboarding({ api, recover = false }: any) {
                   via: fields.credit === "yes" ? via : undefined,
                 });
                 setCode(result.recovery);
+                if (!recover) {
+                  try {
+                    sessionStorage.removeItem("icingdesk.preview");
+                  } catch {}
+                }
               } catch (err) {
                 report(String(err));
               } finally {
