@@ -4,8 +4,8 @@ import fs from "node:fs";
 import assert from "node:assert/strict";
 import { chromium, firefox, webkit } from "playwright";
 const hosts = {
-  netlify: "https://bakeflowindia.netlify.app",
   cloudflare: "https://bakeflow.bakeflowindia.workers.dev",
+  netlify: "https://bakeflowindia.netlify.app",
 };
 const sizes = [
   [1440, 900],
@@ -219,6 +219,23 @@ for (const engine of process.argv.slice(2).length
         await f.getByLabel("Reply email").fill("missing-domain");
         await f.getByRole("button", { name: "Send enquiry" }).click();
         assert.equal(await f.evaluate((form) => form.checkValidity()), false);
+        await p.getByLabel("Preview name").fill("Test bakery");
+        await p.getByRole("button", { name: "Pistachio", exact: true }).click();
+        assert.equal(
+          await p.locator(".sampleMenu h2").innerText(),
+          "Test bakery",
+        );
+        await p
+          .getByRole("link", { name: "Try dashboard", exact: true })
+          .first()
+          .click();
+        await p.getByText("Reset demo", { exact: true }).waitFor();
+        await p
+          .getByRole("button", { name: "Chat & quotes", exact: true })
+          .click();
+        await p.getByRole("button", { name: "Read conversation" }).click();
+        await p.getByRole("button", { name: "Draft Celebration" }).waitFor();
+        await p.goto(host + "/");
         await p.getByText("Try the storefront").click();
         await p.getByText("Demo only · Use sample details").waitFor();
         await p.evaluate(() =>

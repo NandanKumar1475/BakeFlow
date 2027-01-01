@@ -11,6 +11,7 @@ import {
   summary,
   today,
   updateAccount,
+  visible,
   validId,
 } from "./accounts.mjs";
 import { str, workspacePlans, publishable } from "../src/rules.mjs";
@@ -174,6 +175,80 @@ export async function workspace(
       ];
       cookie(a.slug + "." + raw, 28800);
     };
+    if (op === "track" || op === "feedback") {
+      await limit(store, ip, "tracking", op === "track" ? 80 : 40);
+      const gone = "Tracking unavailable. Ask the bakery for a fresh link.";
+      demand(
+        validId(x.slug) && str(x.ticket, 36) && x.ticket.length === 36,
+        gone,
+        404,
+      );
+      const row = await read(x.slug),
+        shop = row?.data;
+      const order = shop?.l.orders.find((o) => o.ticket === x.ticket),
+        link = shop?.links?.[x.ticket];
+      demand(visible(shop) && order && link?.until > now, gone, 404);
+      if (op === "feedback") {
+        demand(
+          order.status === "Delivered" && !link.feedback,
+          "Feedback is closed.",
+          409,
+        );
+        demand(
+          Number.isInteger(x.stars) &&
+            x.stars >= 1 &&
+            x.stars <= 5 &&
+            str(x.text, 300) &&
+            x.text.trim() &&
+            typeof x.consent === "boolean",
+          "Check rating and feedback.",
+        );
+        link.feedback = {
+          stars: x.stars,
+          text: x.text.trim(),
+          consent: x.consent,
+        };
+        await write(store, shop, row.etag);
+      }
+      const done = order.phone
+        ? shop.l.orders.filter(
+            (o) => o.phone === order.phone && o.status === "Delivered",
+          )
+        : [];
+      const step = shop.l.loyalty || 5;
+      return reply({
+        bakery: shop.b.name,
+        status: order.status,
+        date: order.date,
+        time: order.time || "",
+        rated: !!link.feedback,
+        loyalty: order.phone
+          ? {
+              step,
+              stamps: done.length % step,
+              available: Math.max(
+                0,
+                Math.floor(done.length / step) -
+                  done.filter((o) => o.reward).length,
+              ),
+            }
+          : null,
+      });
+    }
+    if (op === "showcase") {
+      const featured = (await read("admin"))?.data?.featured || {};
+      const cards = await Promise.all(
+        Object.entries(featured)
+          .slice(0, 4)
+          .map(async ([slug, key]) => {
+            const shop = (await read(slug))?.data;
+            if (!visible(shop) || !shop.story || digest(shop.story) !== key)
+              return null;
+            return { slug, name: shop.b.name, text: shop.story };
+          }),
+      );
+      return reply(cards.filter(Boolean));
+    }
     if (op === "register") {
       await limit(store, ip, "register", 3);
       demand(
@@ -182,10 +257,32 @@ export async function workspace(
       );
       const a = await newAccount(x, base);
       a.plan = "Free";
+      if (
+        validId(x.via) &&
+        x.via !== a.slug &&
+        visible((await read(x.via))?.data)
+      )
+        a.via = x.via;
       const recovery = random();
       a.recovery = digest(recovery);
       issue(a);
       await write(store, a);
+      if (a.via) {
+        // A failed referral counter must never break registration or lose the recovery code.
+        try {
+          for (let i = 0; i < 3; i++) {
+            const row = await read(a.via);
+            if (!visible(row?.data)) break;
+            row.data.invites = (row.data.invites || 0) + 1;
+            try {
+              await write(store, row.data, row.etag);
+              break;
+            } catch (err) {
+              if (err.status !== 409) break;
+            }
+          }
+        } catch {}
+      }
       return reply({ recovery });
     }
     if (op === "recover") {
@@ -244,6 +341,9 @@ export async function workspace(
           ? { slug: id, collection, initialPassword: a.revision === 0 }
           : {
               ...summary(a),
+              links: a.links || {},
+              story: a.story || "",
+              invites: a.invites || 0,
               merchant:
                 collection && a.approved
                   ? merchantInfo(await store.getWithMetadata("merchant", json))
@@ -321,6 +421,26 @@ export async function workspace(
         await save();
         return reply({ ...summary(a), request: a.request ?? null });
       }
+      if (op === "moderate") {
+        demand(str(x.ticket, 36) && typeof x.show === "boolean");
+        const feedback = a.links?.[x.ticket]?.feedback;
+        demand(feedback?.consent, "Sharing permission missing");
+        feedback.show = x.show;
+        await save();
+        return reply({ links: a.links });
+      }
+      if (op === "story") {
+        demand(x.revision === a.revision, fail, 409);
+        demand(
+          str(x.text, 260) &&
+            (!x.text || (visible(a) && x.consent === true && x.text.trim())),
+          "Publish your bakery and approve sharing first.",
+        );
+        a.story = x.text.trim();
+        a.revision++;
+        await save();
+        return reply({ revision: a.revision, story: a.story });
+      }
       if (op === "save") {
         updateAccount(a, x);
         demand(
@@ -329,7 +449,7 @@ export async function workspace(
           413,
         );
         await save();
-        return reply(summary(a));
+        return reply({ ...summary(a), links: a.links || {}, l: a.l });
       }
       if (op === "publish") {
         demand(
@@ -389,6 +509,24 @@ export async function workspace(
       await limit(store, ip, "merchant", 5);
       return reply(await configure(store, a, x));
     }
+    if (op === "feature") {
+      demand(validId(x.slug) && typeof x.show === "boolean");
+      a.featured ??= {};
+      if (x.show) {
+        const shop = (await read(x.slug))?.data;
+        demand(
+          visible(shop) && shop.story && shop.story === x.text,
+          "Review the current submission first.",
+        );
+        demand(
+          a.featured[x.slug] || Object.keys(a.featured).length < 4,
+          "Remove a feature first. Four places available.",
+        );
+        a.featured[x.slug] = digest(shop.story);
+      } else delete a.featured[x.slug];
+      await write(store, a, current.etag);
+      return reply();
+    }
     if (op === "clients") {
       const list = (await store.list()).blobs.filter(
         ({ key }) => key.startsWith("shops/") && validId(key.slice(6)),
@@ -402,6 +540,9 @@ export async function workspace(
           if (item)
             accounts.push({
               ...summary(item),
+              story: item.story || "",
+              featured: !!a.featured?.[item.slug],
+              via: item.via,
               invoice: item.invoice,
               b: { name: item.b.name, city: item.b.city },
             });

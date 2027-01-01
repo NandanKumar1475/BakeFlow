@@ -1,0 +1,173 @@
+.launchPad,
+.poster,
+.workGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 235px), 1fr));
+  gap: 18px;
+  align-items: start;
+}
+.launchPad {
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: clamp(18px, 5vw, 68px);
+  padding: clamp(18px, 4vw, 52px);
+  border: 1px solid var(--line);
+  border-radius: 28px;
+  background: var(--paper);
+  margin: 24px 0 40px;
+  overflow-wrap: anywhere;
+}
+.launchPad > *,
+.workGrid > *,
+.workPanel > * {
+  min-width: 0;
+}
+.launchPad .sampleMenu {
+  background: var(--soft);
+  color: var(--ink);
+  border-radius: 22px;
+  padding: clamp(14px, 2vw, 32px);
+}
+.launchPad .sampleMenu h2 {
+  font-size: clamp(24px, 3.2vw, 46px);
+}
+.launchPad .choice {
+  margin: 14px 0;
+  flex-wrap: wrap;
+}
+.sampleLine {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+.sampleLine b {
+  margin-left: auto;
+}
+.sampleLine img {
+  width: clamp(48px, 5vw, 78px);
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 14px;
+}
+.sampleMenu p,
+.workPanel p,
+.tracker p {
+  color: var(--muted);
+  font-size: 15px;
+}
+.storeExample {
+  display: inline-block;
+  margin-right: 18px;
+  color: var(--accent);
+  text-decoration: underline;
+}
+.stories {
+  grid-column: 1/-1;
+}
+.workPanel,
+.tour {
+  margin: 16px 0;
+  padding: clamp(14px, 2vw, 24px);
+  background: var(--paper);
+  color: var(--ink);
+  border-radius: 18px;
+  border: 1px solid var(--line);
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.workPanel summary {
+  cursor: pointer;
+  color: var(--accent);
+  font-weight: 600;
+  padding-block: 6px;
+}
+.workPanel input:not([type="checkbox"]),
+.workPanel textarea,
+.workPanel select,
+.tracker textarea,
+.launchPad input {
+  min-width: 0;
+  max-width: 100%;
+  width: 100%;
+  margin-top: 6px;
+}
+.workPanel label,
+.tracker label {
+  display: block;
+  margin: 10px 0;
+}
+.workPanel pre {
+  font: inherit;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: var(--soft);
+  border-radius: 14px;
+  padding: 16px;
+}
+.workPanel a,
+.tracker a,
+.tour a,
+.stories a {
+  color: var(--accent);
+  text-decoration: underline;
+}
+.workPanel .workLine {
+  border-top: 1px solid var(--line);
+  padding-block: 12px;
+}
+.poster canvas {
+  max-width: 100%;
+  height: auto;
+  border-radius: 14px;
+}
+.passLink img {
+  display: block;
+  border-radius: 12px;
+  max-width: 100%;
+}
+.passLink {
+  margin: 16px 0;
+}
+.tracker.desk {
+  max-width: 640px;
+}
+.tracker h1 {
+  font-size: clamp(30px, 6vw, 48px);
+}
+.loyalty {
+  background: var(--soft);
+}
+.loyalty progress,
+.tour progress {
+  width: 100%;
+  accent-color: var(--action, var(--accent));
+}
+.suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0;
+}
+.suggestions button,
+.launchPad button:not(.primary) {
+  background: var(--soft);
+  color: var(--ink);
+}
+.launchPad .choice button[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--paper);
+}
+@media (max-width: 800px) {
+  .launchPad,
+  .poster {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .launchPad .tabs {
+    align-items: center;
+  }
+  .launchPad .primary {
+    padding-inline: 12px;
+  }
+}

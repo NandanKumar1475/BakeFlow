@@ -165,7 +165,19 @@ export function publicData(a, slotsOnly = false) {
     if (counts[0]?.count >= 3 && counts[0].count !== counts[1]?.count)
       bestSeller = counts[0].name;
   }
-  return { ...b, products, ...slots, bestSeller };
+  const reviews = l.orders
+    .filter((o) => o.status === "Delivered" && o.ticket)
+    .map((o) => a.links?.[o.ticket]?.feedback)
+    .filter((f) => f?.show && f.consent)
+    .slice(-8)
+    .map(({ stars, text }) => ({ stars, text }));
+  return {
+    ...b,
+    products,
+    ...slots,
+    bestSeller,
+    ...(reviews.length ? { reviews } : {}),
+  };
 }
 function safeWebp(url) {
   // Only single-frame WebP without metadata. Read dimensions from the frame header.
@@ -281,6 +293,25 @@ export function updateAccount(a, x, admin = false) {
       a.published = false;
       if (a.request?.kind === "publish") delete a.request;
     }
+    const tickets = x.l.orders.filter((o) => o.ticket);
+    demand(
+      tickets.length === new Set(tickets.map((o) => o.ticket)).size,
+      "Each tracking link must be unique.",
+    );
+    const existing = new Map(
+      a.l.orders.filter((o) => o.ticket).map((o) => [o.ticket, o]),
+    );
+    const links = {};
+    for (const o of tickets) {
+      const prev = existing.get(o.ticket);
+      if (prev && (prev.phone !== o.phone || prev.name !== o.name)) {
+        delete o.ticket;
+        continue;
+      }
+      if (prev && a.links?.[o.ticket]) links[o.ticket] = a.links[o.ticket];
+      else links[o.ticket] = { until: Date.now() + 30 * 86400000 };
+    }
+    if (tickets.length || a.links) a.links = links;
     a.l = x.l;
   }
   if (a.published && x.b.phone)

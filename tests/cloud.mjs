@@ -141,6 +141,10 @@ try {
     active: true,
     sessions: [],
   });
+  if(process.argv.includes("--workshop")||process.env.WORKSHOP_TEST==="1"){
+    const {workshopTest}=await import("./workshop.mjs");
+    await workshopTest({newPage,origin,post,pass,click,fill,wait,store,handler,admin,errors});
+  } else {
   if (process.env.UI_AUDIT === "1") {
     fs.writeFileSync("test-output/ui-issues.jsonl", "");
     for (const [route, name] of [
@@ -789,6 +793,7 @@ try {
   console.log(
     "Simulated subscription approval, signed charges, duplicates and cancellation passed",
   );
+}
 } catch (e) {
   console.error(errors);
   throw e;

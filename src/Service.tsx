@@ -279,7 +279,7 @@ export function Planner({ b, min, f, update, close, hi }: any) {
     </div>
   );
 }
-export function PasteEnquiry({ orders, products, open }: any) {
+export function PasteEnquiry({ orders, products, open, chat }: any) {
   const [raw, set] = useState(""),
     [err, E] = useState("");
   return (
@@ -301,6 +301,15 @@ export function PasteEnquiry({ orders, products, open }: any) {
           placeholder="Hello …"
         />
       </label>
+      {chat && (
+        <button
+          type="button"
+          disabled={!raw.trim()}
+          onClick={() => open(chat(raw, products))}
+        >
+          Read ordinary chat
+        </button>
+      )}
       <p role="alert">{err}</p>
       <button
         className="primary"
@@ -319,7 +328,12 @@ export function PasteEnquiry({ orders, products, open }: any) {
     </>
   );
 }
-export function WorkQueue({ orders, open }: any) {
+export function WorkQueue({
+  orders,
+  open,
+  tr = (s: string) => s,
+  lang = "en",
+}: any) {
   const enquiries = orders.filter(
     (x: any) => x.status === "Enquiry" || x.status === "Pending confirmation",
   );
@@ -331,21 +345,30 @@ export function WorkQueue({ orders, open }: any) {
   return (
     <section className="queue">
       <div>
-        <h3>Needs attention</h3>
+        <h3>{tr("Needs attention")}</h3>
         <p>
-          {enquiries.length} awaiting a reply · {due.length} with a balance
+          {lang === "en" ? (
+            <>
+              {enquiries.length} awaiting a reply · {due.length} with a balance
+            </>
+          ) : (
+            <>
+              {tr("Enquiries")} · {enquiries.length} / {tr("Unpaid")} ·{" "}
+              {due.length}
+            </>
+          )}
         </p>
       </div>
       <div className="flex">
         <button onClick={() => open("Awaiting reply")}>
-          Enquiries <b>{enquiries.length}</b>
+          {tr("Enquiries")} <b>{enquiries.length}</b>
         </button>
         <button onClick={() => open("Balance due")}>
-          Unpaid <b>{due.length}</b>
+          {tr("Unpaid")} <b>{due.length}</b>
         </button>
         <button className="primary" onClick={() => open("Paste")}>
           <MessageCircle size={17} />
-          Paste enquiry
+          {tr("Paste enquiry")}
         </button>
       </div>
     </section>

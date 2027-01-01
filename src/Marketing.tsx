@@ -1,3 +1,4 @@
+import { Welcome, Comparison } from "./Workshop";
 import { ThemeButton } from "./Theme";
 import { Match } from "./Studio";
 import React, { useEffect, useRef, useState } from "react";
@@ -603,7 +604,7 @@ function WebsiteEnquiry({
   );
 }
 
-export function Business({ sample, send, publicDemo = false }: any) {
+export function Business({ sample, send, publicDemo = false, api }: any) {
   const hosted = !!(window as any).bakeCloud;
   const [plan, P] = useState(publicDemo ? undecided : "Starter"),
     [name, N] = useState(""),
@@ -637,13 +638,13 @@ export function Business({ sample, send, publicDemo = false }: any) {
         <div>
           <small>For independent bakers in India</small>
           <h1>
-            More baking.
+            {hosted ? "From chat" : "More baking."}
             <br />
-            <em>Less typing.</em>
+            <em>{hosted ? "to cake." : "Less typing."}</em>
           </h1>
           <p>
-            Share your cake menu on WhatsApp. Turn enquiries into orders, plan
-            pickups and see what each recipe earns.
+            Turn WhatsApp requests into priced cake options. Plan the bake,
+            share a tracking link and see your margin before you say yes.
           </p>
           <div className="flex">
             <a
@@ -658,11 +659,20 @@ export function Business({ sample, send, publicDemo = false }: any) {
               <ArrowRight size={18} />
             </a>
             {publicDemo ? (
-              <a href="/demo/">Try the storefront</a>
+              hosted ? (
+                <a href="/demo/#practice">Try dashboard</a>
+              ) : (
+                <a href="/demo/">Try the storefront</a>
+              )
             ) : (
               <a href="#pricing">From ₹799 once</a>
             )}
           </div>
+          {hosted && (
+            <a className="storeExample" href="/demo/">
+              Try the storefront
+            </a>
+          )}
           {publicDemo && (
             <a href="#pricing" className="leadRates">
               Free private workspace · See optional services
@@ -680,6 +690,7 @@ export function Business({ sample, send, publicDemo = false }: any) {
           </div>
         </div>
       </section>
+      {hosted && <Welcome sample={sample} api={api} />}
       {hosted && (
         <details className="tryMatch">
           <summary>Try a budget quote · No sign-up required</summary>
@@ -688,6 +699,7 @@ export function Business({ sample, send, publicDemo = false }: any) {
       )}
       <Walkthrough sample={sample} />
       <PackagePicker {...{ plan, publicDemo, hosted }} select={P} />
+      {hosted && <Comparison />}
       <section className="faq" id="faq">
         <div>
           <small>Questions</small>
@@ -791,6 +803,13 @@ export function Business({ sample, send, publicDemo = false }: any) {
       {hosted && (
         <section id="privacy" className="faq">
           <small>Privacy and support</small>
+          <p>
+            Only share tracking links with the intended customer. Links show
+            status, date, time and loyalty progress for 30 days. Revoke a link
+            in Orders to remove its feedback. Feedback is private unless
+            permission is given and the bakery publishes it. Contact the bakery
+            for removal. Baker stories require consent and review.
+          </p>
           <h2>How IcingDesk handles your data</h2>
           <p>
             IcingDesk uses Cloudflare and Netlify to host menus, protect

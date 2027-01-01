@@ -25,3 +25,22 @@ Use one Ingredients row per ingredient. Names must match the recipe and units mu
 - Copy a reorder link from an order for an available product on a published menu. Customers select options at current prices. Links include only the storefront and product name. The design gallery uses existing cake photos.
 
 Membership payments remain disabled. Netlify is the [backup](https://bakeflowindia.netlify.app/owner). Both sites use the same workspace data with separate sessions. See [recovery](launch.md). Keep a private backup before rollback. Older releases may reject new Studio fields, so restore a compatible build or fix forward without removing saved records.
+
+
+## Try the new workspace tools
+
+- [Try a practice dashboard](https://bakeflow.bakeflowindia.workers.dev/demo/#practice) with sample bookings and costs. It resets on refresh. Use sample data only. The homepage preview puts the public bakery name and theme in the link fragment. It does not create an account.
+- New owners with an empty menu can use **Overview → Guided setup**. Add a business number, first cake and pickup slots. Review the image and price before requesting publication. The mobile storefront suggests up to two available, lower-priced non-cake items when the bag includes a cake. It never adds them automatically.
+- In **Chat & quotes**, paste a conversation with permission. English keyword matching recognises common date, budget, phone, time and cake phrases. Check suggestions manually, especially conflicting messages. Enter base and upgrade costs for up to three customer options. Download or copy the quote, then save the selected draft separately. An indicated slot is not a reservation.
+- Use **Health & reports** for a text report. The score subtracts 25 per flagged category, with overdue balances and low stock checked across dates. The margin and missing-cost checks use delivered orders in the selected month. This is a planning aid.
+- **Festival poster** generates a 1080 × 1350 PNG on the device. Verify the product, price and image rights before posting.
+- The dashboard language selector translates navigation, key actions and summary labels into Hindi or Marathi. Detailed forms and exports are in English.
+
+## Customer access and consent
+
+1. In a published store, open **Orders → Customer tracking & feedback** and create a private link. Send it to the intended customer only. Anyone holding the link or QR can read the order stage, date, time and loyalty progress for 30 days. Shared phone numbers share one loyalty balance. The link expires independently of delivery.
+2. The customer can submit feedback once after delivery. Anyone with the link can do this. Verify the source yourself. Check for personal information before publishing. Only consented reviews can be published. Reload Orders to see new feedback. Hide a review or revoke the link to remove it. Revocation deletes its feedback. A backup restore also removes these links and feedback.
+3. **Invite a baker** provides a link for a published bakery. A signup only credits the referrer if the new owner opts in. Badges are based on registrations, without cash rewards or discounts.
+4. To volunteer a homepage story, submit it from a published bakery with consent. Admin reviews the submission before displaying it. A maximum of four current stories are shown. Withdraw via the same field. No sample reviews are presented as real experiences.
+
+Membership billing remains disabled. For site support, email bakeflowindia@gmail.com. Never include recovery codes, tracking URLs or customer details in support requests.

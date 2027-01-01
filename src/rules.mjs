@@ -217,7 +217,9 @@ function recipeBook(rows) {
 const int = (v, max) => Number.isInteger(v) && v >= 0 && v <= max;
 function extensions(x, k) {
   if (k !== "orders")
-    return !["job", "occasion", "quote", "reward"].some((t) => t in x);
+    return !["job", "occasion", "quote", "reward", "ticket"].some(
+      (t) => t in x,
+    );
   const { job: j, occasion: o, quote: q, reward: r } = x;
   return (
     (!("job" in x) ||
@@ -255,6 +257,11 @@ function extensions(x, k) {
         /^[A-Z0-9-]{4,16}$/.test(q.code) &&
         str(q.scope, 360) &&
         typeof q.approved === "boolean")) &&
+    (x.ticket === undefined ||
+      (str(x.ticket, 36) &&
+        /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/.test(
+          x.ticket,
+        ))) &&
     (r === undefined || typeof r === "boolean")
   );
 }
@@ -309,6 +316,7 @@ export function ledger(l) {
               "occasion",
               "quote",
               "reward",
+              "ticket",
             ]) &&
             extensions(x, k) &&
             filled(x.name) &&

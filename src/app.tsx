@@ -1,3 +1,11 @@
+import {
+  chatFields,
+  Workshop,
+  Tracking,
+  PassTools,
+  Language,
+  barLabel,
+} from "./Workshop";
 import { ThemeButton } from "./Theme";
 import {
   Studio,
@@ -480,6 +488,18 @@ function Shop({ b: initial, publicDemo = false }: any) {
             </p>
           )}
           <Gallery {...{ products, open, hi }} />
+          {!!b.reviews?.length && (
+            <details className="designBook">
+              <summary>
+                {hi ? "ग्राहक समीक्षा" : "Customer reviews"} · {b.reviews.length}
+              </summary>
+              {b.reviews.map((r: any, i: number) => (
+                <blockquote key={i}>
+                  {r.stars}/5 · {r.text}
+                </blockquote>
+              ))}
+            </details>
+          )}
           <section id="menu">
             <div className="row">
               <h2>{t("Our menu")}</h2>
@@ -708,6 +728,38 @@ function Shop({ b: initial, publicDemo = false }: any) {
                     </div>
                   </section>
                 ))}
+                {count > 0 && cart.some((x) => x.options) && (
+                  <div className="suggestions">
+                    {products
+                      .filter(
+                        (z: any) =>
+                          !z.cake && !cart.some((x) => x.name === z.name),
+                      )
+                      .sort((a: any, b: any) => a.price - b.price)
+                      .slice(0, 2)
+                      .map((z: any, i: number) => (
+                        <button
+                          key={z.name}
+                          type="button"
+                          onClick={() =>
+                            A([
+                              ...cart,
+                              {
+                                name: z.name,
+                                price: z.price,
+                                qty: 1,
+                                options: null,
+                                unit: z.unit,
+                              },
+                            ])
+                          }
+                        >
+                          {hi ? "जोड़ें" : "Pair with"} {z.name} · +
+                          {money(z.price)}
+                        </button>
+                      ))}
+                  </div>
+                )}
                 <button onClick={close}>{t("Continue shopping")}</button>
                 {!!count && (
                   <form
@@ -880,7 +932,7 @@ function Shop({ b: initial, publicDemo = false }: any) {
                 <button onClick={() => M("Your bag")}>
                   {t("Edit details")}
                 </button>
-                {b.phone ? (
+                {b.phone && !publicDemo ? (
                   <a
                     className="primary"
                     href={
@@ -994,7 +1046,7 @@ function Editor({ initial, onSave, permissions }: any) {
         <button className="primary" onClick={() => V(false)}>
           Back to editor
         </button>
-        <Shop b={b} />
+        <Shop b={b} publicDemo={path === "/demo"} />
       </>
     );
   return (
@@ -1308,12 +1360,83 @@ function Editor({ initial, onSave, permissions }: any) {
     </form>
   );
 }
+function Practice() {
+  const b = win.shop,
+    date = india().slice(0, 10),
+    cake = b.products[0];
+  const recipe = {
+    name: cake.name,
+    sale: "1200",
+    work: "420",
+    items: [{ name: "Flour", pack: "1000", used: "300", price: "80" }],
+  };
+  const [a, U] = state<any>(() => ({
+    b,
+    slug: "practice",
+    sandbox: true,
+    live: false,
+    l: {
+      recipes: [recipe],
+      expenses: [],
+      stock: [
+        {
+          name: "Flour",
+          detail: "g",
+          amount: 500,
+          paid: 100,
+          date,
+          status: "Enquiry",
+        },
+      ],
+      orders: ["Confirmed", "Delivered", "Enquiry"].map((status, i) => ({
+        name: ["Asha", "Kabir", "Mira"][i],
+        detail: "Sample celebration cake",
+        product: cake.name,
+        date,
+        time: ["16:00", "10:00", "18:00"][i],
+        amount: 1200,
+        paid: [500, 1200, 0][i],
+        status,
+        job: { ...jobFor(recipe), minutes: 60 },
+      })),
+    },
+  }));
+  return (
+    <main className="office desk">
+      <div className="row">
+        <a href="/">← IcingDesk</a>
+        <ThemeButton />
+        <button onClick={() => location.reload()}>Reset demo</button>
+      </div>
+      <p className="hint">
+        Practice dashboard · Changes stay in memory until refresh. Use sample
+        details only. <a href="/register">Create your workspace ↗</a>
+      </p>
+      <Owner a={a} U={U} />
+    </main>
+  );
+}
+function previewShop() {
+  const q = new URLSearchParams(location.hash.slice(1)),
+    theme = q.get("palette");
+  return {
+    ...win.shop,
+    name: q.get("brand")?.slice(0, 60) || win.shop.name,
+    theme: ["Rose", "Pistachio", "Cocoa"].includes(theme || "")
+      ? theme
+      : win.shop.theme,
+  };
+}
 async function app() {
+  if (cloud && path === "/owner" && location.hash.startsWith("#track="))
+    return <Tracking api={api} />;
+  if (cloud && path === "/demo" && location.hash === "#practice")
+    return <Practice />;
   if (win.bakeFlowDemo)
     return path === "/demo" ? (
-      <Shop b={win.shop} publicDemo />
+      <Shop b={previewShop()} publicDemo />
     ) : (
-      <Business sample={win.shop} publicDemo />
+      <Business sample={win.shop} api={api} publicDemo />
     );
   if (cloud && ["/register", "/recover"].includes(path))
     return <Onboarding api={api} recover={path === "/recover"} />;
@@ -1624,6 +1747,8 @@ function Account() {
   );
 }
 function Owner({ a, U }: any) {
+  const [lang, L] = state(() => localStorage.getItem("desk-lang") || "en");
+  const tr = (k: string) => barLabel(lang, k);
   const [period, setPeriod] = state("");
   const shopLink = (cloud ? publicSite : "") + "/s/" + a.slug;
   const [shareMenu, setSharing] = state(false),
@@ -1647,6 +1772,10 @@ function Owner({ a, U }: any) {
     [quote, showQuote] = state<any>(),
     [customer, selectCustomer] = state("");
   async function write(b: any, l: any) {
+    if (a.sandbox) {
+      U({ ...a, b, l });
+      return;
+    }
     let result = await api(
       "save",
       cloud ? { slug: a.slug, revision: a.revision, b, l } : { ...a, b, l },
@@ -1750,7 +1879,8 @@ function Owner({ a, U }: any) {
     <>
       <div className="row">
         <h2>{b.name}</h2>
-        {(!cloud || a.live) && <a href={shopLink}>Visit store ↗</a>}
+        <Language lang={lang} set={L} demo={a.sandbox} />
+        {(!cloud || a.live) && <a href={shopLink}>{tr("Visit store")} ↗</a>}
       </div>
       <div
         className="tabs workspaceTabs"
@@ -1766,7 +1896,7 @@ function Owner({ a, U }: any) {
           "Expenses",
           ...(b.allowStock === false ? [] : ["Ingredients"]),
           "Store",
-          ...(cloud ? ["Plan"] : []),
+          ...(cloud && !a.sandbox ? ["Plan"] : []),
         ].map((t) => (
           <button
             key={t}
@@ -1779,7 +1909,7 @@ function Owner({ a, U }: any) {
               Y("");
             }}
           >
-            {t}
+            {tr(t)}
           </button>
         ))}
       </div>
@@ -1820,7 +1950,8 @@ function Owner({ a, U }: any) {
             <p>
               Includes your menu, customer records, recipes, expenses and stock.
               Keep this file on an encrypted device. It contains no passwords or
-              payment credentials.
+              payment credentials. Restoring a backup revokes tracking links and
+              removes associated feedback.
             </p>
             <div className="tabs">
               <button
@@ -1831,7 +1962,10 @@ function Owner({ a, U }: any) {
                       format: "bakeflow-workspace-1",
                       slug: a.slug,
                       b,
-                      l,
+                      l: {
+                        ...l,
+                        orders: l.orders.map(({ ticket, ...row }: any) => row),
+                      },
                     }),
                   )
                 }
@@ -1862,7 +1996,12 @@ function Owner({ a, U }: any) {
                           "Replace this bakery’s menu and records with the backup? Download the current backup first. Live menu changes take effect immediately.",
                         )
                       ) {
-                        await write(d.b, d.l);
+                        await write(d.b, {
+                          ...d.l,
+                          orders: d.l.orders.map(
+                            ({ ticket, ...order }: any) => order,
+                          ),
+                        });
                         location.reload();
                       }
                     } catch (e) {
@@ -1878,8 +2017,9 @@ function Owner({ a, U }: any) {
         <Editor initial={b} onSave={(b: any) => write(b, l)} />
       ) : tab === "Overview" ? (
         <>
-          {cloud && (
+          {cloud && !a.sandbox && (
             <AccessPanel
+              tr={tr}
               a={a}
               api={api}
               update={U}
@@ -1894,16 +2034,30 @@ function Owner({ a, U }: any) {
           )}
           <button className="studioEntry" onClick={() => T("Studio")}>
             <span>
-              <b>Open Studio</b>
+              <b>{tr("Open Studio")}</b>
               <br />
-              Budget quotes · Kitchen plan · Repeat sales
+              {tr("Budget quotes · Kitchen plan · Repeat sales")}
             </span>
             <span>→</span>
           </button>
-          <WorkQueue orders={l.orders} open={openQueue} />
+          {cloud && (
+            <Workshop
+              lang={lang}
+              a={a}
+              api={api}
+              update={U}
+              site={publicSite}
+              write={write}
+              create={(x: any) => {
+                openQueue("All");
+                J({ ...x, i: -1 });
+              }}
+            />
+          )}
+          <WorkQueue tr={tr} lang={lang} orders={l.orders} open={openQueue} />
           <div className="reportFilter">
             <label>
-              Results by fulfilment month
+              {tr("Results by fulfilment month")}
               <input
                 type="month"
                 value={period}
@@ -1924,7 +2078,7 @@ function Owner({ a, U }: any) {
                 ])
               }
             >
-              Download summary
+              {tr("Download summary")}
             </button>
           </div>
           <div className="stats">
@@ -1937,7 +2091,7 @@ function Owner({ a, U }: any) {
               <section className="panel" key={k}>
                 <span className="flex">
                   {React.createElement(metrics[i], { size: 17 })}
-                  {k}
+                  {tr(k)}
                 </span>
                 <h2>{money(v)}</h2>
               </section>
@@ -1950,7 +2104,7 @@ function Owner({ a, U }: any) {
           <Trends orders={l.orders} />
           {b.allowStock !== false && (
             <>
-              <h3>Stock reminders</h3>
+              <h3>{tr("Stock reminders")}</h3>
               <p>
                 {low.map((x: any) => x.name).join(", ") ||
                   "No recorded items below threshold."}
@@ -1980,10 +2134,13 @@ function Owner({ a, U }: any) {
                 })
               }
             >
-              + Add {orders ? "order" : stock ? "ingredient" : "expense"}
+              +{" "}
+              {tr(
+                orders ? "Add order" : stock ? "Add ingredient" : "Add expense",
+              )}
             </button>
             {tab === "Orders" && (
-              <button onClick={() => paste(true)}>Paste enquiry</button>
+              <button onClick={() => paste(true)}>{tr("Paste enquiry")}</button>
             )}
             {!!view.length && (
               <button
@@ -1994,6 +2151,7 @@ function Owner({ a, U }: any) {
                       orders
                         ? {
                             ...x,
+                            ticket: undefined,
                             job: x.job?.recipe || "",
                             occasion: x.occasion?.kind || "",
                             quote: x.quote?.code || "",
@@ -2023,21 +2181,21 @@ function Owner({ a, U }: any) {
                   )
                 }
               >
-                Export CSV
+                {tr("Export CSV")}
               </button>
             )}
           </div>
           <div className="two">
             <Field
-              label={orders ? "Search by name or phone" : "Search by name"}
+              label={tr(orders ? "Search by name or phone" : "Search by name")}
               v={filter}
               set={Q}
             />
-            <Field type="date" label="Filter date" v={day} set={Y} />
+            <Field type="date" label={tr("Filter date")} v={day} set={Y} />
           </div>
           {tab === "Orders" && (
             <Field
-              label="Filter orders"
+              label={tr("Filter orders")}
               v={stage}
               set={stageSet}
               options={["All", "Awaiting reply", "Balance due", ...statuses]}
@@ -2046,6 +2204,7 @@ function Owner({ a, U }: any) {
           {pasting && (
             <Modal title="Import from WhatsApp" close={() => paste(false)}>
               <PasteEnquiry
+                chat={chatFields}
                 orders={l.orders}
                 products={b.products}
                 open={(x: any) => {
@@ -2199,8 +2358,26 @@ function Owner({ a, U }: any) {
                         }
                       />
                     )}
+                  {orders && cloud && a.live && (
+                    <PassTools
+                      key={x.i}
+                      a={a}
+                      o={x}
+                      api={api}
+                      update={U}
+                      site={publicSite}
+                      save={(ticket: any) =>
+                        write(b, {
+                          ...l,
+                          orders: rows.map((o, j) =>
+                            x.i === j ? { ...o, ticket } : o,
+                          ),
+                        })
+                      }
+                    />
+                  )}
                   <div className="tabs">
-                    <button onClick={() => J(x)}>Edit</button>
+                    <button onClick={() => J(x)}>{tr("Edit")}</button>
                     {orders &&
                       cloud &&
                       a.live &&
@@ -2232,6 +2409,7 @@ function Owner({ a, U }: any) {
                           onClick={() =>
                             J({
                               ...x,
+                              ticket: undefined,
                               quote: undefined,
                               reward: undefined,
                               occasion: undefined,
@@ -2615,6 +2793,25 @@ function Admin({ collection }: any) {
                   Manage {x.slug}
                 </button>
               </div>
+              {cloud && x.via && <p>Invited by @{x.via}</p>}
+              {cloud && (x.story || x.featured) && (
+                <section className="workPanel">
+                  <p>{x.story || "Story withdrawn"}</p>
+                  <button
+                    onClick={() =>
+                      act("feature", {
+                        slug: x.slug,
+                        text: x.story,
+                        show: !x.featured,
+                      })
+                    }
+                  >
+                    {x.featured
+                      ? "Remove from homepage"
+                      : "Approve homepage story"}
+                  </button>
+                </section>
+              )}
               {cloud && (
                 <small>
                   {!x.approved

@@ -1,0 +1,1226 @@
+import React, { useEffect, useRef, useState } from "react";
+import QR from "qrcode";
+import { today } from "./Management";
+import { capacity, orderCost } from "./production.mjs";
+import { booked, available } from "./fulfilment.mjs";
+import { ThemeButton } from "./Theme";
+import "./workshop.css";
+const money = (n: number) =>
+  "₹" + n.toLocaleString("en-IN", { maximumFractionDigits: 2 });
+export function FileButton({ name, text, label }: any) {
+  return (
+    <button
+      type="button"
+      onClick={() => {
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(
+          new Blob([text], { type: "text/plain;charset=utf-8" }),
+        );
+        a.download = name + ".txt";
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+      }}
+    >
+      {label}
+    </button>
+  );
+}
+export function LinkCard({ link, label }: any) {
+  const [qr, Q] = useState(""),
+    [status, S] = useState("");
+  useEffect(() => {
+    let ok = true;
+    Q("");
+    S("");
+    QR.toDataURL(link, { width: 400, margin: 4 })
+      .then((x) => {
+        if (ok) Q(x);
+      })
+      .catch(() => {
+        if (ok) S("Share the link instead.");
+      });
+    return () => {
+      ok = false;
+    };
+  }, [link]);
+  return (
+    <div className="passLink">
+      <a href={link} target="_blank" rel="noreferrer">
+        {label} ↗
+      </a>
+      <input
+        aria-label={label + " URL"}
+        onFocus={(e) => e.target.select()}
+        readOnly
+        value={link}
+      />
+      <div className="tabs">
+        <button
+          type="button"
+          onClick={async () => {
+            try {
+              await navigator.clipboard.writeText(link);
+              S("Copied");
+            } catch {
+              S("Select the link and copy it manually.");
+            }
+          }}
+        >
+          Copy link
+        </button>
+        {qr && (
+          <a download="IcingDesk-QR.png" href={qr}>
+            Download QR
+          </a>
+        )}
+      </div>
+      <output>{status}</output>
+      {qr && <img src={qr} width="168" alt={label + " QR"} />}
+    </div>
+  );
+}
+export function PassTools({ a, o, save, site, api, update }: any) {
+  const [msg, S] = useState(""),
+    [busy, B] = useState(false),
+    [show, V] = useState(false);
+  const info = a.links?.[o.ticket],
+    feedback = info?.feedback;
+  async function run(f: any) {
+    B(true);
+    S("");
+    try {
+      await f();
+    } catch (e) {
+      S(String(e));
+    } finally {
+      B(false);
+    }
+  }
+  return (
+    <details className="workPanel" onToggle={(e) => V(e.currentTarget.open)}>
+      <summary>
+        Customer tracking & feedback{" "}
+        {feedback ? "· " + feedback.stars + "/5" : ""}
+      </summary>
+      <p>
+        Anyone with this link can see order status, handover date, time and
+        loyalty balance for 30 days. Verify the customer and phone before
+        sharing. Share privately.
+      </p>
+      {show && info?.until > Date.now() && (
+        <>
+          <LinkCard
+            label="Track order & leave feedback"
+            link={site + "/owner#track=" + a.slug + "." + o.ticket}
+          />
+          <p>
+            Expires {new Date(info.until).toLocaleDateString("en-IN")}. Feedback
+            opens after delivery.
+          </p>
+        </>
+      )}
+      {feedback && (
+        <>
+          <blockquote>{feedback.text}</blockquote>
+          {feedback.consent ? (
+            <button
+              disabled={busy}
+              onClick={() =>
+                run(async () =>
+                  update({
+                    ...a,
+                    ...(await api("moderate", {
+                      ticket: o.ticket,
+                      show: !feedback.show,
+                    })),
+                  }),
+                )
+              }
+            >
+              {feedback.show ? "Hide review" : "Publish anonymous review"}
+            </button>
+          ) : (
+            <p>Private feedback only</p>
+          )}
+        </>
+      )}
+      {o.ticket ? (
+        <button
+          disabled={busy}
+          onClick={() => {
+            if (confirm("Revoke this link and remove its feedback?"))
+              run(() => save(undefined));
+          }}
+        >
+          Revoke link
+        </button>
+      ) : (
+        <button
+          disabled={busy}
+          onClick={() => run(() => save(crypto.randomUUID()))}
+        >
+          Create private link
+        </button>
+      )}
+      <output>{msg}</output>
+    </details>
+  );
+}
+export function Tracking({ api }: any) {
+  const [data, D] = useState<any>(),
+    [msg, S] = useState(""),
+    [busy, B] = useState(false);
+  const [slug, ticket] = location.hash.slice(7).split(".");
+  async function load(f?: HTMLFormElement) {
+    B(true);
+    S("");
+    try {
+      const fields = f ? new FormData(f) : null;
+      D(
+        await api(f ? "feedback" : "track", {
+          slug,
+          ticket,
+          ...(fields
+            ? {
+                stars: Number(fields.get("stars")),
+                text: fields.get("text"),
+                consent: fields.has("consent"),
+              }
+            : {}),
+        }),
+      );
+    } catch (e) {
+      D(null);
+      S(String(e));
+    } finally {
+      B(false);
+    }
+  }
+  useEffect(() => {
+    document.title = "Private order · IcingDesk";
+    load();
+    const reload = () => location.reload();
+    window.addEventListener("hashchange", reload);
+    return () => window.removeEventListener("hashchange", reload);
+  }, []);
+  const l = data?.loyalty;
+  return (
+    <main className="desk tracker">
+      <div className="row">
+        <small>Private order · IcingDesk</small>
+        <ThemeButton compact />
+      </div>
+      {data && (
+        <>
+          <section className="panel">
+            <h1>{data.bakery}</h1>
+            <h2>{data.status}</h2>
+            <p>
+              Handover · {data.date} {data.time} IST
+            </p>
+            <p>
+              Contact the bakery directly for changes. Keep this link private.
+            </p>
+          </section>
+          {l && (
+            <section className="panel loyalty">
+              <small>My loyalty card</small>
+              <h2>{l.available} rewards available</h2>
+              <progress max={l.step} value={l.stamps} />
+              <p>
+                {l.stamps} of {l.step} deliveries toward your next reward. Ask
+                the bakery to redeem.
+              </p>
+            </section>
+          )}
+          {data.rated ? (
+            <p>Thank you for your feedback.</p>
+          ) : data.status === "Delivered" ? (
+            <form
+              className="panel"
+              onSubmit={(e) => {
+                e.preventDefault();
+                load(e.currentTarget);
+              }}
+            >
+              <h2>How was your order?</h2>
+              <label>
+                Rating
+                <select name="stars" required defaultValue="">
+                  <option value="">Select a rating</option>
+                  {[5, 4, 3, 2, 1].map((n) => (
+                    <option key={n} value={n}>
+                      {n} / 5
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                Feedback · no personal information
+                <textarea name="text" required maxLength={300} />
+              </label>
+              <label>
+                <input type="checkbox" name="consent" /> Allow the bakery to
+                display this review anonymously on its menu
+              </label>
+              <button className="primary" disabled={busy}>
+                Submit feedback
+              </button>
+            </form>
+          ) : null}
+        </>
+      )}
+      <p role="status">{busy ? "Checking…" : msg}</p>
+      <button disabled={busy} onClick={() => load()}>
+        Refresh status
+      </button>
+    </main>
+  );
+}
+export function Poster({ b }: any) {
+  const [product, P] = useState(0),
+    [headline, H] = useState("Festival specials"),
+    [offer, O] = useState("Pre-order your favourites"),
+    [tone, T] = useState("#76233e"),
+    [err, E] = useState("");
+  const canvas = useRef<HTMLCanvasElement>(null),
+    item = b.products[product],
+    photo = item?.pic || b.cover;
+  useEffect(() => {
+    const c = canvas.current!,
+      ctx = c.getContext("2d")!,
+      im = new Image();
+    let valid = true;
+    function draw() {
+      if (!valid) return;
+      ctx.fillStyle = tone;
+      ctx.fillRect(0, 0, 1080, 1350);
+      if (im.naturalWidth) {
+        const k = Math.max(1080 / im.width, 730 / im.height);
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(0, 160, 1080, 730);
+        ctx.clip();
+        ctx.drawImage(
+          im,
+          (1080 - im.width * k) / 2,
+          160 + (730 - im.height * k) / 2,
+          im.width * k,
+          im.height * k,
+        );
+        ctx.restore();
+      }
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#fff6ec";
+      function line(s: string, y: number, size: number, face = "DM Sans") {
+        ctx.font = size + "px " + face;
+        ctx.fillText(s, 540, y, 950);
+      }
+      line(b.name, 105, 60, "Fraunces");
+      line(headline, 1010, 88, "Fraunces");
+      line(
+        item
+          ? item.name + " · " + money(item.price) + " / " + item.unit
+          : b.city,
+        1110,
+        50,
+      );
+      line(offer, 1200, 42);
+      line(b.phone ? "WhatsApp · " + b.phone : b.city, 1290, 40);
+    }
+    im.onload = draw;
+    im.onerror = () => E("Choose another photo.");
+    im.src = photo;
+    document.fonts.ready.then(draw);
+    return () => {
+      valid = false;
+    };
+  }, [photo, headline, offer, tone, item, b]);
+  return (
+    <div className="poster">
+      <div>
+        <label>
+          Featured product
+          <select value={product} onChange={(e) => P(+e.target.value)}>
+            {b.products.map((x: any, i: number) => (
+              <option key={i} value={i}>
+                {x.name}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          Festival headline
+          <input
+            value={headline}
+            maxLength={45}
+            onChange={(e) => H(e.target.value)}
+          />
+        </label>
+        <label>
+          Offer or deadline
+          <input
+            value={offer}
+            maxLength={65}
+            onChange={(e) => O(e.target.value)}
+          />
+        </label>
+        <label>
+          Poster colour
+          <select value={tone} onChange={(e) => T(e.target.value)}>
+            <option value="#76233e">Rose</option>
+            <option value="#164b42">Emerald</option>
+            <option value="#573724">Cocoa</option>
+          </select>
+        </label>
+        <p>
+          Check availability, price and contact details before sharing. Use only
+          photos you own or have permission to share.
+        </p>
+        <button
+          className="primary"
+          onClick={() => {
+            try {
+              const a = document.createElement("a");
+              a.download = "Festival.png";
+              a.href = canvas.current!.toDataURL("image/png");
+              a.click();
+            } catch {
+              E("Use a locally uploaded photo.");
+            }
+          }}
+        >
+          Download poster
+        </button>
+        <output>{err}</output>
+      </div>
+      <canvas
+        ref={canvas}
+        width="1080"
+        height="1350"
+        aria-label="Festival poster preview"
+      />
+    </div>
+  );
+}
+
+import { minimum } from "./production.mjs";
+import { conflict, fullDates } from "./fulfilment.mjs";
+import { validDay } from "./rules.mjs";
+export function chatFields(text: string, products: any[]) {
+  const msg = text.replace(
+    /^\[?\d{1,2}[\/.\-]\d{1,2}[\/.\-]\d{2,4},?\s+\d+:\d+[^\n]*?[-\]]\s*/gm,
+    "",
+  );
+  const pick = (re: RegExp) => Array.from(msg.matchAll(re)).at(-1);
+  const when =
+    pick(/\b(20\d\d-\d\d-\d\d|\d{1,2}[\/-]\d{1,2}[\/-]20\d\d)\b/g)?.[1] || "";
+  let day =
+    when.startsWith("20") && when[4] === "-"
+      ? when
+      : when
+          .split(/[\/-]/)
+          .reverse()
+          .map((x) => x.padStart(2, "0"))
+          .join("-");
+  const weekday = pick(
+    /\b(sunday|monday|tuesday|wednesday|thursday|friday|saturday|tomorrow|today)\b/gi,
+  )?.[1].toLowerCase();
+  if (!when && weekday) {
+    const d = new Date(today() + "T00:00:00Z");
+    const delta =
+      weekday === "tomorrow"
+        ? 1
+        : weekday === "today"
+          ? 0
+          : (7 +
+              "sunday monday tuesday wednesday thursday friday saturday"
+                .split(" ")
+                .indexOf(weekday) -
+              d.getUTCDay()) %
+              7 || 7;
+    day = new Date(+d + delta * 86400000).toISOString().slice(0, 10);
+  }
+  const h = pick(/\b(1[0-2]|[1-9])(?::([0-5]\d))?\s*(am|pm)\b/gi);
+  const price = pick(
+    /(?:budget\s*(?:is|of|:)?\s*(?:₹|rs\.?)?|₹|rs\.?|inr)\s*([\d,]+(?:\.\d{1,2})?)/gi,
+  );
+  const product = products
+    .filter(
+      (p) => p.available && msg.toLowerCase().includes(p.name.toLowerCase()),
+    )
+    .sort((a, b) => b.name.length - a.name.length)[0];
+  return {
+    date: validDay(day) ? day : "",
+    time: h
+      ? String((+h[1] % 12) + (h[3].toLowerCase() === "pm" ? 12 : 0)).padStart(
+          2,
+          "0",
+        ) +
+        ":" +
+        (h[2] || "00")
+      : "",
+    name:
+      pick(/(?:my name is|name:|i am)\s+([\p{L} ]{2,40})/giu)?.[1]?.trim() ||
+      "",
+    phone: pick(/\b([6-9]\d{9})\b/g)?.[1] || "",
+    amount: price ? Number(price[1].replaceAll(",", "")) : 0,
+    product: product?.name || "",
+    paid: 0,
+    status: "Enquiry",
+    detail: [
+      product?.name || "Custom cake",
+      pick(/\d+(?:\.\d+)?\s*(kg|g)\b/gi)?.[0],
+      ...[
+        "eggless",
+        "birthday",
+        "chocolate",
+        "vanilla",
+        "anniversary",
+        "delivery",
+        "pickup",
+      ].filter((v) => msg.toLowerCase().includes(v)),
+    ]
+      .filter(Boolean)
+      .join(" · "),
+  };
+}
+export function ChatDesk({ a, create }: any) {
+  const [raw, R] = useState(
+      a.sandbox
+        ? "Hi, I am Asha. I need a 2 kg eggless chocolate cake on Saturday at 5 pm. Budget ₹1,800."
+        : "",
+    ),
+    [o, D] = useState<any>(),
+    [cost, C] = useState(""),
+    [margin, M] = useState("30"),
+    [extra, X] = useState(""),
+    [note, N] = useState("");
+  const { b, l } = a;
+  const [up, V] = useState(["", ""]);
+  const valid =
+    cost !== "" &&
+    +cost > 0 &&
+    +cost <= 1e7 &&
+    +margin >= 0 &&
+    +margin <= 90 &&
+    margin !== "" &&
+    up.every((x) => +x >= 0 && +x <= 1e6) &&
+    +up[1] >= +up[0] &&
+    +extra >= 0 &&
+    +extra <= 1000000;
+  const options = valid
+    ? [0, ...up.map(Number)]
+        .map((n, i) => ({
+          price: minimum(+cost + n + Number(extra), Number(margin)),
+          cost: +cost + n + Number(extra),
+          name: ["Classic", "Celebration", "Signature"][i],
+        }))
+        .filter((x, i, all) => !i || x.price > all[i - 1].price)
+    : [];
+  const slots = o?.date
+    ? available(
+        { ...b, full: fullDates(b, l.orders) },
+        o.date,
+        new Date(Date.now() + (5.5 + Number(b.hours || 0)) * 3600000)
+          .toISOString()
+          .slice(0, 16),
+      ).filter(
+        (t: string) =>
+          !conflict(
+            b,
+            [...l.orders, { ...o, status: "Confirmed", time: t }],
+            l.orders,
+          ),
+      )
+    : [];
+  const quote = o
+    ? [
+        b.name + " · Cake options",
+        o.detail,
+        o.date + " " + o.time + " IST",
+        ...options.map((x) => x.name + " · " + money(x.price)),
+        note,
+        "Please choose a design. Final availability and booking require confirmation.",
+      ].join("\n")
+    : "";
+  return (
+    <div className="workPanel">
+      <p>
+        Paste a conversation with permission. Pattern matching runs on this
+        device. Check dates, prices and details. The original chat is not saved.
+      </p>
+      <label>
+        Conversation
+        <textarea
+          maxLength={8000}
+          value={raw}
+          onChange={(e) => {
+            R(e.target.value);
+            D(null);
+          }}
+          placeholder="2 kg eggless chocolate cake for Saturday at 5 pm. Budget ₹1,800."
+        />
+      </label>
+      <button
+        disabled={!raw.trim()}
+        onClick={() => {
+          D(chatFields(raw, b.products));
+          C(a.sandbox ? "850" : "");
+          V(a.sandbox ? ["150", "350"] : ["", ""]);
+          X(a.sandbox ? "100" : "");
+          N(
+            a.sandbox
+              ? "Classic buttercream · Celebration with topper · Signature with fresh flowers"
+              : "",
+          );
+        }}
+      >
+        Read conversation
+      </button>
+      {o && (
+        <>
+          <div className="workGrid">
+            {[
+              ["name", "Customer", "text"],
+              ["phone", "Phone", "tel"],
+              ["date", "Requested date", "date"],
+              ["time", "Requested time", "time"],
+              ["amount", "Budget (₹)", "number"],
+              ["detail", "Cake brief", "text"],
+            ].map(([k, label, type]) => (
+              <label key={k}>
+                {label}
+                <input
+                  type={type}
+                  value={o[k]}
+                  onChange={(e) =>
+                    D({
+                      ...o,
+                      [k]: type === "number" ? +e.target.value : e.target.value,
+                    })
+                  }
+                />
+              </label>
+            ))}
+          </div>
+          <p>
+            Possible slots ·{" "}
+            {slots.join(", ") || "Check the date and store hours"}{" "}
+            {o.date &&
+              " · " +
+                capacity(l.orders, o.date).minutes +
+                " minutes already booked"}
+          </p>
+          <button onClick={() => create(o)}>Review enquiry draft</button>
+          <h3>Build a quote</h3>
+          <p>
+            Include labour and overhead. Enter the cost of each upgrade above
+            the base. Leave upgrades empty for one option.
+          </p>
+          <div className="workGrid">
+            {[
+              [cost, C, "Base cost (₹)"],
+              [extra, X, "Delivery and extras (₹)"],
+              [margin, M, "Margin (%)"],
+              ...up.map((v, i) => [
+                v,
+                (s: string) => V(up.map((x, j) => (i === j ? s : x))),
+                ["Celebration upgrade (₹)", "Signature upgrade (₹)"][i],
+              ]),
+            ].map(([v, fn, label]: any) => (
+              <label key={label}>
+                {label}
+                <input
+                  type="number"
+                  value={v}
+                  onChange={(e) => fn(e.target.value)}
+                />
+              </label>
+            ))}
+          </div>
+          <label>
+            Describe the designs for your customer
+            <textarea
+              value={note}
+              maxLength={360}
+              onChange={(e) => N(e.target.value)}
+            />
+          </label>
+          {!valid && (
+            <p>
+              Enter a positive base cost, margin up to 90% and upgrades in
+              increasing order.
+            </p>
+          )}
+          {options.map((x) => (
+            <div key={x.name} className="workLine">
+              <b>
+                {x.name} · {money(x.price)}
+              </b>{" "}
+              · profit {money(x.price - x.cost)} · 50% advance{" "}
+              {money(x.price / 2)} ·{" "}
+              {x.price <= o.amount ? "within budget" : "above budget"}{" "}
+              <button
+                onClick={() =>
+                  create({
+                    ...o,
+                    amount: x.price,
+                    detail: o.detail + " · " + x.name + " " + note,
+                    job: {
+                      base: 0,
+                      extra: Number(x.cost.toFixed(2)),
+                      minutes: 0,
+                      batches: 1,
+                      materials: [],
+                      recipe: "",
+                      track: false,
+                      drawn: false,
+                      delivery: /delivery/i.test(o.detail),
+                    },
+                  })
+                }
+              >
+                Draft {x.name}
+              </button>
+            </div>
+          ))}
+          {valid && (
+            <>
+              <pre>{quote}</pre>
+              <FileButton
+                text={quote}
+                name="Cake-options"
+                label="Download customer quote"
+              />
+              <button
+                onClick={() => {
+                  navigator.clipboard
+                    ?.writeText(quote)
+                    .catch(() => prompt("Copy quote", quote)) ??
+                    prompt("Copy quote", quote);
+                }}
+              >
+                Copy reply
+              </button>
+            </>
+          )}
+        </>
+      )}
+    </div>
+  );
+}
+export function Health({ l }: any) {
+  const [month, M] = useState(today().slice(0, 7));
+  const list = l.orders.filter(booked),
+    late = list.filter((o: any) => o.date < today() && o.paid < o.amount),
+    low = l.stock.filter((s: any) => s.amount <= s.paid);
+  const done = list.filter(
+      (o: any) => o.status === "Delivered" && o.date.startsWith(month),
+    ),
+    costed = done.filter((o: any) => o.job && (o.job.recipe || o.job.extra));
+  const sum = (rows: any[], fn: any) =>
+    rows.reduce((v: number, x: any) => v + fn(x), 0);
+  const thin = costed.filter(
+    (o: any) => o.amount === 0 || (o.amount - orderCost(o)!) / o.amount < 0.2,
+  );
+  const missing = done.length - costed.length,
+    expenses = l.expenses.filter((e: any) => e.date.startsWith(month));
+  const report = [
+    "Monthly report · " + month,
+    "Delivered orders · " + done.length,
+    "Sales · " + money(sum(done, (o: any) => o.amount)),
+    "Unpaid on deliveries · " + money(sum(done, (o: any) => o.amount - o.paid)),
+    "Expenses logged · " + money(sum(expenses, (e: any) => e.amount)),
+    "Profit on " +
+      costed.length +
+      " costed orders · " +
+      money(sum(costed, (o: any) => o.amount - orderCost(o)!)),
+    "Missing costs · " + missing,
+    "Below 20% margin · " + thin.length,
+    "Expenses shown separately to avoid double-counting.",
+    "All dates · past handover with a balance · " + late.length,
+    "Low stock items · " + low.length,
+  ];
+  return (
+    <div className="workPanel">
+      <label>
+        Report month
+        <input type="month" value={month} onChange={(e) => M(e.target.value)} />
+      </label>
+      <h3>
+        {done.length && month
+          ? 100 -
+            [late.length, low.length, thin.length, missing].filter(Boolean)
+              .length *
+              25 +
+            " / 100"
+          : "Awaiting deliveries"}
+      </h3>
+      <p>
+        Subtract 25 points per flag. Check overdue balances and low stock across
+        all dates, plus thin margins and missing costs this month.
+      </p>
+      {month && (
+        <>
+          <pre>{report.join("\n")}</pre>
+          <FileButton
+            name={"IcingDesk-" + month}
+            label="Download monthly report"
+            text={report.join("\n")}
+          />
+        </>
+      )}
+    </div>
+  );
+}
+
+export function Setup({ b, save }: any) {
+  const [step, S] = useState(1),
+    [msg, M] = useState("");
+  return (
+    <form
+      className="workPanel"
+      onSubmit={async (e) => {
+        e.preventDefault();
+        const f = new FormData(e.currentTarget);
+        if (step < 3) return S(step + 1);
+        try {
+          await save({
+            ...b,
+            phone: f.get("phone"),
+            slots: f.get("slots"),
+            products: [
+              {
+                name: String(f.get("item")).trim(),
+                category: "Cakes",
+                unit: "500 g",
+                cake: true,
+                price: Number(f.get("price")),
+                available: true,
+                pic: b.cover,
+                extra: "",
+              },
+            ],
+          });
+        } catch (e) {
+          M(String(e));
+        }
+      }}
+    >
+      <small>First listing · {step} / 3</small>
+      <div hidden={step !== 1}>
+        <label>
+          Business WhatsApp
+          <input
+            required
+            name="phone"
+            pattern="[6-9][0-9]{9}"
+            defaultValue={b.phone}
+            maxLength={10}
+          />
+        </label>
+      </div>
+      <div hidden={step !== 2}>
+        <label>
+          First cake
+          <input
+            name="item"
+            required={step >= 2}
+            pattern=".*\S.*"
+            maxLength={80}
+          />
+        </label>
+        <label>
+          Price per 500 g
+          <input
+            name="price"
+            type="number"
+            min="1"
+            max="1000000"
+            required={step >= 2}
+          />
+        </label>
+      </div>
+      <div hidden={step !== 3}>
+        <label>
+          Pickup times (IST)
+          <select name="slots">
+            <option>10:00,13:00,16:00,18:00</option>
+            <option>09:00,12:00,15:00</option>
+            <option>16:00,18:00,20:00</option>
+          </select>
+        </label>
+        <p>
+          Your cover photo will be used. Replace sample photos in Store before
+          requesting approval.
+        </p>
+      </div>
+      <div className="tabs">
+        {step > 1 && (
+          <button type="button" onClick={() => S(step - 1)}>
+            Previous step
+          </button>
+        )}
+        <button className="primary">
+          {step === 3 ? "Save private menu" : "Continue setup"}
+        </button>
+      </div>
+      <output>{msg}</output>
+    </form>
+  );
+}
+export function Network({ a, api, update, site }: any) {
+  const [text, T] = useState(a.story || ""),
+    [msg, M] = useState(""),
+    [open, O] = useState(false);
+  return (
+    <details className="workPanel" onToggle={(e) => O(e.currentTarget.open)}>
+      <summary>Invite a baker & share your experience</summary>
+      <p>
+        {a.invites || 0} registrations ·{" "}
+        {a.invites >= 3
+          ? "Community mentor"
+          : a.invites
+            ? "Community guide"
+            : "Your first referral earns the Community guide badge"}
+        . Three registrations unlock mentor status. Recognition only.
+      </p>
+      {open && a.live ? (
+        <LinkCard
+          link={site + "/register?via=" + a.slug}
+          label="Invite a baker"
+        />
+      ) : (
+        <p>Publish your bakery to invite bakers.</p>
+      )}
+      {(a.live || a.story) && (
+        <form
+          onSubmit={async (e) => {
+            e.preventDefault();
+            try {
+              update({
+                ...a,
+                ...(await api("story", {
+                  revision: a.revision,
+                  text,
+                  consent: !!text,
+                })),
+              });
+              M(text ? "Submitted for review" : "Removed");
+            } catch (e) {
+              M(String(e));
+            }
+          }}
+        >
+          <label>
+            Your experience with IcingDesk
+            <textarea
+              value={text}
+              onChange={(e) => T(e.target.value)}
+              maxLength={260}
+            />
+          </label>
+          {text && (
+            <label>
+              <input key={text} type="checkbox" required /> I agree to display
+              this quote, bakery name and store link on the IcingDesk homepage
+              after review.
+            </label>
+          )}
+          <p>
+            Leave blank and save to withdraw permission. Omit personal
+            information.
+          </p>
+          <button>{text ? "Submit story" : "Withdraw story"}</button>
+          <output>{msg}</output>
+        </form>
+      )}
+    </details>
+  );
+}
+export function Workshop({ lang, a, api, update, site, write, create }: any) {
+  const [tool, T] = useState("");
+  const tools = [
+    "Chat & quotes",
+    "Health & reports",
+    "Festival poster",
+    ...(!a.b.products.length && !a.live ? ["Guided setup"] : []),
+  ];
+  return (
+    <section className="workPanel">
+      <small>{barLabel(lang, "Bakery tools")}</small>
+      <div className="tabs">
+        {tools.map((name) => (
+          <button
+            key={name}
+            aria-pressed={tool === name}
+            onClick={() => T(tool === name ? "" : name)}
+          >
+            {barLabel(lang, name)}
+          </button>
+        ))}
+      </div>
+      {tool === tools[0] && <ChatDesk a={a} create={create} />}
+      {tool === tools[1] && <Health l={a.l} />}
+      {tool === tools[2] && <Poster b={a.b} />}
+      {tool === tools[3] && <Setup b={a.b} save={(b: any) => write(b, a.l)} />}
+      {!a.sandbox && <Network {...{ a, api, update, site }} />}
+    </section>
+  );
+}
+const steps = [
+  ["Name your bakery", "Try a name and colour palette with the sample menu."],
+  [
+    "Try an order",
+    "Open the dashboard and explore a sample booking. Try Chat & quotes to turn a conversation into an enquiry.",
+  ],
+  [
+    "Plan the bake",
+    "Open Studio → Kitchen to check batches and ingredient needs.",
+  ],
+  [
+    "Check the numbers",
+    "Use Health & reports to review sales, outstanding balances and margins.",
+  ],
+];
+export function Welcome({ sample, api }: any) {
+  const [name, N] = useState(""),
+    [theme, T] = useState("Rose"),
+    [stories, S] = useState<any[]>([]),
+    [tour, P] = useState(-1);
+  const box = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (tour < 0 || tour >= steps.length) return;
+    const id = setTimeout(() => P(tour + 1), 15000);
+    return () => clearTimeout(id);
+  }, [tour]);
+  useEffect(() => {
+    const observer = new IntersectionObserver((entries) => {
+      if (entries[0].isIntersecting) {
+        observer.disconnect();
+        api("showcase")
+          .then(S)
+          .catch(() => {});
+      }
+    });
+    observer.observe(box.current!);
+    return () => observer.disconnect();
+  }, []);
+  return (
+    <section className="launchPad" ref={box} id="preview-menu">
+      <div>
+        <small>Try it without signing up</small>
+        <h2>Picture your bakery here.</h2>
+        <label>
+          Preview name
+          <input
+            value={name}
+            maxLength={60}
+            placeholder="Your bakery"
+            onChange={(e) => N(e.target.value)}
+          />
+        </label>
+        <div className="choice">
+          {["Rose", "Pistachio", "Cocoa"].map((t) => (
+            <button key={t} aria-pressed={theme === t} onClick={() => T(t)}>
+              {t}
+            </button>
+          ))}
+        </div>
+        <div className="tabs">
+          <a
+            className="primary"
+            href={
+              "/demo/#" +
+              new URLSearchParams({
+                brand: name.trim() || sample.name,
+                palette: theme,
+              })
+            }
+          >
+            Open full preview ↗
+          </a>
+          <a href="/demo/#practice">Try dashboard ↗</a>
+        </div>
+        <button onClick={() => P(tour >= 0 && tour < 4 ? -1 : 0)}>
+          {tour >= 0 && tour < 4 ? "End tour" : "60-second tour"}
+        </button>
+        {tour >= 0 && tour < 4 && (
+          <div className="tour" aria-live="polite">
+            <progress value={tour + 1} max={4} />
+            <h3>{steps[tour][0]}</h3>
+            <p>{steps[tour][1]}</p>
+            <button onClick={() => P(tour + 1)}>Next step →</button>
+          </div>
+        )}
+        {tour === 4 && <a href="/register">Start your workspace →</a>}
+      </div>
+      <div className="sampleMenu" data-theme={theme}>
+        <small>
+          {tour > 0 && tour < 4 ? "Sample dashboard" : "Sample storefront"}
+        </small>
+        <h2>{name.trim() || sample.name}</h2>
+        {tour > 0 && tour < 4 ? (
+          <div className="tourDemo">
+            <h3>
+              {["", "Saturday orders", "Production run", "This month"][tour]}
+            </h3>
+            {[
+              [],
+              [
+                "10 am · Delivered · ₹1,200",
+                "4 pm · Confirmed · ₹500 advance",
+                "6 pm · Enquiry · ₹1,200",
+              ],
+              [
+                "1 batch · 60 minutes",
+                "Need 300 g of flour",
+                "500 g in stock · Covered",
+              ],
+              [
+                "Delivered sales · ₹1,200",
+                "Recipe cost · ₹444",
+                "Estimated profit · ₹756",
+              ],
+            ][tour].map((line) => (
+              <p key={line}>{line}</p>
+            ))}
+          </div>
+        ) : (
+          <>
+            {sample.products.slice(0, 3).map((x: any) => (
+              <div className="sampleLine" key={x.name}>
+                <img loading="lazy" src={x.pic} alt="" />
+                <span>{x.name}</span>
+                <b>{money(x.price)}</b>
+              </div>
+            ))}
+            <p>
+              Sample products and base prices. Only use a public business name.
+            </p>
+          </>
+        )}
+      </div>
+      {!!stories.length && (
+        <div className="stories">
+          <h3>From published bakeries</h3>
+          {stories.map((s) => (
+            <blockquote key={s.slug}>
+              {s.text}
+              <br />
+              <a href={"/s/" + s.slug}>{s.name} ↗</a>
+            </blockquote>
+          ))}
+        </div>
+      )}
+    </section>
+  );
+}
+export function Comparison() {
+  return (
+    <section className="workPanel">
+      <h3>Free or paid?</h3>
+      <div className="workGrid">
+        {[
+          [
+            "Free workspace",
+            "Manage orders, costs and stock yourself. Publish eight items after approval.",
+          ],
+          [
+            "One-time design",
+            "We prepare a menu file for you. Hosting is separate. Workspace limits stay the same.",
+          ],
+          [
+            "Monthly help",
+            "Get ongoing assistance at the level you choose. Confirm scope and renewal by enquiry.",
+          ],
+        ].map(([title, s]) => (
+          <div key={title}>
+            <b>{title}</b>
+            <p>{s}</p>
+          </div>
+        ))}
+      </div>
+      <details>
+        <summary>What happens after I enquire?</summary>
+        <p>
+          We reply by email to agree on scope, delivery and price. Confirm
+          cancellation and refund terms in writing before commissioning any
+          work. No payment is collected here. Contact{" "}
+          <a href="mailto:bakeflowindia@gmail.com">bakeflowindia@gmail.com</a>{" "}
+          to change or cancel an enquiry.
+        </p>
+      </details>
+    </section>
+  );
+}
+
+const labels = [
+  ["Add order", "ऑर्डर जोड़ें", "ऑर्डर जोडा"],
+  ["Add ingredient", "सामग्री जोड़ें", "साहित्य जोडा"],
+  ["Add expense", "खर्च जोड़ें", "खर्च जोडा"],
+  ["Export CSV", "CSV डाउनलोड", "CSV डाउनलोड"],
+  ["Search by name or phone", "नाम या फोन से खोजें", "नाव किंवा फोनने शोधा"],
+  ["Search by name", "नाम से खोजें", "नावाने शोधा"],
+  ["Filter date", "तारीख चुनें", "तारीख निवडा"],
+  ["Filter orders", "ऑर्डर छाँटें", "ऑर्डर निवडा"],
+  ["Needs attention", "ध्यान दें", "लक्ष द्या"],
+  ["Enquiries", "पूछताछ", "चौकशी"],
+  ["Unpaid", "बकाया", "थकबाकी"],
+  ["Paste enquiry", "संदेश पेस्ट करें", "संदेश पेस्ट करा"],
+  ["Your menu is live", "आपका मेन्यू प्रकाशित है", "तुमचा मेनू प्रकाशित आहे"],
+  ["Finish your menu", "मेन्यू पूरा करें", "मेनू पूर्ण करा"],
+  ["Set up store", "दुकान तैयार करें", "दुकान तयार करा"],
+  ["Share menu", "मेन्यू साझा करें", "मेनू शेअर करा"],
+  ["Public storefront", "सार्वजनिक दुकान", "सार्वजनिक दुकान"],
+  ["Private storefront", "निजी दुकान", "खाजगी दुकान"],
+  ["Results by fulfilment month", "महीने के नतीजे", "महिन्याचे निकाल"],
+  [
+    "Budget quotes · Kitchen plan · Repeat sales",
+    "भाव · रसोई की योजना · दोबारा बिक्री",
+    "दर · स्वयंपाकघराचे नियोजन · पुन्हा विक्री",
+  ],
+  ["Overview", "सारांश", "आढावा"],
+  ["Studio", "स्टूडियो", "स्टुडिओ"],
+  ["Orders", "ऑर्डर", "ऑर्डर"],
+  ["Calendar", "कैलेंडर", "दिनदर्शिका"],
+  ["Customers", "ग्राहक", "ग्राहक"],
+  ["Expenses", "खर्च", "खर्च"],
+  ["Ingredients", "सामग्री", "साहित्य"],
+  ["Store", "दुकान", "दुकान"],
+  ["Plan", "योजना", "योजना"],
+  ["Visit store", "दुकान देखें", "दुकान पहा"],
+  ["Open Studio", "स्टूडियो खोलें", "स्टुडिओ उघडा"],
+  ["Stock reminders", "स्टॉक अलर्ट", "साठा सूचना"],
+  ["Edit", "बदलें", "बदला"],
+  ["Delivered sales", "पूरी हुई बिक्री", "पूर्ण विक्री"],
+  ["Balance due", "बकाया", "येणे बाकी"],
+  ["Profit estimate", "अनुमानित लाभ", "अंदाजित नफा"],
+  ["Download summary", "सारांश डाउनलोड करें", "सारांश डाउनलोड करा"],
+  ["Chat & quotes", "चैट और भाव", "चॅट आणि दर"],
+  ["Health & reports", "व्यापार रिपोर्ट", "व्यवसाय अहवाल"],
+  ["Festival poster", "त्योहार पोस्टर", "सणाचे पोस्टर"],
+  ["Guided setup", "दुकान बनाएँ", "दुकान तयार करा"],
+  ["Bakery tools", "बेकरी के साधन", "बेकरी साधने"],
+];
+export const barLabel = (lang: string, k: string) =>
+  labels.find((x) => x[0] === k)?.[lang === "hi" ? 1 : lang === "mr" ? 2 : 0] ||
+  k;
+export function Language({ lang, set, demo }: any) {
+  return (
+    <select
+      style={{ width: "auto", maxWidth: "100%" }}
+      aria-label="Dashboard language"
+      value={lang}
+      onChange={(e) => {
+        set(e.target.value);
+        if (!demo) localStorage.setItem("desk-lang", e.target.value);
+      }}
+    >
+      <option value="en">English</option>
+      <option value="hi">हिन्दी</option>
+      <option value="mr">मराठी</option>
+    </select>
+  );
+}

@@ -111,6 +111,7 @@ export function Onboarding({ api, recover = false }: any) {
     [code, setCode] = useState(""),
     [slug, id] = useState("");
   const [saved, save] = useState(false);
+  const via = new URLSearchParams(location.search).get("via");
   const address = publicSite + "/s/" + (slug || "your-bakery");
   return (
     <main className="desk cloudAuth">
@@ -185,6 +186,7 @@ export function Onboarding({ api, recover = false }: any) {
                 const result = await api(recover ? "recover" : "register", {
                   ...fields,
                   consent: fields.consent === "yes",
+                  via: fields.credit === "yes" ? via : undefined,
                 });
                 setCode(result.recovery);
               } catch (err) {
@@ -282,6 +284,12 @@ export function Onboarding({ api, recover = false }: any) {
                     Terms of use
                   </a>
                 </p>
+                {via && /^[a-z][a-z0-9-]{2,39}$/.test(via) && (
+                  <label>
+                    <input type="checkbox" name="credit" value="yes" />
+                    Credit @{via} with this referral. Only a count is shared.
+                  </label>
+                )}
                 <label>
                   <input name="consent" type="checkbox" value="yes" required />I
                   agree to this use of my information.
@@ -430,7 +438,14 @@ function ReviewRequest({ a, api, update, menu = false }: any) {
     </div>
   );
 }
-export function AccessPanel({ a, api, update, edit, share }: any) {
+export function AccessPanel({
+  a,
+  api,
+  update,
+  edit,
+  share,
+  tr = (s: string) => s,
+}: any) {
   const [error, setError] = useState(""),
     [busy, setBusy] = useState(false);
   const ready = !!a.b.phone && a.b.products.some((p: any) => p.available);
@@ -457,13 +472,13 @@ export function AccessPanel({ a, api, update, edit, share }: any) {
         <div>
           <small>
             <Store size={16} />
-            {a.live ? "Public storefront" : "Private storefront"}
+            {tr(a.live ? "Public storefront" : "Private storefront")}
           </small>
           <h3>
             {a.live
-              ? "Your menu is live"
+              ? tr("Your menu is live")
               : !ready
-                ? "Finish your menu"
+                ? tr("Finish your menu")
                 : expired
                   ? "Renew to reopen your shop"
                   : !a.approved
@@ -474,13 +489,13 @@ export function AccessPanel({ a, api, update, edit, share }: any) {
         <div className="tabs">
           {!ready && (
             <button className="primary" onClick={edit}>
-              Set up store <ArrowRight size={16} />
+              {tr("Set up store")} <ArrowRight size={16} />
             </button>
           )}
           {a.live && (
             <button onClick={share}>
               <QrCode size={17} />
-              Share menu
+              {tr("Share menu")}
             </button>
           )}
           {(a.published || (a.approved && ready && !expired)) && (

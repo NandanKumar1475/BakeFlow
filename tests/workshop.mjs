@@ -1,0 +1,188 @@
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import { themes } from "./themes.mjs";
+export async function workshopTest({
+  newPage,
+  origin,
+  post,
+  pass,
+  click,
+  fill,
+  wait,
+  store,
+  handler,
+  admin,
+  errors,
+}) {
+  const demo = await newPage(),
+    p = await newPage(),
+    c = await newPage(),
+    via = await newPage();
+  await demo.goto(origin + "/");
+  await fill(demo, "Preview name", "Lime Bakery");
+  await click(demo, "Pistachio");
+  const preview = await demo
+    .getByText("Open full preview", { exact: false })
+    .getAttribute("href");
+  await demo.goto(origin + preview);
+  await demo
+    .locator('.shop[data-theme="Pistachio"] header strong')
+    .filter({ hasText: "Lime Bakery" })
+    .waitFor();
+  await demo.locator(".product").first().click();
+  await demo
+    .getByText(/Add to bag/)
+    .first()
+    .click();
+  await demo.locator(".suggestions button").first().click();
+  await demo.keyboard.press("Escape");
+  await demo.goto(origin + "/");
+  await demo
+    .getByRole("link", { name: "Try dashboard", exact: true })
+    .first()
+    .click();
+  await wait(demo, "Reset demo");
+  await click(demo, "Chat & quotes");
+  await demo
+    .getByRole("textbox", { name: "Conversation", exact: true })
+    .fill(
+      "I am Asha. 2 kg eggless chocolate cake for Saturday at 5 pm. Budget ₹1,800",
+    );
+  await click(demo, "Read conversation");
+  assert.equal(await demo.getByLabel("Requested time").inputValue(), "17:00");
+  assert.equal(await demo.getByLabel("Budget (₹)").inputValue(), "1800");
+  await fill(demo, "Base cost (₹)", "1000");
+  await fill(demo, "Celebration upgrade (₹)", "200");
+  await fill(demo, "Signature upgrade (₹)", "400");
+  await themes(demo, "chat");
+  const quote = demo.waitForEvent("download");
+  await click(demo, "Download customer quote");
+  const txt = fs.readFileSync(await (await quote).path(), "utf8");
+  assert(txt.includes("Signature") && !txt.includes("profit"));
+  await click(demo, "Draft Celebration");
+  await click(demo, "Save record");
+  await demo
+    .getByText("Record details", { exact: true })
+    .waitFor({ state: "hidden" });
+  await click(demo, "Overview");
+  await click(demo, "Health & reports");
+  const report = demo.waitForEvent("download");
+  await click(demo, "Download monthly report");
+  assert(
+    fs
+      .readFileSync(await (await report).path(), "utf8")
+      .includes("Delivered orders"),
+  );
+  await click(demo, "Festival poster");
+  await themes(demo, "poster");
+  const pic = demo.waitForEvent("download");
+  await click(demo, "Download poster");
+  assert(fs.statSync(await (await pic).path()).size > 10000);
+  await demo.getByLabel("Dashboard language").selectOption("hi");
+  await click(demo, "ऑर्डर");
+  await demo.getByLabel("Dashboard language").selectOption("mr");
+  await click(demo, "आढावा");
+  await demo.reload();
+  await wait(demo, "Reset demo");
+  await demo.close();
+  console.log(
+    "Practice, shop preview, upsells, chat, quotes, reports, PNG and languages passed",
+  );
+  await post(admin, "login", { slug: "admin", password: pass });
+  const signup = {
+    slug: "limes",
+    name: "Lime Bakery",
+    theme: "Rose",
+    city: "Pune",
+    consent: true,
+    password: pass,
+  };
+  await post(p, "register", signup);
+  await p.goto(origin + "/owner");
+  await click(p, "Guided setup");
+  await fill(p, "Business WhatsApp", "9123456780");
+  await click(p, "Continue setup");
+  await fill(p, "First cake", "Lemon");
+  await fill(p, "Price per 500 g", "800");
+  await click(p, "Continue setup");
+  await click(p, "Save private menu");
+  await p
+    .getByText("Guided setup", { exact: true })
+    .waitFor({ state: "hidden" });
+  const account = await post(admin, "client", { slug: "limes" });
+  await post(admin, "manage", { ...account, approved: true });
+  let data = await post(p, "me");
+  await post(p, "publish", {
+    slug: "limes",
+    revision: data.revision,
+    publish: true,
+  });
+  data = await post(p, "me");
+  const order = {
+    name: "Private Name",
+    phone: "9123456789",
+    detail: "secret notes",
+    date: "2026-01-01",
+    amount: 800,
+    paid: 600,
+    status: "Delivered",
+    time: "10:00",
+  };
+  await post(p, "save", { ...data, l: { ...data.l, orders: [order] } });
+  await p.reload();
+  await click(p, "Orders");
+  await p.getByText("Customer tracking & feedback", { exact: true }).click();
+  await click(p, "Create private link");
+  const url = await p.locator(".passLink input").inputValue();
+  const ticket = url.split(".").at(-1),
+    payload = { slug: "limes", ticket };
+  await post(c, "track", { ...payload, ticket: "expired" }, 404);
+  const details = await post(c, "track", payload);
+  assert.deepEqual(Object.keys(details).sort(), [
+    "bakery",
+    "date",
+    "loyalty",
+    "rated",
+    "status",
+    "time",
+  ]);
+  await c.goto(url);
+  await wait(c, "My loyalty card");
+  await themes(c, "track");
+  await c.locator("select[name=stars]").selectOption("5");
+  await c.locator("textarea").fill("Fresh and delicious");
+  await c.getByRole("checkbox").check();
+  await click(c, "Submit feedback");
+  await wait(c, "Thank you for your feedback.");
+  await post(
+    c,
+    "feedback",
+    { ...payload, stars: 5, text: "Again", consent: true },
+    409,
+  );
+  const menu = async () =>
+    await (await c.request.get(origin + handler + "shop&id=limes")).json();
+  assert(!(await menu()).reviews);
+  await post(p, "moderate", { ticket, show: true });
+  assert.equal((await menu()).reviews[0].stars, 5);
+  data = await post(p, "me");
+  const text = "Planning orders is easier.";
+  await post(p, "story", { revision: data.revision, text, consent: true });
+  assert.equal((await post(c, "showcase")).length, 0);
+  await post(admin, "feature", { slug: "limes", text, show: true });
+  assert.equal((await post(c, "showcase"))[0].text, text);
+  await post(via, "register", { ...signup, slug: "guestbaker", via: "limes" });
+  data = await post(p, "me");
+  assert.equal(data.invites, 1);
+  const row = await store.get("shops/limes", { type: "json" });
+  row.links[ticket].until = 1;
+  await store.setJSON("shops/limes", row);
+  await post(c, "track", payload, 404);
+  await post(p, "save", { ...data, l: { ...data.l, orders: [order] } });
+  assert(!Object.keys((await post(p, "me")).links).length);
+  assert(!(await menu()).reviews);
+  assert.deepEqual(errors, []);
+  console.log(
+    "Guided setup, referral, tracking privacy, loyalty, feedback, consent, moderation, expiry and revocation passed",
+  );
+}
