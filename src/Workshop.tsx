@@ -1,3 +1,4 @@
+import { separateDelivery, customerDetails } from "./fulfilment.mjs";
 import { ui } from "./locale";
 import React, { useEffect, useRef, useState } from "react";
 import { Languages } from "./locale";
@@ -481,7 +482,7 @@ export function Poster({ b, link }: any) {
 
 import { minimum } from "./production.mjs";
 import { conflict, fullDates } from "./fulfilment.mjs";
-import { validDay } from "./rules.mjs";
+import { cash, validDay } from "./rules.mjs";
 export function chatFields(text: string, products: any[]) {
   const msg = text
     .replace(/^\[\d{1,2}:\d{2}(?:\s*[ap]m)?\]\s*/gim, "")
@@ -557,12 +558,13 @@ export function chatFields(text: string, products: any[]) {
     )
     .sort((a, b) => b.name.length - a.name.length)[0];
   const constraints = Array.from(
-    msg.matchAll(
+    separateDelivery(msg).publicText.matchAll(
       /(?:\b(?:no|without|avoid|allerg(?:y|ies|ic)|exclude|do not|must|please write)\b|बिना|नहीं)[^.;!?\n।]*/gi,
     ),
-    (m) => m[0],
+    (m) => m[0].trim().replace(/,$/, ""),
   );
   return {
+    privateNote: separateDelivery(text).privateNote || undefined,
     date: validDay(day) ? day : "",
     time: h
       ? String(
@@ -597,24 +599,40 @@ export function chatFields(text: string, products: any[]) {
       .join(" · "),
   };
 }
-export function ChatDesk({ a, create }: any) {
+export function ChatDesk({ a, create, cache }: any) {
+  const saved = cache.current;
   const [raw, R] = useState(
-      a.sandbox
-        ? "Hi, I am Asha. I need a 2 kg eggless chocolate cake on Saturday at 5 pm. Budget ₹1,800."
-        : "",
+      saved?.raw ??
+        (a.sandbox
+          ? "Hi, I am Asha. I need a 2 kg eggless chocolate cake on Saturday at 5 pm. Budget ₹1,800."
+          : ""),
     ),
-    [o, D] = useState<any>(),
-    [cost, C] = useState(""),
-    [margin, M] = useState("30"),
-    [extra, X] = useState(""),
-    [note, N] = useState("");
+    [o, D] = useState<any>(saved?.o),
+    [cost, C] = useState(saved?.cost ?? ""),
+    [margin, M] = useState(saved?.margin ?? "30"),
+    [extra, X] = useState(saved?.extra ?? ""),
+    [designs, describe] = useState<string[]>(saved?.designs ?? ["", "", ""]);
+  const [custom, customize] = useState(false);
   const { b, l } = a;
   const [checked, check] = useState(false),
-    [skip, omit] = useState<string[]>([]),
+    [skip, omit] = useState<string[]>(saved?.skip ?? []),
     [allow, permit] = useState(false),
-    [address, addressSet] = useState("");
-  const [up, V] = useState(["", ""]);
+    [address, addressSet] = useState<string>(saved?.address ?? "");
+  const [up, V] = useState<string[]>(saved?.up ?? ["", ""]);
+  useEffect(() => {
+    cache.current = { raw, o, cost, margin, extra, designs, skip, address, up };
+  }, [raw, o, cost, margin, extra, designs, skip, address, up, cache]);
+  const [clock, tick] = useState(Date.now);
+  useEffect(() => {
+    const timer = setInterval(() => tick(Date.now()), 30000);
+    return () => clearInterval(timer);
+  }, []);
+  const minimumTime = new Date(clock + (5.5 + Number(b.hours || 0)) * 3600000)
+    .toISOString()
+    .slice(0, 16);
+  const schedule = { ...b, full: fullDates(b, l.orders) };
   const valid =
+    [cost, extra, ...up].every((x) => cash(Number(x))) &&
     cost !== "" &&
     +cost > 0 &&
     +cost <= 1e7 &&
@@ -628,28 +646,28 @@ export function ChatDesk({ a, create }: any) {
   const options = valid
     ? [0, ...up.map(Number)]
         .map((n, i) => ({
+          index: i,
+          design: designs[i].trim(),
           price: minimum(+cost + n + Number(extra), Number(margin)),
           cost: +cost + n + Number(extra),
           name: ["Classic", "Celebration", "Signature"][i],
         }))
         .filter((x, i, all) => !i || (up[i - 1] && x.price > all[i - 1].price))
     : [];
+  const canBook = (time: string) =>
+    !conflict(b, [...l.orders, { ...o, status: "Confirmed", time }], l.orders);
   const slots = o?.date
-    ? available(
-        { ...b, full: fullDates(b, l.orders) },
-        o.date,
-        new Date(Date.now() + (5.5 + Number(b.hours || 0)) * 3600000)
-          .toISOString()
-          .slice(0, 16),
-      ).filter(
-        (t: string) =>
-          !conflict(
-            b,
-            [...l.orders, { ...o, status: "Confirmed", time: t }],
-            l.orders,
-          ),
-      )
+    ? available(schedule, o.date, minimumTime).filter(canBook)
     : [];
+  const standard = !!o?.time && slots.includes(o.time);
+  const exception =
+    !!o?.date &&
+    !!o.time &&
+    !standard &&
+    available({ ...schedule, slots: o.time }, o.date, minimumTime).includes(
+      o.time,
+    ) &&
+    canBook(o.time);
   const included = options.filter((x) => !skip.includes(x.name));
   const over = (price: number) => o.amount > 0 && price > o.amount;
   const complete =
@@ -660,31 +678,34 @@ export function ChatDesk({ a, create }: any) {
     o.time &&
     o.amount >= 0 &&
     o.amount <= 1e7 &&
-    o.detail.length + address.length + note.length < 1450;
+    o.detail.length + Math.max(...designs.map((v) => v.length)) < 1450 &&
+    address.length <= 400;
   const ready =
     checked &&
     complete &&
+    (standard || (exception && custom)) &&
+    included.every((x) => cash(x.price)) &&
     included.length > 0 &&
     (allow || !included.some((x) => over(x.price)));
   const advance = raw.match(
     /(?:advance|deposit|paid|अग्रिम)\s*(?:of|:|is)?\s*(?:₹|rs\.?|inr)?\s*([\d,]+(?:\.\d+)?k?)/i,
   )?.[1];
-  const internal = [o?.detail, address.trim()].filter(Boolean).join(" · ");
+  const privateNote = address.trim() || undefined;
   const quote = o
     ? [
         b.name + ui(" · Cake options"),
-        o.detail,
+        customerDetails(o.detail),
         o.date + " " + o.time + ui(" IST"),
         ...included.map(
           (x) =>
             ui(x.name) +
             " · " +
             money(x.price) +
+            (x.design ? " · " + x.design : "") +
             (over(x.price)
               ? ui(" · Above budget by ") + money(x.price - o.amount)
               : ""),
         ),
-        note,
         ui(
           "Please choose a design. Final availability and booking require confirmation.",
         ),
@@ -694,6 +715,9 @@ export function ChatDesk({ a, create }: any) {
     <div
       className="workPanel"
       onChangeCapture={(e) => {
+        const input = e.target as HTMLInputElement;
+        if (input.type === "date" || input.type === "time") customize(false);
+        if (input.type === "number") permit(false);
         if (!(e.target as HTMLElement).hasAttribute("data-confirm"))
           check(false);
       }}
@@ -709,6 +733,10 @@ export function ChatDesk({ a, create }: any) {
           maxLength={8000}
           value={raw}
           onChange={(e) => {
+            check(false);
+            customize(false);
+            permit(false);
+            addressSet("");
             R(e.target.value);
             D(null);
           }}
@@ -720,25 +748,46 @@ export function ChatDesk({ a, create }: any) {
       <button
         disabled={!raw.trim()}
         onClick={() => {
-          D(chatFields(raw, b.products));
+          const { privateNote, ...parsed } = chatFields(raw, b.products);
+          D(parsed);
           check(false);
           omit([]);
           permit(false);
-          addressSet(raw.match(/\bdeliver(?:y)? to [^.!?;\n]+/i)?.[0] || "");
+          customize(false);
+          addressSet(privateNote || "");
           C(a.sandbox ? "850" : "");
           V(a.sandbox ? ["150", "350"] : ["", ""]);
           X(a.sandbox ? "100" : "");
-          N(
+          describe(
             a.sandbox
-              ? ui(
-                  "Classic buttercream · Celebration with topper · Signature with fresh flowers",
-                )
-              : "",
+              ? [ui("Buttercream"), ui("With topper"), ui("Fresh flowers")]
+              : ["", "", ""],
           );
         }}
       >
         {ui("Read conversation")}
       </button>
+      {raw && (
+        <div className="draftNotice">
+          <small>
+            {ui("Draft stays in this tab until you save, refresh or sign out.")}
+          </small>
+          <button
+            onClick={() => {
+              if (confirm(ui("Clear this conversation and quote?"))) {
+                R("");
+                D(null);
+                addressSet("");
+                describe(["", "", ""]);
+                check(false);
+                cache.current = null;
+              }
+            }}
+          >
+            {ui("Clear draft")}
+          </button>
+        </div>
+      )}
       {o && (
         <>
           <p>
@@ -792,13 +841,48 @@ export function ChatDesk({ a, create }: any) {
           </p>
           <p>
             {ui("Possible slots ·")}{" "}
-            {slots.join(", ") || ui("Check the date and store hours")}{" "}
+            {!slots.length && ui("Check the date and store hours")}{" "}
             {o.date &&
               " · " +
                 capacity(l.orders, o.date).minutes +
                 ui(" minutes already booked")}
           </p>
 
+          <div className="tabs slotChoices">
+            {slots.map((time: string) => (
+              <button
+                type="button"
+                key={time}
+                aria-pressed={o.time === time}
+                onClick={() => {
+                  D({ ...o, time });
+                  check(false);
+                  customize(false);
+                }}
+              >
+                {time}
+              </button>
+            ))}
+          </div>
+          {o.time && o.date && !standard && (
+            <div className="slotNotice" role="status">
+              {exception ? (
+                <label>
+                  <input
+                    type="checkbox"
+                    data-custom=""
+                    checked={custom}
+                    onChange={(e) => customize(e.target.checked)}
+                  />
+                  {ui("Use this custom time outside menu hours")} · {o.time} IST
+                </label>
+              ) : (
+                ui(
+                  "Unavailable. Check preparation time, closures and capacity. Choose another date or time.",
+                )
+              )}
+            </div>
+          )}
           <h3>{ui("Build a quote")}</h3>
           {a.sandbox && (
             <p>
@@ -833,14 +917,7 @@ export function ChatDesk({ a, create }: any) {
               </label>
             ))}
           </div>
-          <label>
-            {ui("Describe the designs for your customer")}
-            <textarea
-              value={note}
-              maxLength={360}
-              onChange={(e) => N(e.target.value)}
-            />
-          </label>
+
           {!valid && (
             <p>
               {ui(
@@ -879,7 +956,7 @@ export function ChatDesk({ a, create }: any) {
           </label>
           <button
             disabled={!checked || !complete}
-            onClick={() => create({ ...o, detail: internal, amount: 0 })}
+            onClick={() => create({ ...o, privateNote, amount: 0 })}
           >
             {ui("Review enquiry draft")}
           </button>
@@ -899,6 +976,22 @@ export function ChatDesk({ a, create }: any) {
                 />
                 {ui("Include")} {ui(x.name)}
               </label>
+              {!skip.includes(x.name) && (
+                <label>
+                  {ui(x.name)} · {ui("Design details")}
+                  <input
+                    maxLength={300}
+                    value={designs[x.index]}
+                    onChange={(e) =>
+                      describe(
+                        designs.map((v, i) =>
+                          x.index === i ? e.target.value : v,
+                        ),
+                      )
+                    }
+                  />
+                </label>
+              )}
               <b>
                 {ui(x.name)} · {money(x.price)}
               </b>{" "}
@@ -915,7 +1008,10 @@ export function ChatDesk({ a, create }: any) {
                   create({
                     ...o,
                     amount: x.price,
-                    detail: internal + " · " + x.name + " " + note,
+                    privateNote,
+                    detail: [o.detail, ui(x.name), x.design]
+                      .filter(Boolean)
+                      .join(" · "),
                     job: {
                       base: 0,
                       extra: Number(x.cost.toFixed(2)),
@@ -925,7 +1021,8 @@ export function ChatDesk({ a, create }: any) {
                       recipe: "",
                       track: false,
                       drawn: false,
-                      delivery: /deliver/i.test(internal),
+                      delivery:
+                        Boolean(privateNote) || /deliver/i.test(o.detail),
                     },
                   })
                 }
@@ -936,7 +1033,14 @@ export function ChatDesk({ a, create }: any) {
           ))}
           {valid && (
             <>
-              <pre>{quote}</pre>
+              {!included.length ? (
+                <p role="status">{ui("Select at least one option.")}</p>
+              ) : (
+                <>
+                  <h3>{ui("Customer preview")}</h3>
+                  <pre>{quote}</pre>
+                </>
+              )}
               <fieldset disabled={!ready} className="quoteActions">
                 <FileButton
                   text={quote}
@@ -1279,6 +1383,7 @@ export function Network({ a, api, update, site }: any) {
   );
 }
 export function Workshop({
+  cache,
   Photo,
   lang,
   a,
@@ -1288,7 +1393,7 @@ export function Workshop({
   write,
   create,
 }: any) {
-  const [tool, T] = useState("");
+  const [tool, T] = useState(cache.current?.raw ? "Chat & quotes" : "");
   const tools = [
     "Chat & quotes",
     "Health & reports",
@@ -1309,7 +1414,7 @@ export function Workshop({
           </button>
         ))}
       </div>
-      {tool === tools[0] && <ChatDesk a={a} create={create} />}
+      {tool === tools[0] && <ChatDesk a={a} create={create} cache={cache} />}
       {tool === tools[1] && <Health l={a.l} />}
       {tool === tools[2] && (
         <Poster

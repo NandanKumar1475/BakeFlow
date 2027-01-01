@@ -116,3 +116,23 @@ test("Reject malformed extensions without invalidating old workspaces", () => {
   );
   assert(!ledger({ ...l, orders: [{ ...o, job: { ...o.job, minutes: -1 } }] }));
 });
+
+import { separateDelivery, customerDetails } from "../src/fulfilment.mjs";
+test("Private delivery labels stay out of customer details without losing restrictions", () => {
+  for (const marker of [
+    "Deliver to",
+    "Delivery at",
+    "Address:",
+    "पता:",
+    "पत्ता:",
+  ]) {
+    const detail =
+      "No nuts, " + marker + " PrivateLane 47, without milk · Classic";
+    assert.match(separateDelivery(detail).privateNote, /PrivateLane/);
+    const pub = customerDetails(detail);
+    assert.doesNotMatch(pub, /PrivateLane/);
+    assert.match(pub, /No nuts/);
+    assert.match(pub, /without milk/);
+  }
+  assert.equal(customerDetails("Deliver tomorrow"), "Deliver tomorrow");
+});

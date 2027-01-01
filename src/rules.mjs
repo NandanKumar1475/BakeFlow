@@ -320,10 +320,13 @@ export function ledger(l) {
               "quote",
               "reward",
               "ticket",
+              "privateNote",
             ]) &&
             extensions(x, k) &&
             filled(x.name) &&
             str(x.detail, 1500) &&
+            (x.privateNote === undefined ||
+              (k === "orders" && str(x.privateNote, 400))) &&
             validDay(x.date) &&
             cash(x.amount) &&
             cash(x.paid) &&

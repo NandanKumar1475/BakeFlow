@@ -1,3 +1,4 @@
+import { customerDetails } from "./fulfilment.mjs";
 import { ui } from "./locale";
 import React from "react";
 import { CakeSlice, Printer } from "lucide-react";
@@ -11,7 +12,7 @@ export function Quote({ order: o, b, close }: any) {
   const pending = ["Enquiry", "Pending confirmation"].includes(o.status);
   const publicDetails =
     o.source === "WhatsApp"
-      ? o.detail
+      ? customerDetails(o.detail)
           .split("\n")
           .filter(
             (line: string) =>
@@ -23,7 +24,7 @@ export function Quote({ order: o, b, close }: any) {
               .replace(/ \((?:Delivery|डिलीवरी) ₹[\d,.]+\)$/, ""),
           )
           .join("\n")
-      : o.detail;
+      : customerDetails(o.detail);
   return (
     <div className="quotePage" data-theme={b.theme}>
       <div className="quoteBrand">

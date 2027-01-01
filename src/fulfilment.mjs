@@ -192,3 +192,22 @@ function oneItem(lines) {
     .map((l) => l.match(/^\d+ × (.+) — ₹[\d,.]+$/))
     .find(Boolean)?.[1];
 }
+
+export function separateDelivery(text = "") {
+  const privateParts = [];
+  const publicText = text.replace(
+    /(?:\b(?:deliver(?:y)?\s+(?:to|at)\b|address\s*[:=-]|ship to\b|drop at\b)|(?:पता|पत्ता)\s*[:=-])[^.!?;\n।·]*?(?=,\s*(?:no\b|avoid\b|without\b|allerg|बिना|नहीं)|[.!?;\n।·]|$)/gi,
+    (part) => {
+      privateParts.push(part.trim());
+      return "\n";
+    },
+  );
+  return {
+    publicText: publicText.replace(/\n,\s*/g, "\n"),
+    privateNote: privateParts.join(" · "),
+  };
+}
+export const customerDetails = (text) =>
+  separateDelivery(text)
+    .publicText.replace(/(?:,| · )\s*$/gm, "")
+    .trim();

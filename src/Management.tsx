@@ -1,3 +1,4 @@
+import { customerDetails } from "./fulfilment.mjs";
 import { ui } from "./locale";
 import { changes, costOf } from "./production.mjs";
 import React, { useState } from "react";
@@ -120,7 +121,7 @@ export function Responses({
       "\n" +
       (o.product || "") +
       " " +
-      o.detail +
+      customerDetails(o.detail) +
       ui("\nStatus · ") +
       ui(o.status) +
       ui("\nTotal ") +
@@ -133,7 +134,7 @@ export function Responses({
       ui("please check the details for ") +
       when +
       ".\n" +
-      o.detail +
+      customerDetails(o.detail) +
       ui("\nEstimated price ") +
       money(o.amount) +
       ui(". We will confirm availability separately.\n") +

@@ -88,7 +88,7 @@ export async function workshopTest({
   await demo
     .getByRole("textbox", { name: "Conversation", exact: true })
     .fill(
-      "I am Asha. 2 kg eggless chocolate cake for Saturday at 5 pm. Budget ₹1,800",
+      "I am Asha. 2 kg eggless chocolate cake for Saturday at 5 pm. No nuts, deliver to PrivateLane 47. Budget ₹1,800",
     );
   await click(demo, "Read conversation");
   assert.equal(await demo.getByLabel("Requested time").inputValue(), "17:00");
@@ -96,7 +96,40 @@ export async function workshopTest({
   await fill(demo, "Base cost (₹)", "1000");
   await fill(demo, "Celebration upgrade (₹)", "200");
   await fill(demo, "Signature upgrade (₹)", "400");
+  assert.doesNotMatch(
+    await demo.getByLabel("Cake brief", { exact: true }).inputValue(),
+    /PrivateLane/,
+  );
+  assert.match(
+    await demo.getByLabel(/Private delivery/).inputValue(),
+    /PrivateLane/,
+  );
+  await demo.getByLabel("Include Signature", { exact: true }).uncheck();
+  assert.doesNotMatch(
+    await demo.locator(".workPanel pre").first().innerText(),
+    /Signature|Fresh flowers|PrivateLane/,
+  );
+  await demo.getByLabel("Include Signature", { exact: true }).check();
+  await demo
+    .getByLabel("Requested date")
+    .fill(new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10));
+  await demo.getByLabel("Requested time").fill("02:15");
+  await demo.getByLabel("Include above-budget prices").check();
+  await demo.getByLabel(/I checked the brief/).check();
+  assert(
+    await demo
+      .getByRole("button", { name: "Download customer quote" })
+      .isDisabled(),
+  );
+  await click(demo, "Health & reports");
+  await click(demo, "Chat & quotes");
+  assert.match(
+    await demo.getByLabel(/Private delivery/).inputValue(),
+    /PrivateLane/,
+  );
+  assert(!(await demo.getByLabel(/I checked the brief/).isChecked()));
   await themes(demo, "chat");
+  await demo.locator(".slotChoices button").first().click();
   await demo.getByLabel("Include above-budget prices").check();
   await demo.getByLabel(/I checked the brief/).check();
   const quote = demo.waitForEvent("download");
@@ -105,13 +138,38 @@ export async function workshopTest({
   assert(
     txt.includes("Above budget") &&
       txt.includes("Signature") &&
+      !txt.includes("PrivateLane") &&
       !txt.includes("profit"),
   );
   await click(demo, "Draft Celebration");
+  assert.doesNotMatch(
+    await demo.locator("dialog textarea").first().inputValue(),
+    /PrivateLane/,
+  );
+  assert.match(
+    await demo
+      .locator("dialog")
+      .getByLabel(/Private delivery/)
+      .inputValue(),
+    /PrivateLane/,
+  );
   await click(demo, "Save record");
   await demo
     .getByText("Record details", { exact: true })
     .waitFor({ state: "hidden" });
+  await click(demo, "Orders");
+  const savedOrder = demo
+    .getByText("Asha", { exact: true })
+    .first()
+    .locator('xpath=ancestor::*[.//button[normalize-space()="View quote"]][1]');
+  for (const name of ["View quote", "Print / reply"]) {
+    await savedOrder.getByRole("button", { name }).click();
+    assert.doesNotMatch(
+      await demo.locator("dialog").innerText(),
+      /PrivateLane/,
+    );
+    await demo.keyboard.press("Escape");
+  }
   await click(demo, "Overview");
   await click(demo, "Health & reports");
   const report = demo.waitForEvent("download");

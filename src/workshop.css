@@ -250,3 +250,35 @@
 .pilotSteps li {
   margin-block: 0.6em;
 }
+
+.draftNotice {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  margin: 12px 0;
+}
+.draftNotice small {
+  max-width: 40ch;
+  color: var(--muted);
+  text-transform: none;
+  letter-spacing: normal;
+}
+.slotNotice {
+  background: var(--soft);
+  border-radius: 14px;
+  padding: 14px;
+  margin: 12px 0;
+  font-weight: 600;
+}
+.slotNotice input {
+  margin-right: 0.6rem;
+}
+.slotChoices button[aria-pressed="true"] {
+  background: var(--accent);
+  color: white;
+}
+.workLine label + label {
+  margin: 10px 0;
+}

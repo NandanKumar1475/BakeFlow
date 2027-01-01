@@ -714,7 +714,7 @@ export function Business({ sample, send, publicDemo = false, api }: any) {
               {ui("Try the storefront")}
             </a>
           )}
-          {publicDemo && (
+          {publicDemo && !hosted && (
             <a href="#pricing" className="leadRates">
               {ui("Free private workspace · See optional services")}
             </a>
@@ -738,10 +738,11 @@ export function Business({ sample, send, publicDemo = false, api }: any) {
         <section id="pilot" className="pilotIntro">
           <div>
             <small>{ui("First 10 bakers")} · ₹0</small>
-            <h2>{ui("Try one real order, free")}</h2>
+            <h2>{ui("Start with a private menu")}</h2>
             <p>
+              {ui("Publish up to")} {freeItems}{" "}
               {ui(
-                "Set up one cake privately. Request approval before publishing. Confirm the price and pickup time yourself.",
+                "available items for free after approval. You confirm each order and pickup time.",
               )}
             </p>
           </div>

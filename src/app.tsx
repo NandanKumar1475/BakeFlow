@@ -1873,6 +1873,7 @@ function Account() {
   );
 }
 function Owner({ a, U }: any) {
+  const chatDraft = React.useRef<any>(null);
   const lang = locale;
   const tr = (k: string) => barLabel(lang, k);
   const [period, setPeriod] = state("");
@@ -1941,9 +1942,10 @@ function Owner({ a, U }: any) {
       />
     );
   }
-  async function commit(next: any[]) {
+  async function commit(next: any[], fromChat = false) {
     try {
       await write(b, { ...l, [key]: next });
+      if (fromChat) chatDraft.current = null;
       J(null);
     } catch (e) {
       alert(String(e));
@@ -2170,6 +2172,7 @@ function Owner({ a, U }: any) {
           </button>
           {cloud && (
             <Workshop
+              cache={chatDraft}
               Photo={Photo}
               lang={lang}
               a={a}
@@ -2179,7 +2182,7 @@ function Owner({ a, U }: any) {
               write={write}
               create={(x: any) => {
                 openQueue("All");
-                J({ ...x, i: -1 });
+                J({ ...x, i: -1, fromChat: true });
               }}
             />
           )}
@@ -2481,6 +2484,16 @@ function Owner({ a, U }: any) {
                       (x.status !== "Cancelled"
                         ? ui(" · Due ") + money(x.amount - x.paid)
                         : "")}
+                  {orders && x.privateNote && (
+                    <details>
+                      <summary>
+                        {ui(
+                          "Private delivery instructions (excluded from quote)",
+                        )}
+                      </summary>
+                      <p>{x.privateNote}</p>
+                    </details>
+                  )}
                   {orders && <Margin order={x} recipes={l.recipes} />}
                   {orders &&
                     ["Enquiry", "Pending confirmation"].includes(x.status) && (
@@ -2552,6 +2565,7 @@ function Owner({ a, U }: any) {
                             J({
                               ...x,
                               ticket: undefined,
+                              privateNote: undefined,
                               quote: undefined,
                               reward: undefined,
                               occasion: undefined,
@@ -2660,7 +2674,7 @@ function Owner({ a, U }: any) {
               <form
                 onSubmit={(e) => {
                   e.preventDefault();
-                  let { i, ...x } = draft;
+                  let { i, fromChat, ...x } = draft;
                   if (
                     orders &&
                     i >= 0 &&
@@ -2709,6 +2723,7 @@ function Owner({ a, U }: any) {
                     i < 0
                       ? [...rows, x]
                       : rows.map((y, j) => (i === j ? x : y)),
+                    fromChat,
                   );
                 }}
               >
@@ -2744,15 +2759,40 @@ function Owner({ a, U }: any) {
                   </>
                 )}
                 {orders ? (
-                  <label>
-                    {ui("Details")}
-                    <textarea
-                      maxLength={1500}
-                      rows={5}
-                      value={draft.detail}
-                      onChange={(e) => J({ ...draft, detail: e.target.value })}
-                    />
-                  </label>
+                  <>
+                    <label>
+                      {ui("Details")}
+                      <textarea
+                        maxLength={1500}
+                        rows={5}
+                        value={draft.detail}
+                        onChange={(e) =>
+                          J({ ...draft, detail: e.target.value })
+                        }
+                      />
+                    </label>
+                    <small>
+                      {ui(
+                        "Details appear on customer quotes and replies. Move private text below.",
+                      )}
+                    </small>
+                    <label>
+                      {ui(
+                        "Private delivery instructions (excluded from quote)",
+                      )}
+                      <textarea
+                        rows={2}
+                        maxLength={400}
+                        value={draft.privateNote || ""}
+                        onChange={(e) =>
+                          J({
+                            ...draft,
+                            privateNote: e.target.value || undefined,
+                          })
+                        }
+                      />
+                    </label>
+                  </>
                 ) : (
                   edit("detail", stock ? "Unit" : "Details", {
                     maxLength: 1500,
