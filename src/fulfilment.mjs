@@ -117,14 +117,13 @@ export function readEnquiry(raw, orders, products) {
     return found[0];
   };
   const [_, date, time] = one(
-    /^(?:Delivery|Pickup|डिलीवरी|पिकअप)\s*•\s*(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2}) IST$/,
+    /^(?:Delivery|Pickup|डिलीवरी|पिकअप|वितरण)\s*•\s*(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2}) IST$/,
   );
-  const name = one(/^(?:Name|नाम):\s*(.+)$/)[1].trim();
+  const name = one(/^(?:Name|नाम|नाव):\s*(.+)$/)[1].trim();
   const amount = Number(
-    one(/^(?:Estimate|अनुमानित राशि):\s*₹([\d,]+(?:\.\d{1,2})?)$/)[1].replaceAll(
-      ",",
-      "",
-    ),
+    one(
+      /^(?:Estimate|अनुमानित राशि|अनुमान|अंदाज):\s*₹([\d,]+(?:\.\d{1,2})?)$/,
+    )[1].replaceAll(",", ""),
   );
   const refs = lines.filter((x) => /^BF-[A-F0-9]{10}$/.test(x));
   if (refs.length > 1) throw Error("Paste only one enquiry.");
@@ -146,18 +145,20 @@ export function readEnquiry(raw, orders, products) {
     .filter(
       (l) =>
         !l.startsWith("Hello ") &&
+        !l.startsWith("नमस्कार ") &&
+        !l.startsWith("कृपया अंतिम किंमत") &&
         !l.startsWith("नमस्ते ") &&
-        !/^(?:Name|नाम|Estimate|अनुमानित राशि):/.test(l) &&
+        !/^(?:Name|नाम|नाव|Estimate|अनुमानित राशि|अनुमान|अंदाज):/.test(l) &&
         l !== ref &&
         !l.startsWith("Please confirm the final") &&
         !l.startsWith("कृपया कीमत"),
     )
     .map((line) =>
       line
-        .replace(/^((?:Delivery|Pickup|डिलीवरी|पिकअप)) • .* IST$/, "$1")
+        .replace(/^((?:Delivery|Pickup|डिलीवरी|पिकअप|वितरण)) • .* IST$/, "$1")
         .replace(/^(\d+ × .+) — ₹[\d,.]+$/, "$1")
         .replace(
-          /^(Address: .+|पता: .+) \((?:Delivery|डिलीवरी) ₹[\d,.]+\)$/,
+          /^(Address: .+|पता: .+|पत्ता: .+) \((?:Delivery|डिलीवरी|वितरण) ₹[\d,.]+\)$/,
           "$1",
         ),
     )

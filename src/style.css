@@ -1153,3 +1153,55 @@ button:disabled {
 .shop .filters button {
   flex-shrink: 0;
 }
+
+select.localePicker {
+  width: auto;
+  max-width: 100%;
+  min-height: 40px;
+  padding: 6px 10px;
+  font-size: 15px;
+  line-height: 1.5;
+  border-radius: 20px;
+  flex: 0 0 auto;
+}
+.shop header .localePicker {
+  width: 90px;
+  max-width: 100%;
+  padding: 4px;
+  font-size: 14px;
+}
+html:is([lang="hi"], [lang="mr"])
+  :is(h1, h2, h3, h4, button, a, label, small, .primary, .statusTag) {
+  letter-spacing: normal;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+html:is([lang="hi"], [lang="mr"]) :is(.row, .tabs, .flex) {
+  flex-wrap: wrap;
+}
+html:is([lang="hi"], [lang="mr"]) :is(.pitch, .desk, .shop, .marketing) {
+  overflow-wrap: anywhere;
+}
+html:is([lang="hi"], [lang="mr"]) :is(input, select, textarea) {
+  min-width: 0;
+  line-height: 1.5;
+}
+header:has(.localePicker),
+header:has(.localePicker) .flex {
+  flex-wrap: wrap;
+  height: auto;
+}
+@media (max-width: 760px) {
+  header:has(.localePicker) {
+    position: relative;
+    gap: 10px;
+    justify-content: center;
+  }
+  header:has(.localePicker) .flex {
+    justify-content: center;
+    gap: 8px;
+  }
+  html:is([lang="hi"], [lang="mr"]) .pitch h1 {
+    font-size: clamp(36px, 10vw, 60px);
+  }
+}

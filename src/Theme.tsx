@@ -1,3 +1,4 @@
+import { ui } from "./locale";
 import React, { useState } from "react";
 import { Moon, Sun } from "lucide-react";
 
@@ -11,7 +12,11 @@ try {
 
 export function ThemeButton({ compact = false, hi = false }) {
   const [dark, setDark] = useState(() => body.classList.contains("night"));
-  const label = hi ? (dark ? "लाइट मोड" : "डार्क मोड") : dark ? "Light" : "Dark";
+  const label = hi
+    ? dark
+      ? "लाइट मोड"
+      : "डार्क मोड"
+    : ui(dark ? "Light" : "Dark");
   const Icon = dark ? Sun : Moon;
   return (
     <button

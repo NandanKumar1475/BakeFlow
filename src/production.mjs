@@ -176,14 +176,14 @@ export function rewards(rows, step) {
       completed.filter((o) => o.reward).length,
   );
 }
-export function quoteText(o, name) {
+export function quoteText(o, name, t = (s) => s) {
   return [
-    name + " · Quote " + o.quote.code,
-    o.product || "Custom order",
+    name + t(" · Quote ") + o.quote.code,
+    o.product || t("Custom order"),
     o.quote.scope,
-    "For " + o.date + " " + (o.time || "") + " IST · ₹" + o.amount,
-    "Reply APPROVE " +
+    t("For ") + o.date + " " + (o.time || "") + " IST · ₹" + o.amount,
+    t("Reply APPROVE ") +
       o.quote.code +
-      " to accept these details. Booking and payment are separate.",
+      t(" to accept these details. Booking and payment are separate."),
   ].join("\n");
 }

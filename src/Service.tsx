@@ -1,3 +1,4 @@
+import { ui } from "./locale";
 import React, { useState } from "react";
 import {
   CalendarDays,
@@ -27,17 +28,21 @@ export function ZoneEditor({
   return (
     <div className="zones">
       <h4>
-        <Truck size={18} /> Delivery by PIN code
+        <Truck size={18} /> {ui("Delivery by PIN code")}
       </h4>
       <p>
         {zones.length
-          ? "Only listed PIN codes can request delivery. Their zone fees replace the flat rate."
-          : "The flat fee applies to every delivery. Add zones to restrict coverage and charge by area."}
+          ? ui(
+              "Only listed PIN codes can request delivery. Their zone fees replace the flat rate.",
+            )
+          : ui(
+              "The flat fee applies to every delivery. Add zones to restrict coverage and charge by area.",
+            )}
       </p>
       {zones.map((z, i) => (
         <div key={i} className="zoneRow">
           <label>
-            Area
+            {ui("Area")}
             <input
               required
               maxLength={60}
@@ -46,7 +51,7 @@ export function ZoneEditor({
             />
           </label>
           <label>
-            PIN codes, separated by commas
+            {ui("PIN codes, separated by commas")}
             <input
               required
               placeholder="560001, 560002"
@@ -56,7 +61,7 @@ export function ZoneEditor({
             />
           </label>
           <label>
-            Zone fee (₹)
+            {ui("Zone fee (₹)")}
             <input
               type="number"
               required
@@ -68,7 +73,7 @@ export function ZoneEditor({
           </label>
           <button
             type="button"
-            aria-label={"Remove zone " + (i + 1)}
+            aria-label={ui("Remove zone ") + (i + 1)}
             onClick={() => set(zones.filter((_, j) => j !== i))}
           >
             <Trash2 size={17} />
@@ -79,7 +84,7 @@ export function ZoneEditor({
         type="button"
         onClick={() => set([...zones, { pins: "", area: "", fee: 0 }])}
       >
-        + Add delivery zone
+        {ui("+ Add delivery zone")}
       </button>
     </div>
   );
@@ -90,7 +95,7 @@ export function Pin({ b, f, update, hi }: any) {
   return (
     <div>
       <label>
-        {hi ? "डिलीवरी पिन कोड" : "Delivery PIN code"}
+        {hi ? "डिलीवरी पिन कोड" : ui("Delivery PIN code")}
         <input
           value={f.pin || ""}
           pattern="[1-9][0-9]{5}"
@@ -110,9 +115,9 @@ export function Pin({ b, f, update, hi }: any) {
           </p>
         ) : f.pin?.length === 6 ? (
           <p className="warn">
-            {hi ? "यहाँ डिलीवरी उपलब्ध नहीं है।" : "Outside our delivery area."}{" "}
+            {hi ? "यहाँ डिलीवरी उपलब्ध नहीं है।" : ui("Outside our delivery area.")}{" "}
             {b.fulfilment !== "Delivery" &&
-              (hi ? "पिकअप चुनें।" : "Choose pickup instead.")}
+              (hi ? "पिकअप चुनें।" : ui("Choose pickup instead."))}
           </p>
         ) : null}
       </div>
@@ -125,12 +130,15 @@ function dateAfter(min: string, n: number) {
     .slice(0, 10);
 }
 function friendly(d: string, hi: boolean) {
-  return new Date(d + "T00:00:00Z").toLocaleDateString(hi ? "hi-IN" : "en-IN", {
-    weekday: "short",
-    day: "numeric",
-    month: "short",
-    timeZone: "UTC",
-  });
+  return new Date(d + "T00:00:00Z").toLocaleDateString(
+    document.documentElement.lang + "-IN",
+    {
+      weekday: "short",
+      day: "numeric",
+      month: "short",
+      timeZone: "UTC",
+    },
+  );
 }
 export function ServiceStrip({ b, f, min, hi, open }: any) {
   const soon = Array.from({ length: 31 }, (_, i) => dateAfter(min, i)).find(
@@ -152,10 +160,10 @@ export function ServiceStrip({ b, f, min, hi, open }: any) {
           {f.date
             ? hi
               ? "तारीख"
-              : "Preferred"
+              : ui("Preferred")
             : hi
               ? "अगली तारीख"
-              : "Next available"}{" "}
+              : ui("Next available")}{" "}
           <b>
             {f.date
               ? friendly(f.date, hi) + " " + (f.time || "")
@@ -163,25 +171,25 @@ export function ServiceStrip({ b, f, min, hi, open }: any) {
                 ? friendly(soon, hi)
                 : hi
                   ? "तारीख देखें"
-                  : "Check dates"}
+                  : ui("Check dates")}
           </b>
         </span>
       </span>
       <span className="lead">
         <Clock3 size={18} />
         {b.hours}
-        {hi ? " घंटे पहले" : "h notice"}
+        {hi ? " घंटे पहले" : ui("h notice")}
       </span>
       {b.fulfilment !== "Pickup" && (
         <span>
           <Truck size={18} />
           <span>
-            {hi ? "डिलीवरी" : "Delivery"} <b>{fee}</b>
+            {hi ? "डिलीवरी" : ui("Delivery")} <b>{fee}</b>
           </span>
         </span>
       )}
       <span className="serviceLink">
-        {hi ? "समय देखें" : "Plan your order"} <ChevronRight size={16} />
+        {hi ? "समय देखें" : ui("Plan your order")} <ChevronRight size={16} />
       </span>
     </button>
   );
@@ -196,7 +204,9 @@ export function Planner({ b, min, f, update, close, hi }: any) {
       <p>
         {hi
           ? "अपनी तारीख और समय चुनें। बेकर पुष्टि करेंगे।"
-          : "Choose a preferred date and time. The baker confirms availability after you send your enquiry."}
+          : ui(
+              "Choose a preferred date and time. The baker confirms availability after you send your enquiry.",
+            )}
       </p>
       <div className="segmented">
         {["Pickup", "Delivery"]
@@ -237,7 +247,7 @@ export function Planner({ b, min, f, update, close, hi }: any) {
         ))}
       </div>
       <label>
-        {hi ? "अन्य तारीख" : "Choose any date"}
+        {hi ? "अन्य तारीख" : ui("Choose any date")}
         <input
           type="date"
           min={min.slice(0, 10)}
@@ -247,7 +257,9 @@ export function Planner({ b, min, f, update, close, hi }: any) {
       </label>
       {v.date && (
         <>
-          <b>{hi ? "समय" : "Available times"} · IST</b>
+          <b>
+            {hi ? "समय" : ui("Available times")} {ui("· IST")}
+          </b>
           <div className="pickTimes">
             {slots.map((x: string) => (
               <button
@@ -261,7 +273,9 @@ export function Planner({ b, min, f, update, close, hi }: any) {
           </div>
           {!slots.length && (
             <p>
-              {hi ? "दूसरी तारीख चुनें।" : "No availability. Try a different day."}
+              {hi
+                ? "दूसरी तारीख चुनें।"
+                : ui("No availability. Try a different day.")}
             </p>
           )}
         </>
@@ -274,7 +288,7 @@ export function Planner({ b, min, f, update, close, hi }: any) {
           close();
         }}
       >
-        {hi ? "पसंद सहेजें" : "Use these preferences"} <ArrowRight size={18} />
+        {hi ? "पसंद सहेजें" : ui("Use these preferences")} <ArrowRight size={18} />
       </button>
     </div>
   );
@@ -285,11 +299,12 @@ export function PasteEnquiry({ orders, products, open, chat }: any) {
   return (
     <>
       <p>
-        Paste the customer's IcingDesk message in English or Hindi. Check the
-        price and customer details before saving. Pasting does not send a reply.
+        {ui(
+          "Paste the customer's IcingDesk message in English or Hindi. Check the price and customer details before saving. Pasting does not send a reply.",
+        )}
       </p>
       <label>
-        WhatsApp enquiry
+        {ui("WhatsApp enquiry")}
         <textarea
           value={raw}
           onChange={(e) => {
@@ -298,7 +313,7 @@ export function PasteEnquiry({ orders, products, open, chat }: any) {
           }}
           rows={9}
           maxLength={8000}
-          placeholder="Hello …"
+          placeholder={ui("Hello …")}
         />
       </label>
       {chat && (
@@ -307,10 +322,10 @@ export function PasteEnquiry({ orders, products, open, chat }: any) {
           disabled={!raw.trim()}
           onClick={() => open({ ...chat(raw, products), amount: 0 })}
         >
-          Read ordinary chat
+          {ui("Read ordinary chat")}
         </button>
       )}
-      <p role="alert">{err}</p>
+      <p role="alert">{ui(err)}</p>
       <button
         className="primary"
         disabled={!raw.trim()}
@@ -323,7 +338,7 @@ export function PasteEnquiry({ orders, products, open, chat }: any) {
         }}
       >
         <ClipboardPaste size={17} />
-        Review draft
+        {ui("Review draft")}
       </button>
     </>
   );
@@ -349,7 +364,8 @@ export function WorkQueue({
         <p>
           {lang === "en" ? (
             <>
-              {enquiries.length} awaiting a reply · {due.length} with a balance
+              {enquiries.length} {ui("awaiting a reply ·")} {due.length}{" "}
+              {ui("with a balance")}
             </>
           ) : (
             <>

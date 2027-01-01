@@ -1,3 +1,4 @@
+import { ui } from "./locale";
 import { changes, costOf } from "./production.mjs";
 import React, { useState } from "react";
 import {
@@ -48,20 +49,25 @@ export function Month({
   return (
     <section className="panel month">
       <div className="row">
-        <button aria-label="Previous month" onClick={() => shift(-1)}>
+        <button aria-label={ui("Previous month")} onClick={() => shift(-1)}>
           <ChevronLeft />
         </button>
         <b>
-          {first.toLocaleString("en-IN", { month: "long", year: "numeric" })}
+          {first.toLocaleString(document.documentElement.lang + "-IN", {
+            month: "long",
+            year: "numeric",
+          })}
         </b>
-        <button aria-label="Next month" onClick={() => shift(1)}>
+        <button aria-label={ui("Next month")} onClick={() => shift(1)}>
           <ChevronRight />
         </button>
       </div>
       <div className="weeks">
-        {"Mon Tue Wed Thu Fri Sat Sun".split(" ").map((d) => (
-          <span key={d}>{d}</span>
-        ))}
+        {ui("Mon Tue Wed Thu Fri Sat Sun")
+          .split(" ")
+          .map((d) => (
+            <span key={d}>{d}</span>
+          ))}
         {Array.from({ length: start }, (_, i) => (
           <span key={"empty" + i} />
         ))}
@@ -73,7 +79,7 @@ export function Month({
           return (
             <button
               key={date}
-              aria-label={date + " · " + n + " active"}
+              aria-label={date + " · " + n + ui(" active")}
               aria-pressed={value === date}
               className={date === today() ? "today" : ""}
               onClick={() => onDay(value === date ? "" : date)}
@@ -85,8 +91,9 @@ export function Month({
         })}
       </div>
       <p>
-        Counts include open enquiries and exclude cancellations. Select a date
-        to filter the list below.
+        {ui(
+          "Counts include open enquiries and exclude cancellations. Select a date to filter the list below.",
+        )}
       </p>
     </section>
   );
@@ -102,11 +109,11 @@ export function Responses({
     [copy, C] = useState("");
   let due = Math.max(0, o.amount - o.paid);
   const when = o.date + (o.time ? " · " + o.time + " IST" : "");
-  const greeting = "Hello " + o.name + ", ";
+  const greeting = ui("Hello ") + o.name + ", ";
   const replies: Record<string, string> = {
     "Order summary":
       greeting +
-      "here is your order update from " +
+      ui("here is your order update from ") +
       bakery +
       ".\n" +
       when +
@@ -114,28 +121,28 @@ export function Responses({
       (o.product || "") +
       " " +
       o.detail +
-      "\nStatus · " +
-      o.status +
-      "\nTotal " +
+      ui("\nStatus · ") +
+      ui(o.status) +
+      ui("\nTotal ") +
       money(o.amount) +
-      " · Received " +
+      ui(" · Received ") +
       money(o.paid) +
-      (o.status === "Cancelled" ? "" : " · Balance " + money(due)),
+      (o.status === "Cancelled" ? "" : ui(" · Balance ") + money(due)),
     "Check details":
       greeting +
-      "please check the details for " +
+      ui("please check the details for ") +
       when +
       ".\n" +
       o.detail +
-      "\nEstimated price " +
+      ui("\nEstimated price ") +
       money(o.amount) +
-      ". We will confirm availability separately.\n" +
+      ui(". We will confirm availability separately.\n") +
       bakery,
     "Request inspiration":
       greeting +
-      "could you send a reference photo and the exact cake message for " +
+      ui("could you send a reference photo and the exact cake message for ") +
       when +
-      "? We’ll check the design and final price.\n" +
+      ui("? We’ll check the design and final price.\n") +
       bakery,
   };
   if (
@@ -144,20 +151,20 @@ export function Responses({
   )
     replies["Payment reminder"] =
       greeting +
-      "the remaining balance for " +
+      ui("the remaining balance for ") +
       when +
-      " is " +
+      ui(" is ") +
       money(due) +
-      ". If you have already paid, please let us know. Thank you, " +
+      ui(". If you have already paid, please let us know. Thank you, ") +
       bakery +
       ".";
   const msg = replies[template];
   return (
     <div className="printable">
       <label>
-        Reply template
+        {ui("Reply template")}
         <select
-          aria-label="Reply template"
+          aria-label={ui("Reply template")}
           value={template}
           onChange={(e) => {
             set(e.target.value);
@@ -165,7 +172,9 @@ export function Responses({
           }}
         >
           {Object.keys(replies).map((k) => (
-            <option key={k}>{k}</option>
+            <option key={k} value={k}>
+              {ui(k)}
+            </option>
           ))}
         </select>
       </label>
@@ -173,7 +182,7 @@ export function Responses({
       <div className="tabs">
         <button onClick={() => window.print()}>
           <Printer size={16} />
-          Print
+          {ui("Print")}
         </button>
         <button
           onClick={async () => {
@@ -186,7 +195,7 @@ export function Responses({
           }}
         >
           <Copy size={16} />
-          Copy
+          {ui("Copy")}
         </button>
         {o.phone && (
           <a
@@ -194,7 +203,7 @@ export function Responses({
               "https://wa.me/91" + o.phone + "?text=" + encodeURIComponent(msg)
             }
           >
-            Review in WhatsApp ↗
+            {ui("Review in WhatsApp ↗")}
           </a>
         )}
       </div>
@@ -231,11 +240,15 @@ export function Trends({ orders }: { orders: Order[] }) {
   return (
     <div className="two insights">
       <section className="panel">
-        <h3>Delivered sales</h3>
-        <p>Last six months by order date</p>
+        <h3>{ui("Delivered sales")}</h3>
+        <p>{ui("Last six months by order date")}</p>
         {months.map((m) => (
           <div className="bar" key={m.date.toISOString()}>
-            <span>{m.date.toLocaleString("en-IN", { month: "short" })}</span>
+            <span>
+              {m.date.toLocaleString(document.documentElement.lang + "-IN", {
+                month: "short",
+              })}
+            </span>
             <div>
               <i style={{ width: (100 * m.total) / max + "%" }} />
             </div>
@@ -244,18 +257,18 @@ export function Trends({ orders }: { orders: Order[] }) {
         ))}
         {ranked.length > 0 && (
           <>
-            <h4>Most ordered · delivered only</h4>
+            <h4>{ui("Most ordered · delivered only")}</h4>
             {ranked.map(([k, n]) => (
               <p key={k}>
-                {k} · {n} orders
+                {k} · {n} {ui("orders")}
               </p>
             ))}
           </>
         )}
       </section>
       <section className="panel">
-        <h3>Coming up</h3>
-        <p>Confirmed, preparing and ready orders</p>
+        <h3>{ui("Coming up")}</h3>
+        <p>{ui("Confirmed, preparing and ready orders")}</p>
         {upcoming.length ? (
           upcoming.map((x, i) => (
             <p className="upcoming" key={i}>
@@ -263,13 +276,15 @@ export function Trends({ orders }: { orders: Order[] }) {
               <span>
                 {x.date} {x.time}
                 <br />
-                <b>{x.name}</b> · {x.status}
+                <b>{x.name}</b> · {ui(x.status)}
               </span>
             </p>
           ))
         ) : (
           <p className="hint">
-            No upcoming bookings. They’ll appear here when you confirm an order.
+            {ui(
+              "No upcoming bookings. They’ll appear here when you confirm an order.",
+            )}
           </p>
         )}
       </section>
@@ -318,14 +333,17 @@ export function Costing({ recipes, saveBook }: any) {
       );
       return;
     }
-    if (remove && !confirm("Remove " + selected + " from saved recipes?"))
+    if (
+      remove &&
+      !confirm(ui("Remove ") + selected + ui(" from saved recipes?"))
+    )
       return;
     pending(true);
     try {
       const next = recipes.filter((r: any) => r.name !== selected);
       if (!remove)
         next.push({ name: label, work: work || "0", sale: sale || "0", items });
-      if (next.length > 50) throw Error("Up to 50 recipes can be saved.");
+      if (next.length > 50) throw Error(ui("Up to 50 recipes can be saved."));
       const prior = recipes.find((r: any) => r.name === selected);
       const latest = next.at(-1);
       const higher = remove ? [] : changes(prior, latest);
@@ -379,27 +397,28 @@ export function Costing({ recipes, saveBook }: any) {
     Number(sale) >= 0;
   return (
     <section className="panel">
-      <h3>Recipe calculator</h3>
+      <h3>{ui("Recipe calculator")}</h3>
       <p>
-        Use the same unit for pack size and amount used. Save a recipe to keep
-        costs private in your workspace.
+        {ui(
+          "Use the same unit for pack size and amount used. Save a recipe to keep costs private in your workspace.",
+        )}
       </p>
       <div className="two">
         <label>
-          Saved recipes
+          {ui("Saved recipes")}
           <select
             disabled={busy}
             value={selected}
             onChange={(e) => load(e.target.value)}
           >
-            <option value="">New recipe</option>
+            <option value="">{ui("New recipe")}</option>
             {recipes.map((r: any) => (
               <option key={r.name}>{r.name}</option>
             ))}
           </select>
         </label>
         <label>
-          Recipe name
+          {ui("Recipe name")}
           <input
             maxLength={80}
             value={name}
@@ -416,7 +435,7 @@ export function Costing({ recipes, saveBook }: any) {
             used: "Amount used",
           }).map(([k, v]) => (
             <label key={k}>
-              {v}
+              {ui(v)}
               <input
                 type={k === "name" ? "text" : "number"}
                 min="0"
@@ -433,10 +452,10 @@ export function Costing({ recipes, saveBook }: any) {
             </label>
           ))}
           <button
-            aria-label={"Remove ingredient " + (i + 1)}
+            aria-label={ui("Remove ingredient ") + (i + 1)}
             onClick={() => set(items.filter((_, j) => j !== i))}
           >
-            Remove
+            {ui("Remove")}
           </button>
         </div>
       ))}
@@ -445,11 +464,11 @@ export function Costing({ recipes, saveBook }: any) {
           set([...items, { name: "", price: "", pack: "", used: "" }])
         }
       >
-        + Cost another ingredient
+        {ui("+ Cost another ingredient")}
       </button>
       <div className="two">
         <label>
-          Labour, packaging and overhead (₹)
+          {ui("Labour, packaging and overhead (₹)")}
           <input
             type="number"
             min="0"
@@ -458,7 +477,7 @@ export function Costing({ recipes, saveBook }: any) {
           />
         </label>
         <label>
-          Selling price (₹)
+          {ui("Selling price (₹)")}
           <input
             type="number"
             min="0"
@@ -473,29 +492,29 @@ export function Costing({ recipes, saveBook }: any) {
           className="primary"
           onClick={() => storeRecipe()}
         >
-          {selected ? "Update recipe" : "Save recipe"}
+          {selected ? ui("Update recipe") : ui("Save recipe")}
         </button>
         {selected && (
           <button disabled={busy} onClick={() => storeRecipe(true)}>
-            Remove recipe
+            {ui("Remove recipe")}
           </button>
         )}
-        <span role="status">{notice}</span>
+        <span role="status">{ui(notice)}</span>
       </div>
       <output>
         {valid
-          ? "Recipe cost " +
+          ? ui("Recipe cost ") +
             money(cost) +
             (sale
-              ? " · Profit " +
+              ? ui(" · Profit ") +
                 money(Number(sale) - cost) +
                 (Number(sale) > 0
-                  ? " · Margin " +
+                  ? ui(" · Margin ") +
                     ((1 - cost / Number(sale)) * 100).toFixed(1) +
                     "%"
                   : "")
               : "")
-          : "Check the amounts and use a positive pack size."}
+          : ui("Check the amounts and use a positive pack size.")}
       </output>
     </section>
   );

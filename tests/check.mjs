@@ -55,7 +55,7 @@ try {
   );
   await p.keyboard.press("Tab");
   await width(360);
-  await button("हिंदी");
+  await p.locator(".shop .localePicker").selectOption("hi");
   await button("केक बनाएँ");
   await field("आकार").selectOption("Heart");
   await field("केक पर संदेश").fill("जन्मदिन मुबारक");
@@ -68,7 +68,7 @@ try {
     "जन्मदिनमुबारक",
   );
   await p.keyboard.press("Escape");
-  await button("EN");
+  await p.locator(".shop .localePicker").selectOption("en");
   await button("Share menu");
   await p.getByText("Download QR code").waitFor();
   await p.keyboard.press("Escape");

@@ -1,4 +1,6 @@
+import { ui } from "./locale";
 import React, { useEffect, useRef, useState } from "react";
+import { Languages } from "./locale";
 import QR from "qrcode";
 import { today } from "./Management";
 import { capacity, orderCost } from "./production.mjs";
@@ -23,7 +25,7 @@ export function FileButton({ name, text, label, csv = false }: any) {
         setTimeout(() => URL.revokeObjectURL(a.href), 30000);
       }}
     >
-      {label}
+      {ui(label)}
     </button>
   );
 }
@@ -48,10 +50,10 @@ export function LinkCard({ link, label }: any) {
   return (
     <div className="passLink">
       <a href={link} target="_blank" rel="noreferrer">
-        {label} ↗
+        {ui(label)} ↗
       </a>
       <input
-        aria-label={label + " URL"}
+        aria-label={label + ui(" URL")}
         onFocus={(e) => e.target.select()}
         readOnly
         value={link}
@@ -68,17 +70,17 @@ export function LinkCard({ link, label }: any) {
             }
           }}
         >
-          Copy link
+          {ui("Copy link")}
         </button>
         {qr && (
           <a download="IcingDesk-QR.png" href={qr}>
-            Download QR
+            {ui("Download QR")}
           </a>
         )}
       </div>
       <output>{status}</output>
       {qr && <PrintSheet text={label + " · IcingDesk\n"} image={qr} />}
-      {qr && <img src={qr} width="168" alt={label + " QR"} />}
+      {qr && <img src={qr} width="168" alt={label + ui(" QR")} />}
     </div>
   );
 }
@@ -102,23 +104,23 @@ export function PassTools({ a, o, save, site, api, update }: any) {
   return (
     <details className="workPanel" onToggle={(e) => V(e.currentTarget.open)}>
       <summary>
-        Customer tracking & feedback{" "}
+        {ui("Customer tracking & feedback")}{" "}
         {feedback ? "· " + feedback.stars + "/5" : ""}
       </summary>
       <p>
-        Anyone with this link can see order status, handover date, time and
-        loyalty balance for 30 days. Verify the customer and phone before
-        sharing. Share privately.
+        {ui(
+          "Anyone with this link can see order status, handover date, time and loyalty balance for 30 days. Verify the customer and phone before sharing. Share privately.",
+        )}
       </p>
       {show && info?.until > Date.now() && (
         <>
           <LinkCard
-            label="Track order & leave feedback"
+            label={ui("Track order & leave feedback")}
             link={site + "/owner#track=" + a.slug + "." + o.ticket}
           />
           <p>
-            Expires {new Date(info.until).toLocaleDateString("en-IN")}. Feedback
-            opens after delivery.
+            {ui("Expires")} {new Date(info.until).toLocaleDateString("en-IN")}
+            {ui(". Feedback opens after delivery.")}
           </p>
         </>
       )}
@@ -140,10 +142,12 @@ export function PassTools({ a, o, save, site, api, update }: any) {
                 )
               }
             >
-              {feedback.show ? "Hide review" : "Publish anonymous review"}
+              {feedback.show
+                ? ui("Hide review")
+                : ui("Publish anonymous review")}
             </button>
           ) : (
-            <p>Private feedback only</p>
+            <p>{ui("Private feedback only")}</p>
           )}
         </>
       )}
@@ -151,18 +155,18 @@ export function PassTools({ a, o, save, site, api, update }: any) {
         <button
           disabled={busy}
           onClick={() => {
-            if (confirm("Revoke this link and remove its feedback?"))
+            if (confirm(ui("Revoke this link and remove its feedback?")))
               run(() => save(undefined));
           }}
         >
-          Revoke link
+          {ui("Revoke link")}
         </button>
       ) : (
         <button
           disabled={busy}
           onClick={() => run(() => save(crypto.randomUUID()))}
         >
-          Create private link
+          {ui("Create private link")}
         </button>
       )}
       <output>{msg}</output>
@@ -221,25 +225,26 @@ export function Tracking({ api }: any) {
   return (
     <main className="desk tracker">
       <div className="row">
-        <small>Private order · IcingDesk</small>
+        <small>{ui("Private order · IcingDesk")}</small>
+        <Languages />
         <ThemeButton compact />
       </div>
       {data && (
         <>
           <section className="panel">
             <h1>{data.bakery}</h1>
-            <h2>{data.status}</h2>
+            <h2>{ui(data.status)}</h2>
             <p>
-              Handover · {data.date} {data.time} IST
+              {ui("Handover ·")} {data.date} {data.time} IST
             </p>
             <p>
-              Anyone with this link can see the status and submit feedback after
-              delivery. Keep it private. Contact the bakery for changes or
-              review removal.
+              {ui(
+                "Anyone with this link can see the status and submit feedback after delivery. Keep it private. Contact the bakery for changes or review removal.",
+              )}
             </p>
             <p>
-              Last checked at {stamp} on this device. Refresh for the latest
-              status.
+              {ui("Last checked at")} {stamp}{" "}
+              {ui("on this device. Refresh for the latest status.")}
             </p>
             {data.status !== "Delivered" && (
               <label>
@@ -248,27 +253,32 @@ export function Tracking({ api }: any) {
                   checked={auto}
                   onChange={(e) => toggle(e.target.checked)}
                 />
-                Refresh every minute while open
+                {ui("Refresh every minute while open")}
               </label>
             )}
           </section>
           {l && (
             <section className="panel loyalty">
-              <small>My loyalty card</small>
+              <small>{ui("My loyalty card")}</small>
               <p>
-                Orders on a shared phone number may count together. Confirm the
-                reward with your baker before redeeming.
+                {ui(
+                  "Orders on a shared phone number may count together. Confirm the reward with your baker before redeeming.",
+                )}
               </p>
-              <h2>{l.available} rewards available</h2>
+              <h2>
+                {l.available} {ui("rewards available")}
+              </h2>
               <progress max={l.step} value={l.stamps} />
               <p>
-                {l.stamps} of {l.step} deliveries toward your next reward. Ask
-                the bakery to redeem.
+                {l.stamps} {ui("of")} {l.step}{" "}
+                {ui(
+                  "deliveries toward your next reward. Ask the bakery to redeem.",
+                )}
               </p>
             </section>
           )}
           {data.rated ? (
-            <p>Thank you for your feedback.</p>
+            <p>{ui("Thank you for your feedback.")}</p>
           ) : data.status === "Delivered" ? (
             <form
               className="panel"
@@ -277,11 +287,11 @@ export function Tracking({ api }: any) {
                 load(e.currentTarget);
               }}
             >
-              <h2>How was your order?</h2>
+              <h2>{ui("How was your order?")}</h2>
               <label>
-                Rating
+                {ui("Rating")}
                 <select name="stars" required defaultValue="">
-                  <option value="">Select a rating</option>
+                  <option value="">{ui("Select a rating")}</option>
                   {[5, 4, 3, 2, 1].map((n) => (
                     <option key={n} value={n}>
                       {n} / 5
@@ -290,23 +300,25 @@ export function Tracking({ api }: any) {
                 </select>
               </label>
               <label>
-                Feedback · no personal information
+                {ui("Feedback · no personal information")}
                 <textarea name="text" required maxLength={300} />
               </label>
               <label>
-                <input type="checkbox" name="consent" /> Allow the bakery to
-                display this review anonymously on its menu
+                <input type="checkbox" name="consent" />{" "}
+                {ui(
+                  "Allow the bakery to display this review anonymously on its menu",
+                )}
               </label>
               <button className="primary" disabled={busy}>
-                Submit feedback
+                {ui("Submit feedback")}
               </button>
             </form>
           ) : null}
         </>
       )}
-      <p role="status">{busy ? "Checking…" : msg}</p>
+      <p role="status">{busy ? ui("Checking…") : msg}</p>
       <button disabled={busy} onClick={() => load()}>
-        Refresh status
+        {ui("Refresh status")}
       </button>
     </main>
   );
@@ -315,8 +327,8 @@ export function Poster({ b, link }: any) {
   const [height, resize] = useState(1350),
     [qr, show] = useState(false);
   const [product, P] = useState(0),
-    [headline, H] = useState("Festival specials"),
-    [offer, O] = useState("Pre-order your favourites"),
+    [headline, H] = useState(ui("Festival specials")),
+    [offer, O] = useState(ui("Pre-order your favourites")),
     [tone, T] = useState("#76233e"),
     [err, E] = useState("");
   const canvas = useRef<HTMLCanvasElement>(null),
@@ -385,10 +397,10 @@ export function Poster({ b, link }: any) {
     <div className="poster">
       <div>
         <label>
-          Layout
+          {ui("Layout")}
           <select value={height} onChange={(e) => resize(+e.target.value)}>
-            <option value={1350}>Feed · 4:5</option>
-            <option value={1920}>Story · 9:16</option>
+            <option value={1350}>{ui("Feed · 4:5")}</option>
+            <option value={1920}>{ui("Story · 9:16")}</option>
           </select>
         </label>
         {link && (
@@ -398,11 +410,11 @@ export function Poster({ b, link }: any) {
               checked={qr}
               onChange={(e) => show(e.target.checked)}
             />
-            Include storefront QR
+            {ui("Include storefront QR")}
           </label>
         )}
         <label>
-          Featured product
+          {ui("Featured product")}
           <select value={product} onChange={(e) => P(+e.target.value)}>
             {b.products.map((x: any, i: number) => (
               <option key={i} value={i}>
@@ -412,7 +424,7 @@ export function Poster({ b, link }: any) {
           </select>
         </label>
         <label>
-          Festival headline
+          {ui("Festival headline")}
           <input
             value={headline}
             maxLength={45}
@@ -420,7 +432,7 @@ export function Poster({ b, link }: any) {
           />
         </label>
         <label>
-          Offer or deadline
+          {ui("Offer or deadline")}
           <input
             value={offer}
             maxLength={65}
@@ -428,16 +440,17 @@ export function Poster({ b, link }: any) {
           />
         </label>
         <label>
-          Poster colour
+          {ui("Poster colour")}
           <select value={tone} onChange={(e) => T(e.target.value)}>
-            <option value="#76233e">Rose</option>
-            <option value="#164b42">Emerald</option>
-            <option value="#573724">Cocoa</option>
+            <option value="#76233e">{ui("Rose")}</option>
+            <option value="#164b42">{ui("Emerald")}</option>
+            <option value="#573724">{ui("Cocoa")}</option>
           </select>
         </label>
         <p>
-          Check availability, price and contact details before sharing. Use only
-          photos you own or have permission to share.
+          {ui(
+            "Check availability, price and contact details before sharing. Use only photos you own or have permission to share.",
+          )}
         </p>
         <button
           className="primary"
@@ -452,15 +465,15 @@ export function Poster({ b, link }: any) {
             }
           }}
         >
-          Download poster
+          {ui("Download poster")}
         </button>
-        <output>{err}</output>
+        <output>{ui(err)}</output>
       </div>
       <canvas
         ref={canvas}
         width="1080"
         height={height}
-        aria-label="Festival poster preview"
+        aria-label={ui("Festival poster preview")}
       />
     </div>
   );
@@ -477,7 +490,14 @@ export function chatFields(text: string, products: any[]) {
     .replace(/(^|\s)आज(?=\s|$)/gu, " today ")
     .replaceAll("किलो", "kg ")
     .replaceAll("चॉकलेट", "chocolate")
-    .replaceAll("बजट", " budget ")
+    .replace(/बजट|बजेट/g, " budget ")
+    .replace(/उद्या/g, " tomorrow ")
+    .replace(/शनिवार(?:ी)?/g, " Saturday ")
+    .replace(/रविवार(?:ी)?/g, " Sunday ")
+    .replace(/अंडेविरहित|बिना अंडे का/g, " eggless ")
+    .replace(/संध्याकाळी/g, "शाम")
+    .replace(/सकाळी/g, "सुबह")
+    .replace(/वाजता/g, "बजे")
     .replace(
       /(शाम|रात|सुबह)\s*(\d{1,2})\s*बजे/g,
       (_, part, h) => " " + h + (part === "सुबह" ? " am " : " pm "),
@@ -652,20 +672,22 @@ export function ChatDesk({ a, create }: any) {
   const internal = [o?.detail, address.trim()].filter(Boolean).join(" · ");
   const quote = o
     ? [
-        b.name + " · Cake options",
+        b.name + ui(" · Cake options"),
         o.detail,
-        o.date + " " + o.time + " IST",
+        o.date + " " + o.time + ui(" IST"),
         ...included.map(
           (x) =>
-            x.name +
+            ui(x.name) +
             " · " +
             money(x.price) +
             (over(x.price)
-              ? " · Above budget by " + money(x.price - o.amount)
+              ? ui(" · Above budget by ") + money(x.price - o.amount)
               : ""),
         ),
         note,
-        "Please choose a design. Final availability and booking require confirmation.",
+        ui(
+          "Please choose a design. Final availability and booking require confirmation.",
+        ),
       ].join("\n")
     : "";
   return (
@@ -677,11 +699,12 @@ export function ChatDesk({ a, create }: any) {
       }}
     >
       <p>
-        Paste a conversation with permission. Pattern matching runs on this
-        device. Check dates, prices and details. The original chat is not saved.
+        {ui(
+          "Paste a conversation with permission. Pattern matching runs on this device. Check dates, prices and details. The original chat is not saved.",
+        )}
       </p>
       <label>
-        Conversation
+        {ui("Conversation")}
         <textarea
           maxLength={8000}
           value={raw}
@@ -689,7 +712,9 @@ export function ChatDesk({ a, create }: any) {
             R(e.target.value);
             D(null);
           }}
-          placeholder="2 kg eggless chocolate cake for Saturday at 5 pm. Budget ₹1,800."
+          placeholder={ui(
+            "2 kg eggless chocolate cake for Saturday at 5 pm. Budget ₹1,800.",
+          )}
         />
       </label>
       <button
@@ -705,20 +730,28 @@ export function ChatDesk({ a, create }: any) {
           X(a.sandbox ? "100" : "");
           N(
             a.sandbox
-              ? "Classic buttercream · Celebration with topper · Signature with fresh flowers"
+              ? ui(
+                  "Classic buttercream · Celebration with topper · Signature with fresh flowers",
+                )
               : "",
           );
         }}
       >
-        Read conversation
+        {ui("Read conversation")}
       </button>
       {o && (
         <>
           <p>
-            English and basic Hindi suggestions · Check corrections against the
-            conversation. A budget is not a sale.{" "}
-            {advance && <b>Reported advance ₹{advance}. </b>}No payment
-            recorded. Verify receipts separately.
+            {ui(
+              "Use English, Hindi or Marathi. Check every suggestion. A budget is not a sale.",
+            )}{" "}
+            {advance && (
+              <b>
+                {ui("Reported advance ₹")}
+                {advance}.{" "}
+              </b>
+            )}
+            {ui("No payment recorded. Verify receipts separately.")}
           </p>
           <div className="workGrid">
             {[
@@ -730,7 +763,7 @@ export function ChatDesk({ a, create }: any) {
               ["detail", "Cake brief", "text"],
             ].map(([k, label, type]) => (
               <label key={k}>
-                {label}
+                {ui(label)}
                 <input
                   type={type}
                   value={o[k]}
@@ -745,7 +778,7 @@ export function ChatDesk({ a, create }: any) {
             ))}
           </div>
           <label>
-            Private delivery instructions (excluded from quote)
+            {ui("Private delivery instructions (excluded from quote)")}
             <textarea
               maxLength={400}
               value={address}
@@ -753,28 +786,31 @@ export function ChatDesk({ a, create }: any) {
             />
           </label>
           <p>
-            Only share the cake brief and design descriptions. Remove personal
-            details and confirm allergies directly with the customer.
+            {ui(
+              "Only share the cake brief and design descriptions. Remove personal details and confirm allergies directly with the customer.",
+            )}
           </p>
           <p>
-            Possible slots ·{" "}
-            {slots.join(", ") || "Check the date and store hours"}{" "}
+            {ui("Possible slots ·")}{" "}
+            {slots.join(", ") || ui("Check the date and store hours")}{" "}
             {o.date &&
               " · " +
                 capacity(l.orders, o.date).minutes +
-                " minutes already booked"}
+                ui(" minutes already booked")}
           </p>
 
-          <h3>Build a quote</h3>
+          <h3>{ui("Build a quote")}</h3>
           {a.sandbox && (
             <p>
-              Practice prices and descriptions are examples. Replace them with
-              your own costs.
+              {ui(
+                "Practice prices and descriptions are examples. Replace them with your own costs.",
+              )}
             </p>
           )}
           <p>
-            Include labour and overhead. Enter the cost of each upgrade above
-            the base. Leave upgrades empty for one option.
+            {ui(
+              "Include labour and overhead. Enter the cost of each upgrade above the base. Leave upgrades empty for one option.",
+            )}
           </p>
           <div className="workGrid">
             {[
@@ -788,7 +824,7 @@ export function ChatDesk({ a, create }: any) {
               ]),
             ].map(([v, fn, label]: any) => (
               <label key={label}>
-                {label}
+                {ui(label)}
                 <input
                   type="number"
                   value={v}
@@ -798,7 +834,7 @@ export function ChatDesk({ a, create }: any) {
             ))}
           </div>
           <label>
-            Describe the designs for your customer
+            {ui("Describe the designs for your customer")}
             <textarea
               value={note}
               maxLength={360}
@@ -807,15 +843,17 @@ export function ChatDesk({ a, create }: any) {
           </label>
           {!valid && (
             <p>
-              Enter a positive base cost, margin up to 90% and upgrades in
-              increasing order.
+              {ui(
+                "Enter a positive base cost, margin up to 90% and upgrades in increasing order.",
+              )}
             </p>
           )}
-          <h3>Review before sending</h3>
+          <h3>{ui("Review before sending")}</h3>
           {!complete && (
             <p role="status">
-              Check the date, time, brief and budget. Keep combined notes under
-              1,450 characters.
+              {ui(
+                "Check the date, time, brief and budget. Keep combined notes under 1,450 characters.",
+              )}
             </p>
           )}
           {included.some((x) => over(x.price)) && (
@@ -825,7 +863,7 @@ export function ChatDesk({ a, create }: any) {
                 checked={allow}
                 onChange={(e) => permit(e.target.checked)}
               />
-              Include above-budget prices
+              {ui("Include above-budget prices")}
             </label>
           )}
           <label className="row">
@@ -835,13 +873,15 @@ export function ChatDesk({ a, create }: any) {
               checked={checked}
               onChange={(e) => check(e.target.checked)}
             />
-            I checked the brief, allergies, date, time, prices and privacy
+            {ui(
+              "I checked the brief, allergies, date, time, prices and privacy",
+            )}
           </label>
           <button
             disabled={!checked || !complete}
             onClick={() => create({ ...o, detail: internal, amount: 0 })}
           >
-            Review enquiry draft
+            {ui("Review enquiry draft")}
           </button>
           {options.map((x) => (
             <div key={x.name} className="workLine">
@@ -857,18 +897,18 @@ export function ChatDesk({ a, create }: any) {
                     )
                   }
                 />
-                Include {x.name}
+                {ui("Include")} {ui(x.name)}
               </label>
               <b>
-                {x.name} · {money(x.price)}
+                {ui(x.name)} · {money(x.price)}
               </b>{" "}
-              · profit {money(x.price - x.cost)} · 50% advance{" "}
+              {ui("· profit")} {money(x.price - x.cost)} {ui("· 50% advance")}{" "}
               {money(x.price / 2)} ·{" "}
               {!o.amount
-                ? "No budget given"
+                ? ui("No budget given")
                 : x.price <= o.amount
-                  ? "within budget"
-                  : "above budget"}{" "}
+                  ? ui("within budget")
+                  : ui("above budget")}{" "}
               <button
                 disabled={!ready || skip.includes(x.name)}
                 onClick={() =>
@@ -890,7 +930,7 @@ export function ChatDesk({ a, create }: any) {
                   })
                 }
               >
-                Draft {x.name}
+                {ui("Draft")} {ui(x.name)}
               </button>
             </div>
           ))}
@@ -901,17 +941,17 @@ export function ChatDesk({ a, create }: any) {
                 <FileButton
                   text={quote}
                   name="Cake-options"
-                  label="Download customer quote"
+                  label={ui("Download customer quote")}
                 />
                 <button
                   onClick={() => {
                     navigator.clipboard
                       ?.writeText(quote)
-                      .catch(() => prompt("Copy quote", quote)) ??
-                      prompt("Copy quote", quote);
+                      .catch(() => prompt(ui("Copy quote"), quote)) ??
+                      prompt(ui("Copy quote"), quote);
                   }}
                 >
-                  Copy reply
+                  {ui("Copy reply")}
                 </button>
                 <PrintSheet text={quote} />
               </fieldset>
@@ -944,7 +984,7 @@ function PrintSheet({ text, image }: any) {
         }
       }}
     >
-      Print / Save PDF
+      {ui("Print / Save PDF")}
     </button>
   );
 }
@@ -965,36 +1005,38 @@ export function Health({ l }: any) {
   const missing = done.length - costed.length,
     expenses = l.expenses.filter((e: any) => e.date.startsWith(month));
   const report = [
-    "Monthly report · " + month,
-    "Delivered orders · " + done.length,
-    "Sales · " + money(sum(done, (o: any) => o.amount)),
-    "Unpaid on deliveries · " + money(sum(done, (o: any) => o.amount - o.paid)),
-    "Expenses logged · " + money(sum(expenses, (e: any) => e.amount)),
-    "Profit on " +
+    ui("Monthly report · ") + month,
+    ui("Delivered orders · ") + done.length,
+    ui("Sales · ") + money(sum(done, (o: any) => o.amount)),
+    ui("Unpaid on deliveries · ") +
+      money(sum(done, (o: any) => o.amount - o.paid)),
+    ui("Expenses logged · ") + money(sum(expenses, (e: any) => e.amount)),
+    ui("Profit on ") +
       costed.length +
-      " costed orders · " +
+      ui(" costed orders · ") +
       money(sum(costed, (o: any) => o.amount - orderCost(o)!)),
-    "Missing costs · " + missing,
-    "Below 20% margin · " + thin.length,
-    "Expenses shown separately to avoid double-counting.",
-    "\nCurrent alerts · all dates\nPast handover with a balance · " +
+    ui("Missing costs · ") + missing,
+    ui("Below 20% margin · ") + thin.length,
+    ui("Expenses shown separately to avoid double-counting."),
+    ui("\nCurrent alerts · all dates\nPast handover with a balance · ") +
       late.length,
-    "Low stock items · " + low.length,
+    ui("Low stock items · ") + low.length,
   ];
   return (
     <div className="workPanel">
       <label>
-        Report month
+        {ui("Report month")}
         <input type="month" value={month} onChange={(e) => M(e.target.value)} />
       </label>
       <h3>
         {done.length < 5
-          ? "Building history · " + done.length + " of 5 deliveries"
-          : costed.length + " of " + done.length + " deliveries costed"}
+          ? ui("Building history · ") + done.length + ui(" of 5 deliveries")
+          : costed.length + ui(" of ") + done.length + ui(" deliveries costed")}
       </h3>
       <p>
-        Profit covers only orders with costs. Check these items before judging
-        this month.
+        {ui(
+          "Profit covers only orders with costs. Check these items before judging this month.",
+        )}
       </p>
       {(
         [
@@ -1007,7 +1049,7 @@ export function Health({ l }: any) {
         rows.length ? (
           <details key={title}>
             <summary>
-              {title} · {rows.length}
+              {ui(title)} · {rows.length}
             </summary>
             {rows.map((r: any, i: number) => (
               <p key={i}>
@@ -1022,10 +1064,10 @@ export function Health({ l }: any) {
           <PrintSheet text={report.join("\n")} />
           <FileButton
             csv
-            label="Export deliveries CSV"
+            label={ui("Export deliveries CSV")}
             name={"IcingDesk-deliveries-" + month}
             text={[
-              "Date,Sales INR,Received INR,Cost INR,Gross profit INR",
+              ui("Date,Sales INR,Received INR,Cost INR,Gross profit INR"),
               ...done.map((o: any) =>
                 [
                   o.date,
@@ -1041,7 +1083,7 @@ export function Health({ l }: any) {
           <pre>{report.join("\n")}</pre>
           <FileButton
             name={"IcingDesk-" + month}
-            label="Download monthly report"
+            label={ui("Download monthly report")}
             text={report.join("\n")}
           />
         </>
@@ -1089,10 +1131,12 @@ export function Setup({ Photo, b, save }: any) {
         }
       }}
     >
-      <small>First listing · {step} / 3</small>
+      <small>
+        {ui("First listing ·")} {step} / 3
+      </small>
       <div hidden={step !== 1}>
         <label>
-          Business WhatsApp
+          {ui("Business WhatsApp")}
           <input
             required
             name="phone"
@@ -1104,7 +1148,7 @@ export function Setup({ Photo, b, save }: any) {
       </div>
       <div hidden={step !== 2}>
         <label>
-          First cake
+          {ui("First cake")}
           <input
             name="item"
             required={step >= 2}
@@ -1113,7 +1157,7 @@ export function Setup({ Photo, b, save }: any) {
           />
         </label>
         <label>
-          Price per 500 g
+          {ui("Price per 500 g")}
           <input
             name="price"
             type="number"
@@ -1125,7 +1169,7 @@ export function Setup({ Photo, b, save }: any) {
       </div>
       <div hidden={step !== 3}>
         <label>
-          Pickup times (IST)
+          {ui("Pickup times (IST)")}
           <select name="slots">
             <option>10:00,13:00,16:00,18:00</option>
             <option>09:00,12:00,15:00</option>
@@ -1133,27 +1177,29 @@ export function Setup({ Photo, b, save }: any) {
           </select>
         </label>
         <p>{summary}</p>
-        <Photo label="First cake photo" set={setPic} />
+        <Photo label={ui("First cake photo")} set={setPic} />
         <img
           style={{ maxWidth: "100%", borderRadius: 12 }}
           width="240"
           src={pic || b.cover}
-          alt="First listing preview"
+          alt={ui("First listing preview")}
         />
         <p>
           {pic
-            ? "Check your preview before saving."
-            : "Your cover photo will be used. Replace sample photos before requesting approval."}
+            ? ui("Check your preview before saving.")
+            : ui(
+                "Your cover photo will be used. Replace sample photos before requesting approval.",
+              )}
         </p>
       </div>
       <div className="tabs">
         {step > 1 && (
           <button type="button" onClick={() => S(step - 1)}>
-            Previous step
+            {ui("Previous step")}
           </button>
         )}
         <button className="primary">
-          {step === 3 ? "Save private menu" : "Continue setup"}
+          {step === 3 ? ui("Save private menu") : ui("Continue setup")}
         </button>
       </div>
       <output>{msg}</output>
@@ -1166,24 +1212,24 @@ export function Network({ a, api, update, site }: any) {
     [open, O] = useState(false);
   return (
     <details className="workPanel" onToggle={(e) => O(e.currentTarget.open)}>
-      <summary>Invite a baker & share your experience</summary>
+      <summary>{ui("Invite a baker & share your experience")}</summary>
       <p>
-        {a.invites || 0} registrations · {a.activated || 0} first publications
-        tracked ·{" "}
+        {a.invites || 0} {ui("registrations ·")} {a.activated || 0}{" "}
+        {ui("first publications tracked ·")}{" "}
         {a.invites >= 3
-          ? "Community mentor"
+          ? ui("Community mentor")
           : a.invites
-            ? "Community guide"
-            : "Your first referral earns the Community guide badge"}
-        . Three registrations unlock mentor status. Recognition only.
+            ? ui("Community guide")
+            : ui("Your first referral earns the Community guide badge")}
+        {ui(". Three registrations unlock mentor status. Recognition only.")}
       </p>
       {open && a.live ? (
         <LinkCard
           link={site + "/register?via=" + a.slug}
-          label="Invite a baker"
+          label={ui("Invite a baker")}
         />
       ) : (
-        <p>Publish your bakery to invite bakers.</p>
+        <p>{ui("Publish your bakery to invite bakers.")}</p>
       )}
       {(a.live || a.story) && (
         <form
@@ -1205,7 +1251,7 @@ export function Network({ a, api, update, site }: any) {
           }}
         >
           <label>
-            Your experience with IcingDesk
+            {ui("Your experience with IcingDesk")}
             <textarea
               value={text}
               onChange={(e) => T(e.target.value)}
@@ -1214,16 +1260,18 @@ export function Network({ a, api, update, site }: any) {
           </label>
           {text && (
             <label>
-              <input key={text} type="checkbox" required /> I agree to display
-              this quote, bakery name and store link on the IcingDesk homepage
-              after review.
+              <input key={text} type="checkbox" required />{" "}
+              {ui(
+                "I agree to display this quote, bakery name and store link on the IcingDesk homepage after review.",
+              )}
             </label>
           )}
           <p>
-            Leave blank and save to withdraw permission. Omit personal
-            information.
+            {ui(
+              "Leave blank and save to withdraw permission. Omit personal information.",
+            )}
           </p>
-          <button>{text ? "Submit story" : "Withdraw story"}</button>
+          <button>{text ? ui("Submit story") : ui("Withdraw story")}</button>
           <output>{msg}</output>
         </form>
       )}
@@ -1326,21 +1374,21 @@ export function Welcome({ sample, api }: any) {
   return (
     <section className="launchPad" ref={box} id="preview-menu">
       <div>
-        <small>Try it without signing up</small>
-        <h2>Picture your bakery here.</h2>
+        <small>{ui("Try it without signing up")}</small>
+        <h2>{ui("Picture your bakery here.")}</h2>
         <label>
-          Preview name
+          {ui("Preview name")}
           <input
             value={name}
             maxLength={60}
-            placeholder="Your bakery"
+            placeholder={ui("Your bakery")}
             onChange={(e) => N(e.target.value)}
           />
         </label>
         <div className="choice">
           {["Rose", "Pistachio", "Cocoa"].map((t) => (
             <button key={t} aria-pressed={theme === t} onClick={() => T(t)}>
-              {t}
+              {ui(t)}
             </button>
           ))}
         </div>
@@ -1355,33 +1403,39 @@ export function Welcome({ sample, api }: any) {
               })
             }
           >
-            Open full preview ↗
+            {ui("Open full preview ↗")}
           </a>
-          {name.trim() && <a href="/register">Start with these settings →</a>}
-          <a href="/demo/#practice">Try dashboard ↗</a>
+          {name.trim() && (
+            <a href="/register">{ui("Start with these settings →")}</a>
+          )}
+          <a href="/demo/#practice">{ui("Try dashboard ↗")}</a>
         </div>
         <button onClick={() => P(tour >= 0 && tour < 4 ? -1 : 0)}>
-          {tour >= 0 && tour < 4 ? "End tour" : "60-second tour"}
+          {tour >= 0 && tour < 4 ? ui("End tour") : ui("60-second tour")}
         </button>
         {tour >= 0 && tour < 4 && (
           <div className="tour" aria-live="polite">
             <progress value={tour + 1} max={4} />
-            <h3>{steps[tour][0]}</h3>
-            <p>{steps[tour][1]}</p>
-            <button onClick={() => P(tour + 1)}>Next step →</button>
+            <h3>{ui(steps[tour][0])}</h3>
+            <p>{ui(steps[tour][1])}</p>
+            <button onClick={() => P(tour + 1)}>{ui("Next step →")}</button>
           </div>
         )}
-        {tour === 4 && <a href="/register">Start your workspace →</a>}
+        {tour === 4 && <a href="/register">{ui("Start your workspace →")}</a>}
       </div>
       <div className="sampleMenu" data-theme={theme}>
         <small>
-          {tour > 0 && tour < 4 ? "Sample dashboard" : "Sample storefront"}
+          {tour > 0 && tour < 4
+            ? ui("Sample dashboard")
+            : ui("Sample storefront")}
         </small>
         <h2>{name.trim() || sample.name}</h2>
         {tour > 0 && tour < 4 ? (
           <div className="tourDemo">
             <h3>
-              {["", "Saturday orders", "Production run", "This month"][tour]}
+              {ui(
+                ["", "Saturday orders", "Production run", "This month"][tour],
+              )}
             </h3>
             {[
               [],
@@ -1401,7 +1455,7 @@ export function Welcome({ sample, api }: any) {
                 "Estimated profit · ₹756",
               ],
             ][tour].map((line) => (
-              <p key={line}>{line}</p>
+              <p key={line}>{ui(line)}</p>
             ))}
           </div>
         ) : (
@@ -1414,14 +1468,16 @@ export function Welcome({ sample, api }: any) {
               </div>
             ))}
             <p>
-              Sample products and base prices. Only use a public business name.
+              {ui(
+                "Sample products and base prices. Only use a public business name.",
+              )}
             </p>
           </>
         )}
       </div>
       {!!stories.length && (
         <div className="stories">
-          <h3>From published bakeries</h3>
+          <h3>{ui("From published bakeries")}</h3>
           {stories.map((s) => (
             <blockquote key={s.slug}>
               {s.text}
@@ -1437,7 +1493,7 @@ export function Welcome({ sample, api }: any) {
 export function Comparison() {
   return (
     <section className="workPanel">
-      <h3>Free or paid?</h3>
+      <h3>{ui("Free or paid?")}</h3>
       <div className="workGrid">
         {[
           [
@@ -1454,19 +1510,19 @@ export function Comparison() {
           ],
         ].map(([title, s]) => (
           <div key={title}>
-            <b>{title}</b>
-            <p>{s}</p>
+            <b>{ui(title)}</b>
+            <p>{ui(s)}</p>
           </div>
         ))}
       </div>
       <details>
-        <summary>What happens after I enquire?</summary>
+        <summary>{ui("What happens after I enquire?")}</summary>
         <p>
-          We reply by email to agree on scope, delivery and price. Confirm
-          cancellation and refund terms in writing before commissioning any
-          work. No payment is collected here. Contact{" "}
+          {ui(
+            "We reply by email to agree on scope, delivery and price. Confirm cancellation and refund terms in writing before commissioning any work. No payment is collected here. Contact",
+          )}{" "}
           <a href="mailto:bakeflowindia@gmail.com">bakeflowindia@gmail.com</a>{" "}
-          to change or cancel an enquiry.
+          {ui("to change or cancel an enquiry.")}
         </p>
       </details>
     </section>
@@ -1534,20 +1590,3 @@ const labels = [
 export const barLabel = (lang: string, k: string) =>
   labels.find((x) => x[0] === k)?.[lang === "hi" ? 1 : lang === "mr" ? 2 : 0] ||
   k;
-export function Language({ lang, set, demo }: any) {
-  return (
-    <select
-      style={{ width: "auto", maxWidth: "100%" }}
-      aria-label="Dashboard language"
-      value={lang}
-      onChange={(e) => {
-        set(e.target.value);
-        if (!demo) localStorage.setItem("desk-lang", e.target.value);
-      }}
-    >
-      <option value="en">English</option>
-      <option value="hi">हिन्दी</option>
-      <option value="mr">मराठी</option>
-    </select>
-  );
-}

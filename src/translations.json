@@ -1,0 +1,4970 @@
+{
+ "Export assets unavailable.": [
+  "निर्यात फ़ाइलें उपलब्ध नहीं हैं।",
+  "निर्यातीच्या फाइल उपलब्ध नाहीत."
+ ],
+ "Storefront URL": [
+  "दुकान का लिंक",
+  "दुकानाची लिंक"
+ ],
+ "Menu QR": [
+  "मेन्यू का QR",
+  "मेनूचा QR"
+ ],
+ "Backup menu · Prices and availability may have changed. Please check again before ordering.": [
+  "बैकअप मेन्यू · ऑर्डर से पहले कीमत और उपलब्धता फिर जाँचें।",
+  "राखीव मेनू · ऑर्डरपूर्वी किंमत व उपलब्धता पुन्हा तपासा."
+ ],
+ "Offline menu · Reconnect before sending. Prices and slots may have changed.": [
+  "ऑफ़लाइन मेन्यू · भेजने से पहले इंटरनेट जोड़ें। कीमत और समय बदल सकते हैं।",
+  "ऑफलाइन मेनू · पाठवण्यापूर्वी इंटरनेट जोडा. किंमत व वेळ बदलू शकतात."
+ ],
+ "← IcingDesk": [
+  "← IcingDesk",
+  "← IcingDesk"
+ ],
+ "Demo only · Use sample details": [
+  "डेमो · केवल उदाहरण की जानकारी भरें",
+  "सराव · फक्त नमुना माहिती भरा"
+ ],
+ "Get your own website →": [
+  "अपनी वेबसाइट बनाएँ →",
+  "स्वतःची वेबसाइट बनवा →"
+ ],
+ "Bakery showcase": [
+  "बेकरी की झलक",
+  "बेकरीची झलक"
+ ],
+ "That product is unavailable. Choose from the current menu.": [
+  "यह उत्पाद उपलब्ध नहीं है। मेन्यू से दूसरा चुनें।",
+  "हा पदार्थ उपलब्ध नाही. मेनूमधून दुसरा निवडा."
+ ],
+ "Customer reviews": [
+  "ग्राहक समीक्षा",
+  "ग्राहकांचे अभिप्राय"
+ ],
+ "Bestseller": [
+  "सबसे लोकप्रिय",
+  "सर्वाधिक लोकप्रिय"
+ ],
+ "kg": [
+  "किलो",
+  "किलो"
+ ],
+ "Store editor": [
+  "दुकान संपादित करें",
+  "दुकान संपादित करा"
+ ],
+ "Sign in": [
+  "साइन इन करें",
+  "प्रवेश करा"
+ ],
+ "Cake base": [
+  "केक चुनें",
+  "केक निवडा"
+ ],
+ "Cake message": [
+  "केक पर संदेश",
+  "केकवरील संदेश"
+ ],
+ "Pair with": [
+  "साथ में जोड़ें",
+  "सोबत जोडा"
+ ],
+ "That slot has passed. Choose a later time.": [
+  "यह समय बीत गया है। आगे का समय चुनें।",
+  "ही वेळ निघून गेली. पुढची वेळ निवडा."
+ ],
+ "Items": [
+  "उत्पाद",
+  "पदार्थ"
+ ],
+ "Checking availability…": [
+  "उपलब्धता जाँच रहे हैं…",
+  "उपलब्धता तपासत आहोत…"
+ ],
+ "Select and copy the message above.": [
+  "ऊपर का संदेश चुनकर कॉपी करें।",
+  "वरचा संदेश निवडून कॉपी करा."
+ ],
+ "Unsupported WebP encoder": [
+  "WebP उपलब्ध नहीं है",
+  "WebP उपलब्ध नाही"
+ ],
+ "Invalid photo": [
+  "फ़ोटो सही नहीं है",
+  "फोटो योग्य नाही"
+ ],
+ "Choose a valid PNG, JPEG or WebP under 8 MB. If your browser cannot encode WebP, try Chrome or Edge.": [
+  "8 MB से छोटी PNG, JPEG या WebP चुनें। ज़रूरत हो तो Chrome या Edge आज़माएँ।",
+  "8 MB पेक्षा लहान PNG, JPEG किंवा WebP निवडा. गरज असल्यास Chrome किंवा Edge वापरा."
+ ],
+ "Back to editor": [
+  "संपादन पर लौटें",
+  "संपादनाकडे परत"
+ ],
+ "Check required names, web address, product categories, weights and times. Use unique comma-separated options, 24-hour slots and valid dates.": [
+  "नाम, लिंक, श्रेणी, वज़न और तारीख जाँचें। विकल्प अल्पविराम से अलग करें और समय 24 घंटे में लिखें।",
+  "नाव, लिंक, प्रकार, वजन व तारीख तपासा. पर्याय स्वल्पविरामाने वेगळे करा व वेळ २४ तासांच्या पद्धतीने लिहा."
+ ],
+ "Give each product a unique name.": [
+  "हर उत्पाद को अलग नाम दें।",
+  "प्रत्येक पदार्थाला वेगळे नाव द्या."
+ ],
+ "Choose your own cover and product photos. Check each price, flavour, fee and pickup time before publishing. Changing a saved WhatsApp number pauses the public menu for a new review.": [
+  "अपनी फ़ोटो लगाएँ। प्रकाशन से पहले कीमत, स्वाद, शुल्क और समय जाँचें। WhatsApp नंबर बदलने पर दोबारा मंज़ूरी तक मेन्यू बंद रहेगा।",
+  "स्वतःचे फोटो लावा. प्रकाशनापूर्वी किंमत, चव, शुल्क व वेळ तपासा. WhatsApp क्रमांक बदलल्यास पुन्हा मंजुरी मिळेपर्यंत मेनू बंद राहील."
+ ],
+ "Current cover": [
+  "मौजूदा कवर",
+  "सध्याचे मुखपृष्ठ"
+ ],
+ "visible items ·": [
+  "दिख रहे उत्पाद ·",
+  "दिसणारे पदार्थ ·"
+ ],
+ "Back up or restore a menu": [
+  "मेन्यू का बैकअप लें या वापस लाएँ",
+  "मेनूचा बॅकअप घ्या किंवा पुन्हा मिळवा"
+ ],
+ "The file contains your public menu and contact information. Restoring replaces unsaved edits. Save to apply.": [
+  "इसमें सार्वजनिक मेन्यू और संपर्क हैं। बहाल करने से बिना सहेजे बदलाव हटेंगे। लागू करने के लिए सहेजें।",
+  "यात सार्वजनिक मेनू व संपर्क आहेत. पुनर्स्थापनेत न जतन केलेले बदल जातील. लागू करण्यासाठी जतन करा."
+ ],
+ "Download menu data": [
+  "मेन्यू डाउनलोड करें",
+  "मेनू डाउनलोड करा"
+ ],
+ "Restore from JSON": [
+  "JSON से बहाल करें",
+  "JSON मधून पुन्हा मिळवा"
+ ],
+ "Replace unsaved edits with this menu?": [
+  "बिना सहेजे बदलाव की जगह यह मेन्यू लगाएँ?",
+  "न जतन केलेल्या बदलांऐवजी हा मेनू वापरायचा?"
+ ],
+ "Choose a valid IcingDesk menu under 12 MB.": [
+  "12 MB से छोटा सही IcingDesk मेन्यू चुनें।",
+  "12 MB पेक्षा लहान वैध IcingDesk मेनू निवडा."
+ ],
+ "Demo preset · replaces unsaved changes": [
+  "डेमो · बिना सहेजे बदलाव हटेंगे",
+  "नमुना · न जतन केलेले बदल जातील"
+ ],
+ "Drafts stay in this browser. Export after each change.": [
+  "ड्राफ़्ट इस ब्राउज़र में हैं। हर बदलाव के बाद निर्यात करें।",
+  "मसुदे या ब्राउझरमध्ये आहेत. प्रत्येक बदलानंतर निर्यात करा."
+ ],
+ "Save to update your live store.": [
+  "दुकान अपडेट करने के लिए सहेजें।",
+  "दुकान अद्ययावत करण्यासाठी जतन करा."
+ ],
+ "Prices in rupees. Your menu fields are public. Leave the phone blank to disable enquiries.": [
+  "कीमतें रुपये में हैं। मेन्यू सार्वजनिक है। पूछताछ रोकने के लिए फ़ोन खाली रखें।",
+  "किंमती रुपयांत आहेत. मेनू सार्वजनिक आहे. चौकशी बंद करण्यासाठी फोन रिकामा ठेवा."
+ ],
+ "Bakery profile": [
+  "बेकरी की जानकारी",
+  "बेकरीची माहिती"
+ ],
+ "Logo": [
+  "लोगो",
+  "लोगो"
+ ],
+ "Cover": [
+  "कवर",
+  "मुखपृष्ठ"
+ ],
+ "Collection and delivery": [
+  "पिकअप और डिलीवरी",
+  "पिकअप व वितरण"
+ ],
+ "Booking limits": [
+  "बुकिंग की सीमा",
+  "बुकिंग मर्यादा"
+ ],
+ "Zero means unlimited. Confirmed orders and later stages count. Live stores hide full dates and times. Independent exports only use your manual closures.": [
+  "शून्य यानी कोई सीमा नहीं। पुष्टि के बाद के ऑर्डर गिने जाते हैं। लाइव मेन्यू पूरे भरे समय छिपाता है। अलग फ़ाइल में छुट्टियाँ खुद दर्ज करें।",
+  "शून्य म्हणजे मर्यादा नाही. पुष्टी झालेल्या ऑर्डर मोजल्या जातात. थेट मेनूमध्ये भरलेल्या वेळा दिसत नाहीत. स्वतंत्र फाइलमध्ये सुट्ट्या स्वतः नोंदवा."
+ ],
+ "Cake options": [
+  "केक के विकल्प",
+  "केकचे पर्याय"
+ ],
+ "Products": [
+  "उत्पाद",
+  "पदार्थ"
+ ],
+ "Show a bestseller on my live store when one product leads with at least three delivered orders. Static copies omit this label.": [
+  "तीन या अधिक पूरे ऑर्डर वाला सबसे लोकप्रिय उत्पाद दिखाएँ। निर्यात में यह चिह्न नहीं होगा।",
+  "किमान तीन पूर्ण ऑर्डर असलेला सर्वाधिक लोकप्रिय पदार्थ दाखवा. निर्यातीत हे चिन्ह दिसणार नाही."
+ ],
+ "Cakes use a 500 g base. Prices scale with weight. Add-ons apply once per cake.": [
+  "मूल कीमत 500 ग्राम की है। वज़न से कीमत बदलती है। अतिरिक्त शुल्क प्रति केक एक बार लगेगा।",
+  "मूळ किंमत 500 ग्रॅमची आहे. वजनानुसार किंमत बदलते. जादा शुल्क प्रत्येक केकसाठी एकदाच लागते."
+ ],
+ "Product": [
+  "उत्पाद",
+  "पदार्थ"
+ ],
+ "New product": [
+  "नया उत्पाद",
+  "नवीन पदार्थ"
+ ],
+ "Visible": [
+  "दिख रहा है",
+  "दिसत आहे"
+ ],
+ "Hidden": [
+  "छिपा हुआ",
+  "लपवलेले"
+ ],
+ "Product details": [
+  "उत्पाद का विवरण",
+  "पदार्थाचा तपशील"
+ ],
+ "Remove this product?": [
+  "यह उत्पाद हटाएँ?",
+  "हा पदार्थ हटवायचा?"
+ ],
+ "Delete": [
+  "हटाएँ",
+  "हटवा"
+ ],
+ "Cake add-on": [
+  "केक के साथ सुझाव",
+  "केकसोबत सुचवा"
+ ],
+ "Second angle": [
+  "दूसरी तस्वीर",
+  "दुसरा फोटो"
+ ],
+ "Product image": [
+  "उत्पाद की फ़ोटो",
+  "पदार्थाचा फोटो"
+ ],
+ "Customisable cake": [
+  "पसंद के अनुसार केक",
+  "आवडीनुसार केक"
+ ],
+ "Available on menu": [
+  "मेन्यू पर उपलब्ध",
+  "मेनूत उपलब्ध"
+ ],
+ "+ Add product": [
+  "+ उत्पाद जोड़ें",
+  "+ पदार्थ जोडा"
+ ],
+ "Save": [
+  "सहेजें",
+  "जतन करा"
+ ],
+ "Preview": [
+  "झलक",
+  "पूर्वदृश्य"
+ ],
+ "Export HTML": [
+  "HTML निर्यात करें",
+  "HTML निर्यात करा"
+ ],
+ "Site ZIP": [
+  "वेबसाइट ZIP",
+  "वेबसाइट ZIP"
+ ],
+ "Reset demo": [
+  "डेमो फिर शुरू करें",
+  "सराव पुन्हा सुरू करा"
+ ],
+ "Practice dashboard · Changes stay in memory until refresh. Use sample details only.": [
+  "अभ्यास · पेज रिफ़्रेश करते ही बदलाव हटेंगे। केवल नमूना जानकारी भरें।",
+  "सराव · पान पुन्हा उघडल्यावर बदल जातील. फक्त नमुना माहिती भरा."
+ ],
+ "Create your workspace ↗": [
+  "अपना कार्यक्षेत्र बनाएँ ↗",
+  "स्वतःचे कार्यक्षेत्र तयार करा ↗"
+ ],
+ "Trying the backup menu…": [
+  "बैकअप मेन्यू खोल रहे हैं…",
+  "राखीव मेनू उघडत आहोत…"
+ ],
+ "Menu temporarily unavailable": [
+  "मेन्यू अभी उपलब्ध नहीं है",
+  "मेनू सध्या उपलब्ध नाही"
+ ],
+ "Please try again in a few minutes.": [
+  "कुछ मिनट बाद फिर कोशिश करें।",
+  "काही मिनिटांनी पुन्हा प्रयत्न करा."
+ ],
+ "Retry": [
+  "फिर कोशिश करें",
+  "पुन्हा प्रयत्न करा"
+ ],
+ "Store unavailable": [
+  "दुकान उपलब्ध नहीं है",
+  "दुकान उपलब्ध नाही"
+ ],
+ "This menu is private or temporarily closed.": [
+  "यह मेन्यू निजी है या अभी बंद है।",
+  "हा मेनू खासगी किंवा सध्या बंद आहे."
+ ],
+ "Visit IcingDesk": [
+  "IcingDesk खोलें",
+  "IcingDesk उघडा"
+ ],
+ "← Storefront": [
+  "← दुकान",
+  "← दुकान"
+ ],
+ "Change password": [
+  "पासवर्ड बदलें",
+  "पासवर्ड बदला"
+ ],
+ "Current password": [
+  "मौजूदा पासवर्ड",
+  "सध्याचा पासवर्ड"
+ ],
+ "New password": [
+  "नया पासवर्ड",
+  "नवीन पासवर्ड"
+ ],
+ "Use at least 12 characters. Saving signs you out on all devices.": [
+  "कम से कम 12 अक्षर रखें। सभी डिवाइस से साइन आउट हो जाएगा।",
+  "किमान 12 अक्षरे वापरा. सर्व उपकरणांवरून बाहेर पडाल."
+ ],
+ "Change and sign out": [
+  "बदलें और साइन आउट करें",
+  "बदला व बाहेर पडा"
+ ],
+ "Opening workspace…": [
+  "कार्यक्षेत्र खुल रहा है…",
+  "कार्यक्षेत्र उघडत आहे…"
+ ],
+ "Password": [
+  "पासवर्ड",
+  "पासवर्ड"
+ ],
+ "Sign out": [
+  "साइन आउट करें",
+  "बाहेर पडा"
+ ],
+ "Secure your platform account": [
+  "अपना खाता सुरक्षित करें",
+  "खाते सुरक्षित करा"
+ ],
+ "You’re using the initial admin password. Choose a private password before accepting payments or onboarding bakeries.": [
+  "भुगतान या बेकरी पंजीकरण से पहले शुरुआती एडमिन पासवर्ड बदलें।",
+  "पैसे स्वीकारण्यापूर्वी किंवा बेकरी नोंदणीपूर्वी सुरुवातीचा प्रशासक पासवर्ड बदला."
+ ],
+ "Change initial password": [
+  "शुरुआती पासवर्ड बदलें",
+  "सुरुवातीचा पासवर्ड बदला"
+ ],
+ "Platform": [
+  "प्लैटफ़ॉर्म",
+  "प्लॅटफॉर्म"
+ ],
+ "Bakery": [
+  "बेकरी",
+  "बेकरी"
+ ],
+ "sign in": [
+  "साइन इन",
+  "प्रवेश"
+ ],
+ "Account ID": [
+  "खाता आईडी",
+  "खाते आयडी"
+ ],
+ "Signing in…": [
+  "साइन इन हो रहा है…",
+  "प्रवेश करत आहोत…"
+ ],
+ "Open the": [
+  "खोलें",
+  "उघडा"
+ ],
+ "workspace ↗": [
+  "कार्यक्षेत्र ↗",
+  "कार्यक्षेत्र ↗"
+ ],
+ "Create a bakery": [
+  "बेकरी बनाएँ",
+  "बेकरी तयार करा"
+ ],
+ "Recover access": [
+  "खाता वापस पाएँ",
+  "खाते पुन्हा मिळवा"
+ ],
+ "Record pages": [
+  "रिकॉर्ड के पन्ने",
+  "नोंदींची पाने"
+ ],
+ "Previous": [
+  "पिछला",
+  "मागील"
+ ],
+ "of": [
+  "में से",
+  "पैकी"
+ ],
+ "Next": [
+  "अगला",
+  "पुढील"
+ ],
+ "Workspace sections": [
+  "कार्यक्षेत्र के भाग",
+  "कार्यक्षेत्राचे विभाग"
+ ],
+ "Private workspace backup": [
+  "निजी बैकअप",
+  "खासगी बॅकअप"
+ ],
+ "Includes your menu, customer records, recipes, expenses and stock. Keep this file on an encrypted device. It contains no passwords or payment credentials. Restoring a backup revokes tracking links and removes associated feedback.": [
+  "इसमें मेन्यू, ग्राहक, रेसिपी, खर्च और स्टॉक हैं। सुरक्षित एन्क्रिप्टेड डिवाइस पर रखें। पासवर्ड या भुगतान की कुंजी शामिल नहीं है। बहाल करने पर ट्रैकिंग लिंक और उनकी प्रतिक्रियाएँ हटेंगी।",
+  "यात मेनू, ग्राहक, पाककृती, खर्च आणि साठा आहे. कूटबद्ध उपकरणावर ठेवा. पासवर्ड व पेमेंटची गुप्त माहिती नाही. पुनर्स्थापनेत ट्रॅकिंग लिंक व त्यांचे अभिप्राय हटतील."
+ ],
+ "Download backup": [
+  "बैकअप डाउनलोड करें",
+  "बॅकअप डाउनलोड करा"
+ ],
+ "Restore backup": [
+  "बैकअप बहाल करें",
+  "बॅकअप परत मिळवा"
+ ],
+ "File too large.": [
+  "फ़ाइल बहुत बड़ी है।",
+  "फाइल खूप मोठी आहे."
+ ],
+ "Choose a backup for this bakery.": [
+  "इस बेकरी का बैकअप चुनें।",
+  "या बेकरीचा बॅकअप निवडा."
+ ],
+ "Replace this bakery’s menu and records with the backup? Download the current backup first. Live menu changes take effect immediately.": [
+  "मेन्यू और रिकॉर्ड बैकअप से बदलें? पहले मौजूदा बैकअप लें। बदलाव तुरंत दिखेंगे।",
+  "मेनू व नोंदी बॅकअपमधून बदलायच्या? आधी आताचा बॅकअप घ्या. बदल लगेच दिसतील."
+ ],
+ "Share menu": [
+  "मेन्यू शेयर करें",
+  "मेनू शेअर करा"
+ ],
+ "All dates": [
+  "सभी तारीखें",
+  "सर्व तारखा"
+ ],
+ "· Profit subtracts recorded expenses. Balances exclude enquiries, pending and cancelled orders.": [
+  "· लाभ में खर्च घटाए हैं। पूछताछ, लंबित और रद्द ऑर्डर बकाए में नहीं हैं।",
+  "· नफ्यातून खर्च वजा केला आहे. चौकशी, प्रलंबित व रद्द ऑर्डर थकबाकीत नाहीत."
+ ],
+ "No recorded items below threshold.": [
+  "कोई सामग्री सीमा से कम नहीं है।",
+  "कोणताही साठा मर्यादेखाली नाही."
+ ],
+ "Import from WhatsApp": [
+  "WhatsApp से लाएँ",
+  "WhatsApp मधून आणा"
+ ],
+ "Group by phone, or by name when no number is recorded. Check for shared names before erasing records.": [
+  "फ़ोन या उसके अभाव में नाम से समूह बनते हैं। हटाने से पहले मिलते नाम जाँचें।",
+  "फोननुसार किंवा फोन नसल्यास नावानुसार गट होतात. हटवण्यापूर्वी सारखी नावे तपासा."
+ ],
+ "← All customers": [
+  "← सभी ग्राहक",
+  "← सर्व ग्राहक"
+ ],
+ "No phone": [
+  "फ़ोन नहीं",
+  "फोन नाही"
+ ],
+ "orders ·": [
+  "ऑर्डर ·",
+  "ऑर्डर ·"
+ ],
+ "delivered": [
+  "पूरे हुए",
+  "पूर्ण"
+ ],
+ "Order history": [
+  "ऑर्डर इतिहास",
+  "ऑर्डर इतिहास"
+ ],
+ "Erase all": [
+  "सभी हटाएँ",
+  "सर्व हटवा"
+ ],
+ "orders for": [
+  "के ऑर्डर",
+  "च्या ऑर्डर"
+ ],
+ "? Revenue totals will change.": [
+  "? बिक्री का कुल बदलेगा।",
+  "? एकूण विक्री बदलेल."
+ ],
+ "Erase customer and orders": [
+  "ग्राहक और ऑर्डर हटाएँ",
+  "ग्राहक व ऑर्डर हटवा"
+ ],
+ "No matching records. Add one above or clear your filters.": [
+  "रिकॉर्ड नहीं मिला। नया जोड़ें या फ़िल्टर हटाएँ।",
+  "नोंद नाही. नवीन जोडा किंवा फिल्टर काढा."
+ ],
+ "WhatsApp ·": [
+  "WhatsApp ·",
+  "WhatsApp ·"
+ ],
+ "Manual entry": [
+  "हाथ से दर्ज",
+  "स्वतः नोंदवलेले"
+ ],
+ "left · minimum": [
+  "शेष · न्यूनतम",
+  "शिल्लक · किमान"
+ ],
+ "· Paid": [
+  "· प्राप्त",
+  "· मिळाले"
+ ],
+ "· Due": [
+  "· बकाया",
+  "· थकबाकी"
+ ],
+ "Reorder link copied. The customer selects options at current prices.": [
+  "लिंक कॉपी हुआ। ग्राहक मौजूदा कीमतों पर विकल्प चुनेंगे।",
+  "लिंक कॉपी झाली. ग्राहक सध्याच्या किमतींवर पर्याय निवडतील."
+ ],
+ "Copy this reorder link": [
+  "यह लिंक कॉपी करें",
+  "ही लिंक कॉपी करा"
+ ],
+ "Copy reorder link": [
+  "दोबारा ऑर्डर का लिंक कॉपी करें",
+  "पुन्हा ऑर्डरची लिंक कॉपी करा"
+ ],
+ "Repeat": [
+  "दोहराएँ",
+  "पुन्हा करा"
+ ],
+ "View quote": [
+  "भाव देखें",
+  "दर पहा"
+ ],
+ "Print / reply": [
+  "प्रिंट / जवाब",
+  "प्रिंट / उत्तर"
+ ],
+ "Calendar reminder": [
+  "कैलेंडर अनुस्मारक",
+  "दिनदर्शिका स्मरणपत्र"
+ ],
+ "Request UPI payment": [
+  "UPI भुगतान माँगें",
+  "UPI पेमेंट मागा"
+ ],
+ "Delete record?": [
+  "रिकॉर्ड हटाएँ?",
+  "नोंद हटवायची?"
+ ],
+ "Record details": [
+  "रिकॉर्ड का विवरण",
+  "नोंदीचा तपशील"
+ ],
+ "Imported from WhatsApp ·": [
+  "WhatsApp से आया ·",
+  "WhatsApp मधून आले ·"
+ ],
+ "The customer can edit this text. Verify availability, price and payment before confirming.": [
+  "ग्राहक यह संदेश बदल सकते हैं। पुष्टि से पहले कीमत, भुगतान और उपलब्धता जाँचें।",
+  "ग्राहक हा संदेश बदलू शकतात. पुष्टीपूर्वी किंमत, पेमेंट व उपलब्धता तपासा."
+ ],
+ "Details": [
+  "विवरण",
+  "तपशील"
+ ],
+ "Use customer details only with permission. Avoid sensitive payment information.": [
+  "अनुमति से ही ग्राहक की जानकारी लें। भुगतान की गोपनीय जानकारी न लिखें।",
+  "परवानगीनेच ग्राहकाची माहिती घ्या. पेमेंटची गुप्त माहिती लिहू नका."
+ ],
+ "Save record": [
+  "रिकॉर्ड सहेजें",
+  "नोंद जतन करा"
+ ],
+ "Customer copy": [
+  "ग्राहक की प्रति",
+  "ग्राहकाची प्रत"
+ ],
+ "Demo requests": [
+  "डेमो अनुरोध",
+  "नमुना विनंत्या"
+ ],
+ "Remove": [
+  "हटाएँ",
+  "हटवा"
+ ],
+ "Client accounts": [
+  "ग्राहक खाते",
+  "ग्राहक खाते"
+ ],
+ "Membership payments are disabled.": [
+  "सदस्यता भुगतान बंद है।",
+  "सदस्यत्वाचे पेमेंट बंद आहे."
+ ],
+ "open requests · Review these first.": [
+  "लंबित अनुरोध · पहले जाँचें",
+  "प्रलंबित विनंत्या · आधी तपासा"
+ ],
+ "stores ·": [
+  "दुकानें ·",
+  "दुकाने ·"
+ ],
+ "active ·": [
+  "सक्रिय ·",
+  "सक्रिय ·"
+ ],
+ "awaiting approval ·": [
+  "मंज़ूरी बाकी ·",
+  "मंजुरी बाकी ·"
+ ],
+ "published. Expiry pauses public access.": [
+  "प्रकाशित। अवधि पूरी होने पर मेन्यू बंद होगा।",
+  "प्रकाशित. मुदत संपल्यावर मेनू बंद होईल."
+ ],
+ "Expiry is a reminder. Suspend manually.": [
+  "अवधि सिर्फ़ याद दिलाती है। खुद बंद करें।",
+  "मुदत फक्त स्मरणासाठी आहे. स्वतः बंद करा."
+ ],
+ "New bakery": [
+  "नई बेकरी",
+  "नवीन बेकरी"
+ ],
+ "Business name": [
+  "व्यवसाय का नाम",
+  "व्यवसायाचे नाव"
+ ],
+ "Store ID": [
+  "दुकान आईडी",
+  "दुकान आयडी"
+ ],
+ "Owner password": [
+  "मालिक का पासवर्ड",
+  "मालकाचा पासवर्ड"
+ ],
+ "Theme": [
+  "रंग योजना",
+  "रंगसंगती"
+ ],
+ "Rose": [
+  "गुलाब",
+  "गुलाब"
+ ],
+ "Pistachio": [
+  "पिस्ता",
+  "पिस्ता"
+ ],
+ "Cocoa": [
+  "कोको",
+  "कोको"
+ ],
+ "Create account": [
+  "खाता बनाएँ",
+  "खाते तयार करा"
+ ],
+ "requested ·": [
+  "अनुरोध ·",
+  "विनंती ·"
+ ],
+ "Manage": [
+  "प्रबंधन",
+  "व्यवस्थापन"
+ ],
+ "Story withdrawn": [
+  "अनुभव वापस लिया",
+  "अनुभव मागे घेतला"
+ ],
+ "Remove from homepage": [
+  "मुखपृष्ठ से हटाएँ",
+  "मुखपृष्ठावरून काढा"
+ ],
+ "Approve homepage story": [
+  "अनुभव स्वीकृत करें",
+  "अनुभव मंजूर करा"
+ ],
+ "Review required": [
+  "जाँच ज़रूरी",
+  "तपासणी आवश्यक"
+ ],
+ "Published": [
+  "प्रकाशित",
+  "प्रकाशित"
+ ],
+ "Private": [
+  "निजी",
+  "खासगी"
+ ],
+ "Active": [
+  "सक्रिय",
+  "सक्रिय"
+ ],
+ "Suspended": [
+  "निलंबित",
+  "निलंबित"
+ ],
+ "Expired": [
+  "अवधि समाप्त",
+  "मुदत संपली"
+ ],
+ "Expires": [
+  "अंतिम तारीख",
+  "अंतिम तारीख"
+ ],
+ "No expiry": [
+  "कोई समाप्ति नहीं",
+  "मुदत नाही"
+ ],
+ "records": [
+  "रिकॉर्ड",
+  "नोंदी"
+ ],
+ "← Accounts": [
+  "← खाते",
+  "← खाते"
+ ],
+ "Verify ownership privately before processing. Suspending access does not erase data.": [
+  "पहले निजी रूप से मालिक की पहचान जाँचें। निलंबन से डेटा नहीं मिटेगा।",
+  "आधी खासगीत मालकी तपासा. निलंबनाने माहिती हटणार नाही."
+ ],
+ "Confirm the details with the bakery before saving changes.": [
+  "सहेजने से पहले बेकरी से पुष्टि करें।",
+  "जतन करण्यापूर्वी बेकरीकडून पुष्टी घ्या."
+ ],
+ "Active access": [
+  "सक्रिय पहुँच",
+  "सक्रिय प्रवेश"
+ ],
+ "Approve publishing": [
+  "प्रकाशन मंज़ूर करें",
+  "प्रकाशन मंजूर करा"
+ ],
+ "Confirm the business and its WhatsApp number before approval. Only the owner can publish. Removing approval hides the menu.": [
+  "व्यवसाय और WhatsApp नंबर जाँचें। सिर्फ मालिक प्रकाशित कर सकते हैं। मंज़ूरी हटने पर मेन्यू छिपेगा।",
+  "व्यवसाय व WhatsApp क्रमांक तपासा. फक्त मालक प्रकाशित करू शकतात. मंजुरी काढल्यास मेनू लपेल."
+ ],
+ "Show custom cake shortcut": [
+  "कस्टम केक का विकल्प दिखाएँ",
+  "सानुकूल केकचा पर्याय दाखवा"
+ ],
+ "Show owner export tools": [
+  "निर्यात विकल्प दिखाएँ",
+  "निर्यात पर्याय दाखवा"
+ ],
+ "Enable ingredient tracking": [
+  "सामग्री का हिसाब रखें",
+  "साहित्याची नोंद ठेवा"
+ ],
+ "Plan": [
+  "योजना",
+  "योजना"
+ ],
+ "Expiry": [
+  "समाप्ति",
+  "मुदत"
+ ],
+ "New subscription payment (₹)": [
+  "नया सदस्यता भुगतान (₹)",
+  "नवीन सदस्यत्व पेमेंट (₹)"
+ ],
+ "Save account updates access and plan settings. To include menu edits, use Save at the end of the editor.": [
+  "खाता सहेजने से पहुँच और योजना बदलेंगी। मेन्यू के लिए संपादक के अंत में सहेजें।",
+  "खाते जतन केल्यावर प्रवेश व योजना बदलतील. मेनूसाठी संपादकाच्या शेवटी जतन करा."
+ ],
+ "Save account": [
+  "खाता सहेजें",
+  "खाते जतन करा"
+ ],
+ "Export configuration": [
+  "सेटिंग निर्यात करें",
+  "सेटिंग निर्यात करा"
+ ],
+ "Temporary password (12+ characters)": [
+  "अस्थायी पासवर्ड (12+ अक्षर)",
+  "तात्पुरता पासवर्ड (12+ अक्षरे)"
+ ],
+ "Reset access": [
+  "पहुँच बहाल करें",
+  "प्रवेश पुन्हा द्या"
+ ],
+ "Enable real payment requests to": [
+  "वास्तविक भुगतान अनुरोध चालू करें",
+  "प्रत्यक्ष पेमेंट विनंत्या सुरू करा"
+ ],
+ "? Check your bank's registered payee name first.": [
+  "? पहले बैंक में दर्ज नाम जाँचें।",
+  "? आधी बँकेतील नाव तपासा."
+ ],
+ "Pause new payment requests? Previously sent QR codes cannot be recalled.": [
+  "नए भुगतान रोकें? भेजे गए QR वापस नहीं लिए जा सकते।",
+  "नवीन पेमेंट थांबवायचे? पाठवलेले QR मागे घेता येत नाहीत."
+ ],
+ "Membership payments": [
+  "सदस्यता भुगतान",
+  "सदस्यत्व पेमेंट"
+ ],
+ "UPI collection on": [
+  "UPI चालू",
+  "UPI सुरू"
+ ],
+ "UPI collection off": [
+  "UPI बंद",
+  "UPI बंद"
+ ],
+ "Checking collection settings…": [
+  "सेटिंग जाँच रहे हैं…",
+  "सेटिंग तपासत आहोत…"
+ ],
+ "awaiting bank verification ·": [
+  "बैंक की पुष्टि बाकी ·",
+  "बँकेची पुष्टी बाकी ·"
+ ],
+ "Merchant settings": [
+  "व्यापारी सेटिंग",
+  "व्यापारी सेटिंग"
+ ],
+ "Use only a bank-approved business UPI ID. Confirm the receiving name in your bank app. Do not enter a UPI PIN, OTP, or bank password.": [
+  "सिर्फ़ बैंक से स्वीकृत व्यावसायिक UPI आईडी दें। बैंक ऐप में नाम जाँचें। PIN, OTP या पासवर्ड न दें।",
+  "फक्त बँकेने मंजूर केलेला व्यावसायिक UPI आयडी द्या. बँक ॲपमध्ये नाव तपासा. PIN, OTP किंवा पासवर्ड देऊ नका."
+ ],
+ "Merchant UPI ID": [
+  "व्यापारी UPI आईडी",
+  "व्यापारी UPI आयडी"
+ ],
+ "Confirm merchant UPI ID": [
+  "UPI आईडी दोहराएँ",
+  "UPI आयडी पुन्हा द्या"
+ ],
+ "Registered payee name": [
+  "पंजीकृत प्राप्तकर्ता",
+  "नोंदणीकृत प्राप्तकर्ता"
+ ],
+ "Cancellation and refund policy": [
+  "रद्द करने और धनवापसी की नीति",
+  "रद्द करणे व परतावा धोरण"
+ ],
+ "Explain eligibility, cancellations, time limits, the refund process and how to reach IcingDesk.": [
+  "पात्रता, रद्द करने की शर्तें, समय सीमा, धनवापसी और संपर्क बताएँ।",
+  "पात्रता, रद्द करण्याच्या अटी, मुदत, परतावा व संपर्क सांगा."
+ ],
+ "I verified that this UPI ID belongs to IcingDesk’s merchant account and reviewed the policy.": [
+  "मैंने IcingDesk की व्यापारी आईडी और नीति जाँची है।",
+  "मी IcingDesk चा व्यापारी आयडी व धोरण तपासले आहे."
+ ],
+ "Enable live UPI requests": [
+  "वास्तविक UPI अनुरोध चालू करें",
+  "प्रत्यक्ष UPI विनंत्या सुरू करा"
+ ],
+ "Platform admin password": [
+  "प्रशासक पासवर्ड",
+  "प्रशासक पासवर्ड"
+ ],
+ "Save payment settings": [
+  "भुगतान सेटिंग सहेजें",
+  "पेमेंट सेटिंग जतन करा"
+ ],
+ "· Review": [
+  "· समीक्षा",
+  "· तपासणी"
+ ],
+ "Reported UPI reference": [
+  "दिया गया UPI संदर्भ",
+  "दिलेला UPI संदर्भ"
+ ],
+ "to": [
+  "को",
+  "ला"
+ ],
+ "Compare the reference, date, recipient and amount with your bank statement. A screenshot alone cannot verify a transfer.": [
+  "बैंक विवरण से संदर्भ, तारीख, नाम और रकम मिलाएँ। केवल स्क्रीनशॉट पर्याप्त नहीं है।",
+  "बँक विवरणाशी संदर्भ, तारीख, नाव व रक्कम जुळवा. फक्त स्क्रीनशॉट पुरेसा नाही."
+ ],
+ "Confirm the bank credit and grant one month?": [
+  "जमा की पुष्टि कर एक महीना बढ़ाएँ?",
+  "जमा तपासून एक महिना वाढवायचा?"
+ ],
+ "Return the reference to the bakery for review?": [
+  "जाँच के लिए बेकरी को वापस भेजें?",
+  "तपासणीसाठी बेकरीला परत पाठवायचे?"
+ ],
+ "Reference from bank": [
+  "बैंक संदर्भ",
+  "बँक संदर्भ"
+ ],
+ "Credited amount (₹)": [
+  "जमा रकम (₹)",
+  "जमा रक्कम (₹)"
+ ],
+ "Credit received in IcingDesk’s account": [
+  "IcingDesk खाते में जमा हुआ",
+  "IcingDesk खात्यात जमा झाले"
+ ],
+ "Verify and extend": [
+  "जाँचें और बढ़ाएँ",
+  "तपासा व वाढवा"
+ ],
+ "Reason for rejection": [
+  "अस्वीकृति का कारण",
+  "नकाराचे कारण"
+ ],
+ "Reject reference": [
+  "संदर्भ अस्वीकार करें",
+  "संदर्भ नाकारा"
+ ],
+ "for one month": [
+  "एक महीने के लिए",
+  "एका महिन्यासाठी"
+ ],
+ "Request": [
+  "अनुरोध",
+  "विनंती"
+ ],
+ "Pay": [
+  "भुगतान करें",
+  "पैसे भरा"
+ ],
+ "at": [
+  "पर",
+  "वर"
+ ],
+ ". Stop if the name or amount in your UPI app differs.": [
+  "। ऐप में नाम या रकम अलग हो तो रुकें।",
+  ". ॲपमध्ये नाव किंवा रक्कम वेगळी असल्यास थांबा."
+ ],
+ "IcingDesk membership UPI QR": [
+  "IcingDesk सदस्यता UPI QR",
+  "IcingDesk सदस्यत्व UPI QR"
+ ],
+ "Open UPI app": [
+  "UPI ऐप खोलें",
+  "UPI ॲप उघडा"
+ ],
+ "Payment details changed. Do not pay using an old code. If already paid, send the reference below.": [
+  "जानकारी बदल गई। पुराने कोड से भुगतान न करें। भुगतान कर चुके हैं तो संदर्भ भेजें।",
+  "माहिती बदलली. जुन्या कोडने पैसे भरू नका. भरले असल्यास संदर्भ पाठवा."
+ ],
+ "12-digit UPI reference": [
+  "12 अंकों का UPI संदर्भ",
+  "12 अंकी UPI संदर्भ"
+ ],
+ "My bank shows a successful payment.": [
+  "मेरे बैंक में भुगतान सफल दिख रहा है।",
+  "माझ्या बँकेत पेमेंट यशस्वी दिसते."
+ ],
+ "Submit for bank verification": [
+  "बैंक जाँच के लिए भेजें",
+  "बँक तपासणीसाठी पाठवा"
+ ],
+ "Only cancel an unpaid request. Have you confirmed that no money was sent?": [
+  "सिर्फ़ बिना भुगतान का अनुरोध रद्द करें। क्या पैसे नहीं भेजे हैं?",
+  "फक्त पैसे न भरलेली विनंती रद्द करा. पैसे पाठवले नाहीत याची खात्री आहे?"
+ ],
+ "Cancel unpaid request": [
+  "अवैतनिक अनुरोध रद्द करें",
+  "न भरलेली विनंती रद्द करा"
+ ],
+ "Awaiting bank verification ·": [
+  "बैंक जाँच बाकी ·",
+  "बँक तपासणी बाकी ·"
+ ],
+ ". Please don’t pay again.": [
+  "। फिर भुगतान न करें।",
+  ". पुन्हा पैसे भरू नका."
+ ],
+ "Reference rejected ·": [
+  "संदर्भ अस्वीकृत ·",
+  "संदर्भ नाकारला ·"
+ ],
+ ". If debited, contact IcingDesk before paying again.": [
+  "। पैसे कटे हों तो फिर भुगतान से पहले IcingDesk से संपर्क करें।",
+  ". पैसे वजा झाल्यास पुन्हा भरण्यापूर्वी IcingDesk शी संपर्क करा."
+ ],
+ "by UPI": [
+  "UPI से",
+  "UPI द्वारे"
+ ],
+ "One month of": [
+  "एक महीना",
+  "एक महिना"
+ ],
+ ". No automatic deductions. Access extends after IcingDesk verifies the credit. Contact": [
+  "। अपने आप पैसे नहीं कटेंगे। जमा जाँचने के बाद अवधि बढ़ेगी। संपर्क करें",
+  ". आपोआप पैसे कापले जाणार नाहीत. जमा तपासल्यानंतर मुदत वाढेल. संपर्क करा"
+ ],
+ "for help.": [
+  "से मदद लें।",
+  "कडून मदत घ्या."
+ ],
+ "Cancellation and refunds": [
+  "रद्द करना और धनवापसी",
+  "रद्द करणे व परतावा"
+ ],
+ "I accept the payment and refund terms above.": [
+  "मैं भुगतान और धनवापसी की शर्तें स्वीकार करता हूँ।",
+  "मला पेमेंट व परताव्याच्या अटी मान्य आहेत."
+ ],
+ "Create payment request": [
+  "भुगतान अनुरोध बनाएँ",
+  "पेमेंट विनंती तयार करा"
+ ],
+ "Online collection is off. Contact IcingDesk for plan details.": [
+  "ऑनलाइन भुगतान बंद है। योजना के लिए IcingDesk से संपर्क करें।",
+  "ऑनलाइन पेमेंट बंद आहे. योजनेसाठी IcingDesk शी संपर्क करा."
+ ],
+ "Renewals open seven days before expiry.": [
+  "नवीनीकरण समाप्ति से सात दिन पहले खुलेगा।",
+  "नूतनीकरण मुदतीच्या सात दिवस आधी सुरू होईल."
+ ],
+ "UPI history": [
+  "UPI इतिहास",
+  "UPI इतिहास"
+ ],
+ "Payment verified": [
+  "भुगतान सत्यापित",
+  "पेमेंट तपासले"
+ ],
+ "Reference rejected": [
+  "संदर्भ अस्वीकृत",
+  "संदर्भ नाकारला"
+ ],
+ "· UPI": [
+  "· UPI",
+  "· UPI"
+ ],
+ "Valid through": [
+  "वैधता",
+  "वैधता"
+ ],
+ "cake with": [
+  "केक",
+  "केक"
+ ],
+ "decoration and message": [
+  "सजावट और संदेश",
+  "सजावट व संदेश"
+ ],
+ "Code hidden for privacy": [
+  "कोड छिपा है",
+  "कोड लपवला आहे"
+ ],
+ "Hide code": [
+  "कोड छिपाएँ",
+  "कोड लपवा"
+ ],
+ "Show code": [
+  "कोड दिखाएँ",
+  "कोड दाखवा"
+ ],
+ "Copy code": [
+  "कोड कॉपी करें",
+  "कोड कॉपी करा"
+ ],
+ "Download .txt": [
+  ".txt डाउनलोड करें",
+  ".txt डाउनलोड करा"
+ ],
+ "The file contains your ID and code in plain text. Avoid shared devices. You won’t see this code again after leaving.": [
+  "फ़ाइल में आईडी और कोड साफ़ लिखे हैं। साझा डिवाइस से बचें। पेज छोड़ने के बाद कोड फिर नहीं दिखेगा।",
+  "फाइलमध्ये आयडी व कोड स्पष्ट दिसतात. सामायिक उपकरण टाळा. पान सोडल्यावर कोड पुन्हा दिसणार नाही."
+ ],
+ "Sign in →": [
+  "साइन इन करें →",
+  "प्रवेश करा →"
+ ],
+ "Baker workspace": [
+  "बेकर का कार्यक्षेत्र",
+  "बेकरचे कार्यक्षेत्र"
+ ],
+ "Your bakery, online.": [
+  "आपकी बेकरी, ऑनलाइन।",
+  "तुमची बेकरी, ऑनलाइन."
+ ],
+ "Use your private recovery code to replace your password and sign out every device.": [
+  "निजी रिकवरी कोड से पासवर्ड बदलें। सभी डिवाइस से साइन आउट होगा।",
+  "खासगी रिकव्हरी कोडने पासवर्ड बदला. सर्व उपकरणांवरून बाहेर पडाल."
+ ],
+ "Set up your menu in private. Add your cakes, choose pickup times and set your delivery fees before anyone can order.": [
+  "पहले निजी मेन्यू बनाएँ। केक, पिकअप समय और डिलीवरी शुल्क तय करें।",
+  "आधी खासगी मेनू तयार करा. केक, पिकअपची वेळ व वितरण शुल्क ठरवा."
+ ],
+ "Your storefront link": [
+  "आपकी दुकान का लिंक",
+  "तुमच्या दुकानाची लिंक"
+ ],
+ "Only you can publish after IcingDesk approves your store. Creating a draft is free.": [
+  "ड्राफ़्ट मुफ़्त है। IcingDesk की मंज़ूरी के बाद सिर्फ़ आप ही प्रकाशित कर सकते हैं।",
+  "मसुदा मोफत आहे. IcingDesk च्या मंजुरीनंतर फक्त तुम्हीच प्रकाशित करू शकता."
+ ],
+ "Keep this private": [
+  "इसे निजी रखें",
+  "हे खासगी ठेवा"
+ ],
+ "Save your recovery code": [
+  "रिकवरी कोड सहेजें",
+  "रिकव्हरी कोड जतन करा"
+ ],
+ "Your account ID is": [
+  "आपकी खाता आईडी",
+  "तुमचा खाते आयडी"
+ ],
+ ". Store this one-time code in your password manager. It replaces any previous code.": [
+  "। एक बार इस्तेमाल का कोड पासवर्ड मैनेजर में रखें। पुराना कोड अमान्य है।",
+  ". एकदाच वापरायचा कोड पासवर्ड मॅनेजरमध्ये ठेवा. जुना कोड अमान्य आहे."
+ ],
+ "I saved my ID and recovery code": [
+  "मैंने आईडी और कोड सहेज लिए",
+  "मी आयडी व कोड जतन केला"
+ ],
+ "Open workspace": [
+  "कार्यक्षेत्र खोलें",
+  "कार्यक्षेत्र उघडा"
+ ],
+ "Reset your password": [
+  "पासवर्ड रीसेट करें",
+  "पासवर्ड पुन्हा ठरवा"
+ ],
+ "Bakery name": [
+  "बेकरी का नाम",
+  "बेकरीचे नाव"
+ ],
+ "City": [
+  "शहर",
+  "शहर"
+ ],
+ "Menu theme": [
+  "मेन्यू का रंग",
+  "मेनूचा रंग"
+ ],
+ "Start with a letter. Use 3–40 lowercase letters, numbers or hyphens.": [
+  "अंग्रेज़ी अक्षर से शुरू करें। 3–40 छोटे अंग्रेज़ी अक्षर, अंक या हाइफ़न रखें।",
+  "इंग्रजी अक्षराने सुरू करा. 3–40 लहान इंग्रजी अक्षरे, अंक किंवा हायफन वापरा."
+ ],
+ "your-bakery": [
+  "your-bakery",
+  "your-bakery"
+ ],
+ "Recovery code": [
+  "रिकवरी कोड",
+  "रिकव्हरी कोड"
+ ],
+ "At least 12 characters": [
+  "कम से कम 12 अक्षर",
+  "किमान 12 अक्षरे"
+ ],
+ "IcingDesk uses Cloudflare and Netlify to store your account, menu, private records and payment references. Platform admins can review your profile, verify billing and reset access. Publish only details intended for customers.": [
+  "IcingDesk आपका खाता, मेन्यू, निजी रिकॉर्ड और भुगतान संदर्भ Cloudflare और Netlify पर रखता है। प्रशासक प्रोफ़ाइल और बिल जाँच सकते हैं और पहुँच बहाल कर सकते हैं। केवल ग्राहकों के लिए जानकारी प्रकाशित करें।",
+  "IcingDesk खाते, मेनू, खासगी नोंदी व पेमेंट संदर्भ Cloudflare आणि Netlify वर ठेवते. प्रशासक प्रोफाइल व बिल तपासू शकतात आणि प्रवेश पुन्हा देऊ शकतात. ग्राहकांसाठीचीच माहिती प्रकाशित करा."
+ ],
+ "Privacy and support": [
+  "गोपनीयता और सहायता",
+  "गोपनीयता व मदत"
+ ],
+ "Terms of use": [
+  "उपयोग की शर्तें",
+  "वापराच्या अटी"
+ ],
+ "with this referral. Only signup and first publication counts are shared.": [
+  "को रेफ़रल श्रेय दें। केवल पंजीकरण और पहले प्रकाशन की गिनती साझा होगी।",
+  "यांना शिफारशीचे श्रेय द्या. फक्त नोंदणी व पहिल्या प्रकाशनाची संख्या सामायिक होईल."
+ ],
+ "I agree to this use of my information.": [
+  "मैं अपनी जानकारी के इस उपयोग से सहमत हूँ।",
+  "माझ्या माहितीचा हा वापर मला मान्य आहे."
+ ],
+ "Saving…": [
+  "सहेज रहे हैं…",
+  "जतन करत आहोत…"
+ ],
+ "Reset password": [
+  "पासवर्ड रीसेट करें",
+  "पासवर्ड पुन्हा ठरवा"
+ ],
+ "Create private workspace": [
+  "निजी कार्यक्षेत्र बनाएँ",
+  "खासगी कार्यक्षेत्र तयार करा"
+ ],
+ "requested": [
+  "अनुरोध किया",
+  "विनंती केली"
+ ],
+ "Refresh to check for updates. Questions?": [
+  "अपडेट देखने के लिए रिफ़्रेश करें। प्रश्न हैं?",
+  "नवीन माहिती पाहण्यासाठी रिफ्रेश करा. प्रश्न आहेत?"
+ ],
+ "Contact support": [
+  "सहायता लें",
+  "मदत घ्या"
+ ],
+ "Withdraw request": [
+  "अनुरोध वापस लें",
+  "विनंती मागे घ्या"
+ ],
+ "We’ll review your menu and WhatsApp number. You decide when to publish.": [
+  "हम मेन्यू और WhatsApp नंबर जाँचेंगे। प्रकाशन का समय आप तय करें।",
+  "आम्ही मेनू व WhatsApp क्रमांक तपासू. प्रकाशनाची वेळ तुम्ही ठरवा."
+ ],
+ "Request menu approval": [
+  "मेन्यू की मंज़ूरी माँगें",
+  "मेनूसाठी मंजुरी मागा"
+ ],
+ "Request a plan change": [
+  "योजना बदलने का अनुरोध",
+  "योजना बदलाची विनंती"
+ ],
+ "This sends a request for review. It does not change access or authorise a payment.": [
+  "यह केवल समीक्षा का अनुरोध है। पहुँच नहीं बदलेगी और भुगतान नहीं होगा।",
+  "ही केवळ तपासणीची विनंती आहे. प्रवेश बदलणार नाही व पेमेंट होणार नाही."
+ ],
+ "Requested plan": [
+  "चुनी योजना",
+  "निवडलेली योजना"
+ ],
+ "Send plan request": [
+  "अनुरोध भेजें",
+  "विनंती पाठवा"
+ ],
+ "Request account deletion": [
+  "खाता हटाने का अनुरोध",
+  "खाते हटवण्याची विनंती"
+ ],
+ "Download a backup first. We’ll confirm ownership and the scope of removal before deleting anything. This request can be withdrawn until we process it.": [
+  "पहले बैकअप लें। हटाने से पहले हम मालिक और हटाई जाने वाली जानकारी की पुष्टि करेंगे। तब तक अनुरोध वापस ले सकते हैं।",
+  "आधी बॅकअप घ्या. हटवण्यापूर्वी मालकी व कोणती माहिती हटवायची ते तपासू. तोपर्यंत विनंती मागे घेता येईल."
+ ],
+ "Unpublish from Overview first.": [
+  "पहले सारांश से प्रकाशन रोकें।",
+  "आधी आढाव्यातून प्रकाशन थांबवा."
+ ],
+ "Confirm your password": [
+  "पासवर्ड दोहराएँ",
+  "पासवर्ड पुन्हा द्या"
+ ],
+ "Send deletion request": [
+  "हटाने का अनुरोध भेजें",
+  "हटवण्याची विनंती पाठवा"
+ ],
+ "Renew to reopen your shop": [
+  "दुकान फिर खोलने के लिए नवीनीकरण करें",
+  "दुकान पुन्हा उघडण्यासाठी नूतनीकरण करा"
+ ],
+ "Ready for review": [
+  "समीक्षा के लिए तैयार",
+  "तपासणीसाठी तयार"
+ ],
+ "Ready to publish": [
+  "प्रकाशन के लिए तैयार",
+  "प्रकाशनासाठी तयार"
+ ],
+ "Unpublish": [
+  "प्रकाशन रोकें",
+  "प्रकाशन थांबवा"
+ ],
+ "Publish menu": [
+  "मेन्यू प्रकाशित करें",
+  "मेनू प्रकाशित करा"
+ ],
+ "Done": [
+  "पूरा",
+  "पूर्ण"
+ ],
+ "To do": [
+  "बाकी",
+  "बाकी"
+ ],
+ "Free pilot ·": [
+  "मुफ़्त पायलट ·",
+  "मोफत चाचणी ·"
+ ],
+ "available items": [
+  "उपलब्ध उत्पाद",
+  "उपलब्ध पदार्थ"
+ ],
+ "Publishing makes your menu, business phone and pickup details public.": [
+  "प्रकाशन से मेन्यू, फ़ोन और पिकअप विवरण सार्वजनिक होंगे।",
+  "प्रकाशनाने मेनू, फोन व पिकअप तपशील सार्वजनिक होतील."
+ ],
+ "Add your WhatsApp number and one item to request a review here.": [
+  "समीक्षा के लिए WhatsApp नंबर और एक उत्पाद जोड़ें।",
+  "तपासणीसाठी WhatsApp क्रमांक व एक पदार्थ जोडा."
+ ],
+ "Cancel future renewals immediately? The recorded expiry stays unchanged.": [
+  "अगला नवीनीकरण रोकें? मौजूदा अवधि नहीं बदलेगी।",
+  "पुढील नूतनीकरण थांबवायचे? सध्याची मुदत बदलणार नाही."
+ ],
+ "Open Razorpay to review and authorize 12 monthly payments of": [
+  "12 मासिक भुगतानों की अनुमति के लिए Razorpay खोलें",
+  "12 मासिक पेमेंटच्या मंजुरीसाठी Razorpay उघडा"
+ ],
+ "? You can cancel future renewals here.": [
+  "? आगे के नवीनीकरण यहाँ रोक सकते हैं।",
+  "? पुढील नूतनीकरण येथे थांबवता येईल."
+ ],
+ "Membership": [
+  "सदस्यता",
+  "सदस्यत्व"
+ ],
+ "· Private beta": [
+  "· निजी परीक्षण",
+  "· खासगी चाचणी"
+ ],
+ "/ month": [
+  "/ माह",
+  "/ महिना"
+ ],
+ "· One-time setup": [
+  "· एक बार सेटअप",
+  "· एकदाच मांडणी"
+ ],
+ "IST.": [
+  "IST.",
+  "IST."
+ ],
+ "No expiry set.": [
+  "समाप्ति तय नहीं।",
+  "मुदत ठरलेली नाही."
+ ],
+ "Subscription status ·": [
+  "सदस्यता स्थिति ·",
+  "सदस्यत्व स्थिती ·"
+ ],
+ "Automatic renewal is off.": [
+  "स्वचालित नवीनीकरण बंद है।",
+  "स्वयंचलित नूतनीकरण बंद आहे."
+ ],
+ "A lapsed plan pauses the public menu. You keep access to your records unless your account is suspended.": [
+  "अवधि के बाद मेन्यू रुकेगा। निलंबन तक रिकॉर्ड देख सकेंगे।",
+  "मुदतीनंतर मेनू बंद होईल. निलंबन होईपर्यंत नोंदी पाहता येतील."
+ ],
+ "Listed service price only. No automatic charge or payment is due here.": [
+  "यह सिर्फ़ सूची मूल्य है। कोई भुगतान देय नहीं है।",
+  "ही फक्त सूचीतील किंमत आहे. पैसे देणे आवश्यक नाही."
+ ],
+ "Continue on Razorpay": [
+  "Razorpay पर जाएँ",
+  "Razorpay वर जा"
+ ],
+ "Cancel subscription": [
+  "सदस्यता रद्द करें",
+  "सदस्यत्व रद्द करा"
+ ],
+ "Set up monthly renewal": [
+  "मासिक नवीनीकरण चालू करें",
+  "मासिक नूतनीकरण सुरू करा"
+ ],
+ "No payment required. Publish up to": [
+  "भुगतान ज़रूरी नहीं। अधिकतम",
+  "पेमेंट आवश्यक नाही. जास्तीत जास्त"
+ ],
+ "available items after approval. You can keep other products private.": [
+  "उत्पाद मंज़ूरी के बाद दिखाएँ। बाकी निजी रख सकते हैं।",
+  "पदार्थ मंजुरीनंतर दाखवा. बाकी खासगी ठेवता येतील."
+ ],
+ "Help and feedback": [
+  "सहायता और सुझाव",
+  "मदत व अभिप्राय"
+ ],
+ "Payments recorded": [
+  "दर्ज भुगतान",
+  "नोंदवलेली पेमेंट"
+ ],
+ "No payments recorded yet.": [
+  "अभी कोई भुगतान दर्ज नहीं है।",
+  "अद्याप पेमेंटची नोंद नाही."
+ ],
+ "Could not generate QR.": [
+  "QR नहीं बना।",
+  "QR तयार झाला नाही."
+ ],
+ "Reach 50% advance": [
+  "50% अग्रिम तक",
+  "50% आगाऊ रकमेपर्यंत"
+ ],
+ "Full balance": [
+  "पूरा बकाया",
+  "पूर्ण थकबाकी"
+ ],
+ "Request amount (₹)": [
+  "माँगी गई रकम (₹)",
+  "मागितलेली रक्कम (₹)"
+ ],
+ "Bakery UPI ID": [
+  "बेकरी UPI आईडी",
+  "बेकरी UPI आयडी"
+ ],
+ "This ID stays on this device. Confirm the recipient in the payment app before paying. Only record money received after checking your bank.": [
+  "आईडी इसी डिवाइस पर रहेगी। ऐप में प्राप्तकर्ता जाँचें। बैंक में जमा देखकर ही रकम दर्ज करें।",
+  "आयडी याच उपकरणावर राहील. ॲपमध्ये प्राप्तकर्ता तपासा. बँकेत जमा तपासूनच रक्कम नोंदवा."
+ ],
+ "UPI payment request": [
+  "UPI भुगतान अनुरोध",
+  "UPI पेमेंट विनंती"
+ ],
+ "Save payment QR": [
+  "भुगतान QR सहेजें",
+  "पेमेंट QR जतन करा"
+ ],
+ "Check the UPI ID and amount due.": [
+  "UPI आईडी और बकाया जाँचें।",
+  "UPI आयडी व थकबाकी तपासा."
+ ],
+ "Previous month": [
+  "पिछला महीना",
+  "मागील महिना"
+ ],
+ "Next month": [
+  "अगला महीना",
+  "पुढील महिना"
+ ],
+ "active": [
+  "सक्रिय",
+  "सक्रिय"
+ ],
+ "Counts include open enquiries and exclude cancellations. Select a date to filter the list below.": [
+  "गिनती में पूछताछ शामिल है, रद्द ऑर्डर नहीं। सूची के लिए तारीख चुनें।",
+  "चौकशी मोजली आहे, रद्द ऑर्डर नाहीत. यादीसाठी तारीख निवडा."
+ ],
+ "Reply template": [
+  "जवाब का नमूना",
+  "उत्तराचा नमुना"
+ ],
+ "Print": [
+  "प्रिंट",
+  "प्रिंट"
+ ],
+ "Copy": [
+  "कॉपी",
+  "कॉपी"
+ ],
+ "Review in WhatsApp ↗": [
+  "WhatsApp में जाँचें ↗",
+  "WhatsApp मध्ये तपासा ↗"
+ ],
+ "Delivered sales": [
+  "पूरी हुई बिक्री",
+  "पूर्ण विक्री"
+ ],
+ "Last six months by order date": [
+  "ऑर्डर की तारीख से पिछले छह महीने",
+  "ऑर्डरच्या तारखेनुसार मागील सहा महिने"
+ ],
+ "Most ordered · delivered only": [
+  "सबसे लोकप्रिय · पूरे ऑर्डर",
+  "सर्वाधिक लोकप्रिय · पूर्ण ऑर्डर"
+ ],
+ "orders": [
+  "ऑर्डर",
+  "ऑर्डर"
+ ],
+ "Coming up": [
+  "आगे के काम",
+  "पुढील कामे"
+ ],
+ "Confirmed, preparing and ready orders": [
+  "पुष्ट, बन रहे और तैयार ऑर्डर",
+  "पुष्टी झालेले, बनत असलेले व तयार ऑर्डर"
+ ],
+ "No upcoming bookings. They’ll appear here when you confirm an order.": [
+  "आगे बुकिंग नहीं है। पुष्टि के बाद यहाँ दिखेगी।",
+  "पुढे बुकिंग नाही. पुष्टीनंतर येथे दिसेल."
+ ],
+ "from saved recipes?": [
+  "सहेजी रेसिपी से?",
+  "जतन केलेल्या पाककृतींमधून?"
+ ],
+ "Up to 50 recipes can be saved.": [
+  "50 रेसिपी तक सहेज सकते हैं।",
+  "50 पाककृती जतन करता येतील."
+ ],
+ "Recipe calculator": [
+  "रेसिपी लागत",
+  "पाककृती खर्च"
+ ],
+ "Use the same unit for pack size and amount used. Save a recipe to keep costs private in your workspace.": [
+  "पैक और इस्तेमाल के लिए एक ही इकाई रखें। लागत निजी रखने के लिए रेसिपी सहेजें।",
+  "पॅक व वापरासाठी एकच एकक वापरा. खर्च खासगी ठेवण्यासाठी पाककृती जतन करा."
+ ],
+ "Saved recipes": [
+  "सहेजी रेसिपी",
+  "जतन केलेल्या पाककृती"
+ ],
+ "New recipe": [
+  "नई रेसिपी",
+  "नवीन पाककृती"
+ ],
+ "Recipe name": [
+  "रेसिपी का नाम",
+  "पाककृतीचे नाव"
+ ],
+ "Remove ingredient": [
+  "सामग्री हटाएँ",
+  "साहित्य हटवा"
+ ],
+ "+ Cost another ingredient": [
+  "+ सामग्री जोड़ें",
+  "+ साहित्य जोडा"
+ ],
+ "Labour, packaging and overhead (₹)": [
+  "श्रम, पैकिंग और अन्य खर्च (₹)",
+  "मजुरी, पॅकिंग व इतर खर्च (₹)"
+ ],
+ "Selling price (₹)": [
+  "बिक्री मूल्य (₹)",
+  "विक्री किंमत (₹)"
+ ],
+ "Update recipe": [
+  "रेसिपी बदलें",
+  "पाककृती बदला"
+ ],
+ "Save recipe": [
+  "रेसिपी सहेजें",
+  "पाककृती जतन करा"
+ ],
+ "Remove recipe": [
+  "रेसिपी हटाएँ",
+  "पाककृती हटवा"
+ ],
+ "Recipe cost": [
+  "रेसिपी लागत",
+  "पाककृती खर्च"
+ ],
+ "· Profit": [
+  "· लाभ",
+  "· नफा"
+ ],
+ "· Margin": [
+  "· मार्जिन",
+  "· मार्जिन"
+ ],
+ "Check the amounts and use a positive pack size.": [
+  "रकम जाँचें। पैक का आकार शून्य से अधिक हो।",
+  "रक्कम तपासा. पॅकचा आकार शून्यापेक्षा मोठा हवा."
+ ],
+ "Interactive example": [
+  "खुद आज़माएँ",
+  "स्वतः वापरून पाहा"
+ ],
+ "See what lands in your inbox.": [
+  "ग्राहक का संदेश देखें।",
+  "ग्राहकाचा संदेश पहा."
+ ],
+ "Change the weight or delivery choice. Then see how the baker turns the message into a draft.": [
+  "वज़न या डिलीवरी बदलें। देखें कि संदेश से ऑर्डर का ड्राफ़्ट कैसे बनता है।",
+  "वजन किंवा वितरण बदला. संदेशातून ऑर्डरचा मसुदा कसा बनतो ते पहा."
+ ],
+ "Chocolate cake": [
+  "चॉकलेट केक",
+  "चॉकलेट केक"
+ ],
+ "Eggless · Birthday": [
+  "बिना अंडे का · जन्मदिन",
+  "अंडेविरहित · वाढदिवस"
+ ],
+ "Pickup": [
+  "पिकअप",
+  "पिकअप"
+ ],
+ "Delivery +": [
+  "डिलीवरी +",
+  "वितरण +"
+ ],
+ "Owner draft": [
+  "मालिक का ड्राफ़्ट",
+  "मालकाचा मसुदा"
+ ],
+ "WhatsApp preview": [
+  "WhatsApp संदेश",
+  "WhatsApp संदेश"
+ ],
+ "Enquiry": [
+  "पूछताछ",
+  "चौकशी"
+ ],
+ "Eggless · Birthday ·": [
+  "बिना अंडे का · जन्मदिन ·",
+  "अंडेविरहित · वाढदिवस ·"
+ ],
+ "Delivery": [
+  "डिलीवरी",
+  "वितरण"
+ ],
+ "Estimate": [
+  "अनुमानित राशि",
+  "अंदाज"
+ ],
+ "Received": [
+  "प्राप्त",
+  "मिळाले"
+ ],
+ "Check the estimate before saving. Confirm only once you are ready.": [
+  "सहेजने से पहले अनुमान जाँचें। तैयार होने पर ही पुष्टि करें।",
+  "जतन करण्यापूर्वी अंदाज तपासा. तयारी झाल्यावरच पुष्टी करा."
+ ],
+ "Hello Butter & Bloom! Can you make a": [
+  "नमस्ते Butter & Bloom! क्या आप",
+  "नमस्कार Butter & Bloom! तुम्ही"
+ ],
+ "kg eggless": [
+  "किलो बिना अंडे का",
+  "किलो अंडेविरहित"
+ ],
+ "cake for a birthday?": [
+  "केक जन्मदिन के लिए बना सकते हैं?",
+  "केक वाढदिवसासाठी बनवू शकता का?"
+ ],
+ "“Happy birthday, Asha!”": [
+  "“जन्मदिन मुबारक, आशा!”",
+  "“वाढदिवसाच्या शुभेच्छा, आशा!”"
+ ],
+ "· Saturday · 4 pm": [
+  "· शनिवार · शाम 4 बजे",
+  "· शनिवार · सायं. 4 वाजता"
+ ],
+ "Estimated total": [
+  "अनुमानित कुल",
+  "अंदाजे एकूण"
+ ],
+ "Back to preview": [
+  "वापस देखें",
+  "पुन्हा पहा"
+ ],
+ "Preview imported draft": [
+  "ड्राफ़्ट देखें",
+  "मसुदा पहा"
+ ],
+ "Illustration only. No message is sent or saved.": [
+  "सिर्फ़ उदाहरण। संदेश भेजा या सहेजा नहीं जाएगा।",
+  "फक्त नमुना. संदेश पाठवला किंवा जतन केला जाणार नाही."
+ ],
+ "Pricing": [
+  "कीमतें",
+  "किंमती"
+ ],
+ "Choose your setup.": [
+  "अपनी सेवा चुनें।",
+  "तुमची सेवा निवडा."
+ ],
+ "One-time menu": [
+  "एक बार मेन्यू",
+  "एकदाच मेनू"
+ ],
+ "Monthly support": [
+  "मासिक सहायता",
+  "मासिक मदत"
+ ],
+ "Start free · ₹0": [
+  "मुफ़्त शुरू करें · ₹0",
+  "मोफत सुरू करा · ₹0"
+ ],
+ "Publish up to": [
+  "मंज़ूरी के बाद अधिकतम",
+  "मंजुरीनंतर जास्तीत जास्त"
+ ],
+ "available items after approval. Paid services are optional. Online membership payments are paused.": [
+  "उत्पाद दिखाएँ। सशुल्क सेवाएँ वैकल्पिक हैं। ऑनलाइन सदस्यता भुगतान बंद है।",
+  "पदार्थ दाखवा. सशुल्क सेवा ऐच्छिक आहेत. ऑनलाइन सदस्यत्व पेमेंट बंद आहे."
+ ],
+ "Get help with an existing menu. Confirm setup and manual renewal by enquiry. No automatic charges.": [
+  "मेन्यू में मदद लें। सेटअप और नवीनीकरण के लिए संपर्क करें। अपने आप शुल्क नहीं कटेगा।",
+  "मेनूसाठी मदत घ्या. मांडणी व नूतनीकरणासाठी संपर्क करा. आपोआप शुल्क कापले जाणार नाही."
+ ],
+ "Each setup includes a standalone menu file, WhatsApp enquiries and a QR code. Hosting and domain are separate. Workspace limits stay the same.": [
+  "अलग मेन्यू फ़ाइल, WhatsApp पूछताछ और QR शामिल हैं। होस्टिंग और डोमेन अलग हैं। कार्यक्षेत्र की सीमा नहीं बदलती।",
+  "स्वतंत्र मेनू फाइल, WhatsApp चौकशी व QR समाविष्ट. होस्टिंग व डोमेन वेगळे. कार्यक्षेत्राची मर्यादा बदलत नाही."
+ ],
+ "Which option fits my bakery?": [
+  "मेरी बेकरी के लिए क्या सही है?",
+  "माझ्या बेकरीसाठी काय योग्य आहे?"
+ ],
+ "Where do you need help?": [
+  "कहाँ मदद चाहिए?",
+  "कुठे मदत हवी?"
+ ],
+ "Small menu changes": [
+  "मेन्यू में छोटे बदलाव",
+  "मेनूत छोटे बदल"
+ ],
+ "Tracking orders and advances": [
+  "ऑर्डर और अग्रिम का हिसाब",
+  "ऑर्डर व आगाऊ रकमेचा हिशेब"
+ ],
+ "Ledger and monthly reporting": [
+  "बही और मासिक रिपोर्ट",
+  "खातेवही व मासिक अहवाल"
+ ],
+ "Items on your menu": [
+  "मेन्यू में उत्पाद",
+  "मेनूतील पदार्थ"
+ ],
+ "What do you need?": [
+  "आपको क्या चाहिए?",
+  "तुम्हाला काय हवे?"
+ ],
+ "I can build my own menu": [
+  "मैं खुद मेन्यू बना सकता हूँ",
+  "मी स्वतः मेनू बनवू शकतो"
+ ],
+ "A ready-made menu file": [
+  "तैयार मेन्यू फ़ाइल",
+  "तयार मेनू फाइल"
+ ],
+ "Branding and PIN code fees": [
+  "ब्रांडिंग और पिन कोड शुल्क",
+  "ब्रँडिंग व पिनकोड शुल्क"
+ ],
+ "Guided handover and training": [
+  "मार्गदर्शन और प्रशिक्षण",
+  "मार्गदर्शन व प्रशिक्षण"
+ ],
+ "Profit per extra order (₹)": [
+  "हर अतिरिक्त ऑर्डर पर लाभ (₹)",
+  "प्रत्येक अतिरिक्त ऑर्डरचा नफा (₹)"
+ ],
+ "For a free storefront, feature your top": [
+  "मुफ़्त दुकान में अपने शीर्ष",
+  "मोफत दुकानात तुमचे प्रमुख"
+ ],
+ "items. To display your whole range, the options below are standalone files you host separately.": [
+  "उत्पाद दिखाएँ। पूरे मेन्यू के लिए नीचे की फ़ाइलें अलग होस्ट करनी होंगी।",
+  "पदार्थ दाखवा. संपूर्ण मेनूसाठी खालील फाइल स्वतंत्रपणे होस्ट कराव्या लागतील."
+ ],
+ "Enter a positive whole number of menu items.": [
+  "उत्पादों की संख्या धनात्मक पूर्णांक में दें।",
+  "पदार्थांची संख्या धन पूर्णांकात द्या."
+ ],
+ "The free workspace fits your menu.": [
+  "आपका मेन्यू मुफ़्त योजना में आता है।",
+  "तुमचा मेनू मोफत योजनेत बसतो."
+ ],
+ "Build it yourself and publish after approval.": [
+  "खुद बनाएँ और मंज़ूरी के बाद प्रकाशित करें।",
+  "स्वतः बनवा व मंजुरीनंतर प्रकाशित करा."
+ ],
+ "Start free": [
+  "मुफ़्त शुरू करें",
+  "मोफत सुरू करा"
+ ],
+ "Above 30 items?": [
+  "30 से अधिक उत्पाद?",
+  "30 पेक्षा अधिक पदार्थ?"
+ ],
+ "Ask for a custom scope": [
+  "विशेष सेवा पूछें",
+  "विशेष सेवेसाठी विचारा"
+ ],
+ "before choosing a package.": [
+  "पैकेज चुनने से पहले।",
+  "पॅकेज निवडण्यापूर्वी."
+ ],
+ "Suggested ·": [
+  "सुझाव ·",
+  "शिफारस ·"
+ ],
+ "per month": [
+  "प्रति माह",
+  "दर महिना"
+ ],
+ "once": [
+  "एक बार",
+  "एकदाच"
+ ],
+ "View": [
+  "देखें",
+  "पहा"
+ ],
+ "details": [
+  "विवरण",
+  "तपशील"
+ ],
+ "Order estimates use your profit after costs. They cover the listed fee only and assume each extra order earns the same profit.": [
+  "अनुमान केवल सूची शुल्क के लिए है। हर अतिरिक्त ऑर्डर पर लागत के बाद बराबर लाभ माना है।",
+  "अंदाज फक्त दिलेल्या शुल्कासाठी आहे. प्रत्येक अतिरिक्त ऑर्डरवर खर्चानंतर समान नफा गृहीत धरला आहे."
+ ],
+ "Enter a positive profit with up to two decimal places to estimate orders.": [
+  "शून्य से अधिक लाभ दो दशमलव तक दें।",
+  "शून्यापेक्षा अधिक नफा दोन दशांशांपर्यंत द्या."
+ ],
+ "Your profit figure stays on this page.": [
+  "लाभ की जानकारी यहीं रहेगी।",
+  "नफ्याची माहिती याच पानावर राहील."
+ ],
+ "Selected": [
+  "चुना गया",
+  "निवडलेले"
+ ],
+ "extra": [
+  "अतिरिक्त",
+  "अतिरिक्त"
+ ],
+ "order": [
+  "ऑर्डर",
+  "ऑर्डर"
+ ],
+ "to cover the fee": [
+  "शुल्क पूरा करने के लिए",
+  "शुल्क भरून निघण्यासाठी"
+ ],
+ "Hide details": [
+  "विवरण छिपाएँ",
+  "तपशील लपवा"
+ ],
+ "View details": [
+  "विवरण देखें",
+  "तपशील पहा"
+ ],
+ "Enquire about": [
+  "पूछताछ करें",
+  "चौकशी करा"
+ ],
+ "Explore": [
+  "देखें",
+  "पहा"
+ ],
+ "Enquiry sent": [
+  "पूछताछ भेजी गई",
+  "चौकशी पाठवली"
+ ],
+ "Thanks for telling us about your bakery. We’ll reply by email with the next steps.": [
+  "धन्यवाद। अगले कदम ईमेल से बताएँगे।",
+  "धन्यवाद. पुढील माहिती ईमेलने पाठवू."
+ ],
+ "Explore the sample bakery": [
+  "नमूना बेकरी देखें",
+  "नमुना बेकरी पहा"
+ ],
+ "Leave this blank": [
+  "खाली छोड़ें",
+  "रिकामे ठेवा"
+ ],
+ "Free enquiry": [
+  "मुफ़्त पूछताछ",
+  "मोफत चौकशी"
+ ],
+ "Get your bakery website": [
+  "अपनी बेकरी की वेबसाइट पाएँ",
+  "बेकरीची वेबसाइट मिळवा"
+ ],
+ "Tell us about your menu. We’ll suggest a setup and send you a quote by email.": [
+  "मेन्यू बताएँ। हम ईमेल से सुझाव और कीमत भेजेंगे।",
+  "मेनूबद्दल सांगा. आम्ही ईमेलने सल्ला व किंमत पाठवू."
+ ],
+ "Your bakery or brand": [
+  "बेकरी या ब्रांड",
+  "बेकरी किंवा ब्रँड"
+ ],
+ "Enter the name of your bakery": [
+  "बेकरी का नाम डालें",
+  "बेकरीचे नाव द्या"
+ ],
+ "Reply email": [
+  "जवाब का ईमेल",
+  "उत्तरासाठी ईमेल"
+ ],
+ "Enter your full email address": [
+  "पूरा ईमेल डालें",
+  "पूर्ण ईमेल द्या"
+ ],
+ "Package": [
+  "पैकेज",
+  "पॅकेज"
+ ],
+ "Message": [
+  "संदेश",
+  "संदेश"
+ ],
+ "(optional)": [
+  "(वैकल्पिक)",
+  "(ऐच्छिक)"
+ ],
+ "How many items do you sell? What would you like customers to do on your site?": [
+  "कितने उत्पाद बेचते हैं? ग्राहक साइट पर क्या करें?",
+  "किती पदार्थ विकता? ग्राहकांनी साइटवर काय करावे?"
+ ],
+ "Netlify stores your enquiry and emails it to IcingDesk so we can reply. Please leave out customer and payment details.": [
+  "Netlify पूछताछ सहेजकर IcingDesk को ईमेल करता है। ग्राहक या भुगतान की जानकारी न दें।",
+  "Netlify चौकशी जतन करून IcingDesk ला ईमेल पाठवते. ग्राहक किंवा पेमेंट तपशील देऊ नका."
+ ],
+ "We couldn’t confirm delivery. Your details are still here. Check your connection and try again, or email": [
+  "भेजने की पुष्टि नहीं हुई। जानकारी यहीं है। फिर कोशिश करें या ईमेल करें",
+  "पाठवल्याची पुष्टी नाही. माहिती येथेच आहे. पुन्हा प्रयत्न करा किंवा ईमेल करा"
+ ],
+ "Sending…": [
+  "भेज रहे हैं…",
+  "पाठवत आहोत…"
+ ],
+ "Send enquiry": [
+  "पूछताछ भेजें",
+  "चौकशी पाठवा"
+ ],
+ "How it works": [
+  "कैसे काम करता है",
+  "कसे चालते"
+ ],
+ "FAQ": [
+  "आम सवाल",
+  "नेहमीचे प्रश्न"
+ ],
+ "Create bakery": [
+  "बेकरी बनाएँ",
+  "बेकरी तयार करा"
+ ],
+ "Get started": [
+  "शुरू करें",
+  "सुरू करा"
+ ],
+ "Request a demo": [
+  "डेमो माँगें",
+  "डेमो मागा"
+ ],
+ "For independent bakers in India": [
+  "भारत के स्वतंत्र बेकर्स के लिए",
+  "भारतातील स्वतंत्र बेकर्ससाठी"
+ ],
+ "From chat": [
+  "चैट से",
+  "चॅटमधून"
+ ],
+ "More baking.": [
+  "ज़्यादा बेकिंग।",
+  "अधिक बेकिंग."
+ ],
+ "to cake.": [
+  "केक तक।",
+  "केकपर्यंत."
+ ],
+ "Less typing.": [
+  "कम टाइपिंग।",
+  "कमी टायपिंग."
+ ],
+ "Turn WhatsApp requests into priced cake options. Plan the bake, share a tracking link and see your margin before you say yes.": [
+  "WhatsApp संदेश से केक के भाव बनाएँ। काम की योजना बनाएँ, ट्रैकिंग लिंक भेजें और हाँ कहने से पहले लाभ देखें।",
+  "WhatsApp संदेशातून केकचे दर ठरवा. कामाचे नियोजन करा, ट्रॅकिंग लिंक पाठवा आणि होकारापूर्वी नफा पहा."
+ ],
+ "Start a free workspace": [
+  "मुफ़्त कार्यक्षेत्र बनाएँ",
+  "मोफत कार्यक्षेत्र सुरू करा"
+ ],
+ "Get Your Bakery Website": [
+  "बेकरी की वेबसाइट पाएँ",
+  "बेकरीची वेबसाइट मिळवा"
+ ],
+ "Try the storefront": [
+  "दुकान आज़माएँ",
+  "दुकान वापरून पहा"
+ ],
+ "Try dashboard": [
+  "डैशबोर्ड आज़माएँ",
+  "डॅशबोर्ड वापरून पहा"
+ ],
+ "From ₹799 once": [
+  "₹799 से · एक बार",
+  "₹799 पासून · एकदाच"
+ ],
+ "Free private workspace · See optional services": [
+  "मुफ़्त निजी कार्यक्षेत्र · वैकल्पिक सेवाएँ देखें",
+  "मोफत खासगी कार्यक्षेत्र · ऐच्छिक सेवा पहा"
+ ],
+ "Celebration cake with fresh berries": [
+  "ताज़ी बेरी वाला केक",
+  "ताज्या बेरींचा केक"
+ ],
+ "Order enquiry": [
+  "ऑर्डर पूछताछ",
+  "ऑर्डर चौकशी"
+ ],
+ "1 kg · Eggless · Saturday pickup": [
+  "1 किलो · बिना अंडे · शनिवार पिकअप",
+  "1 किलो · अंडेविरहित · शनिवार पिकअप"
+ ],
+ "Try a budget quote · No sign-up required": [
+  "बजट के अनुसार भाव बनाएँ · बिना पंजीकरण",
+  "बजेटनुसार दर पहा · नोंदणी नको"
+ ],
+ "Questions": [
+  "सवाल",
+  "प्रश्न"
+ ],
+ "Before you start": [
+  "शुरू करने से पहले",
+  "सुरू करण्यापूर्वी"
+ ],
+ "Email or WhatsApp number": [
+  "ईमेल या WhatsApp नंबर",
+  "ईमेल किंवा WhatsApp क्रमांक"
+ ],
+ "Request demo": [
+  "डेमो माँगें",
+  "डेमो मागा"
+ ],
+ "These details go to the platform admin for your demo. Requests over 30 days old are removed when the inbox is next opened.": [
+  "जानकारी डेमो के लिए प्रशासक को जाती है। इनबॉक्स खोलने पर 30 दिन से पुराने अनुरोध हटते हैं।",
+  "माहिती डेमोसाठी प्रशासकाकडे जाते. इनबॉक्स उघडल्यावर 30 दिवसांपेक्षा जुन्या विनंत्या हटतात."
+ ],
+ "Or draft an email and add a recipient": [
+  "या ईमेल लिखकर प्राप्तकर्ता जोड़ें",
+  "किंवा ईमेल लिहून प्राप्तकर्ता जोडा"
+ ],
+ "Only share tracking links with the intended customer. Links show status, date, time and loyalty progress for 30 days. Revoke a link in Orders to remove its feedback. Feedback is private unless permission is given and the bakery publishes it. Contact the bakery for removal. Baker stories require consent and review.": [
+  "लिंक केवल संबंधित ग्राहक को दें। स्थिति, तारीख, समय और रिवॉर्ड प्रगति 30 दिन दिखते हैं। ऑर्डर में लिंक रद्द करने से प्रतिक्रिया हटती है। अनुमति और प्रकाशन तक प्रतिक्रिया निजी है। हटाने के लिए बेकरी से संपर्क करें। बेकर के अनुभव के लिए सहमति और समीक्षा ज़रूरी है।",
+  "लिंक फक्त संबंधित ग्राहकालाच द्या. स्थिती, तारीख, वेळ व बक्षिसाची प्रगती 30 दिवस दिसते. ऑर्डरमध्ये लिंक रद्द केल्यावर अभिप्राय हटतो. संमती व प्रकाशनापर्यंत अभिप्राय खासगी असतो. हटवण्यासाठी बेकरीशी संपर्क करा. बेकरच्या अनुभवासाठी संमती व तपासणी आवश्यक आहे."
+ ],
+ "How IcingDesk handles your data": [
+  "आपकी जानकारी का उपयोग",
+  "तुमच्या माहितीचा वापर"
+ ],
+ "IcingDesk uses Cloudflare and Netlify to host menus, protect accounts, keep recovery copies and run the service. Enquiries go to Netlify Forms and the IcingDesk inbox. Your public menu can include your business phone, prices and collection details. Recently published information may appear on a backup menu for up to ten minutes.": [
+  "मेन्यू, खाता सुरक्षा, बैकअप और सेवा के लिए Cloudflare और Netlify का उपयोग होता है। पूछताछ Netlify Forms और IcingDesk इनबॉक्स में जाती है। सार्वजनिक मेन्यू पर व्यावसायिक फ़ोन, कीमत और पिकअप विवरण दिख सकते हैं। बैकअप पर पिछली जानकारी दस मिनट तक रह सकती है।",
+  "मेनू, खाते सुरक्षा, बॅकअप व सेवेसाठी Cloudflare व Netlify वापरतो. चौकशी Netlify Forms व IcingDesk इनबॉक्समध्ये जाते. सार्वजनिक मेनूवर व्यवसायाचा फोन, किंमत व पिकअप तपशील दिसू शकतात. बॅकअपवर मागील माहिती दहा मिनिटे राहू शकते."
+ ],
+ "Keep customer details in the private workspace and record only what you need to fulfil orders. IcingDesk uses a sign-in cookie and stores payment references for verification. Never send passwords, card details, PINs or OTPs. A WhatsApp enquiry opens in WhatsApp for you to review and send.": [
+  "ग्राहक की केवल ज़रूरी जानकारी निजी कार्यक्षेत्र में रखें। साइन इन कुकी और जाँच के लिए भुगतान संदर्भ रखे जाते हैं। पासवर्ड, कार्ड, PIN या OTP कभी न भेजें। WhatsApp में संदेश जाँचकर खुद भेजें।",
+  "ग्राहकाची आवश्यक तेवढीच माहिती खासगी कार्यक्षेत्रात ठेवा. प्रवेशासाठी कुकी व तपासणीसाठी पेमेंट संदर्भ ठेवले जातात. पासवर्ड, कार्ड, PIN किंवा OTP कधीही पाठवू नका. WhatsApp मध्ये संदेश तपासून स्वतः पाठवा."
+ ],
+ "For account access, corrections, deletion requests, payment queries or cancellations, email": [
+  "खाता, सुधार, हटाने, भुगतान या रद्द करने के लिए ईमेल करें",
+  "खाते, दुरुस्ती, हटवणे, पेमेंट किंवा रद्द करण्यासाठी ईमेल करा"
+ ],
+ ". Include your bakery ID, without customer information.": [
+  "। बेकरी आईडी दें, ग्राहक की जानकारी नहीं।",
+  ". बेकरी आयडी द्या, ग्राहकाची माहिती नको."
+ ],
+ "Private beta · Pending legal review": [
+  "निजी परीक्षण · कानूनी समीक्षा बाकी",
+  "खासगी चाचणी · कायदेशीर तपासणी बाकी"
+ ],
+ "Use a workspace you are authorised to manage. Publish only photos and information you can share. You are responsible for food safety, allergen information, final prices, delivery, and resolving customer complaints.": [
+  "सिर्फ़ अधिकृत खाते का उपयोग करें। अधिकार वाली फ़ोटो और जानकारी प्रकाशित करें। खाद्य सुरक्षा, एलर्जी की जानकारी, अंतिम कीमत, डिलीवरी और शिकायतें आपकी ज़िम्मेदारी हैं।",
+  "फक्त अधिकृत खाते वापरा. परवानगी असलेले फोटो व माहिती प्रकाशित करा. अन्नसुरक्षा, ॲलर्जीची माहिती, अंतिम किंमत, वितरण आणि तक्रारी तुमची जबाबदारी आहे."
+ ],
+ "An enquiry does not reserve a slot or confirm an order. Check the date, payment and details with your customer. We may pause unsafe or misleading menus. The service can be interrupted, so keep a private backup of your records.": [
+  "पूछताछ से समय या ऑर्डर पक्का नहीं होता। तारीख, भुगतान और विवरण जाँचें। असुरक्षित या भ्रामक मेन्यू रोके जा सकते हैं। सेवा रुक सकती है। निजी बैकअप रखें।",
+  "चौकशीने वेळ किंवा ऑर्डर पक्की होत नाही. तारीख, पेमेंट व तपशील तपासा. असुरक्षित किंवा दिशाभूल करणारे मेनू थांबवले जाऊ शकतात. सेवा खंडित होऊ शकते. खासगी बॅकअप ठेवा."
+ ],
+ "To leave, unpublish your menu and download your backup in Plan. Request account deletion from that workspace. We verify ownership before removal and confirm the scope, including recovery copies. Any separate WhatsApp chats or downloaded files remain under your control.": [
+  "छोड़ने के लिए प्रकाशन रोकें और योजना से बैकअप लें। वहीं खाता हटाने का अनुरोध करें। पहले मालिक और बैकअप समेत हटने वाली जानकारी की पुष्टि होगी। WhatsApp चैट और डाउनलोड आपके नियंत्रण में रहते हैं।",
+  "बाहेर पडण्यासाठी प्रकाशन थांबवा व योजनेतून बॅकअप घ्या. तेथे खाते हटवण्याची विनंती करा. आधी मालकी व बॅकअपसह हटणारी माहिती तपासू. WhatsApp चॅट आणि डाउनलोड तुमच्या नियंत्रणात राहतील."
+ ],
+ "For feedback or help, write to": [
+  "मदद या सुझाव के लिए लिखें",
+  "मदत किंवा अभिप्रायासाठी लिहा"
+ ],
+ ". Do not include passwords or customer records.": [
+  "। पासवर्ड या ग्राहक रिकॉर्ड न भेजें।",
+  ". पासवर्ड किंवा ग्राहक नोंदी पाठवू नका."
+ ],
+ "Owner sign in": [
+  "मालिक साइन इन",
+  "मालक प्रवेश"
+ ],
+ "Sample bakery": [
+  "नमूना बेकरी",
+  "नमुना बेकरी"
+ ],
+ "Try the editor": [
+  "संपादक आज़माएँ",
+  "संपादक वापरून पहा"
+ ],
+ "Price estimate": [
+  "अनुमानित कीमत",
+  "अंदाजे किंमत"
+ ],
+ "Order summary": [
+  "ऑर्डर सारांश",
+  "ऑर्डर सारांश"
+ ],
+ "Prepared for": [
+  "के लिए",
+  "यांच्यासाठी"
+ ],
+ "Requested date": [
+  "माँगी गई तारीख",
+  "मागितलेली तारीख"
+ ],
+ "IST": [
+  "IST",
+  "IST"
+ ],
+ "Order details": [
+  "ऑर्डर विवरण",
+  "ऑर्डर तपशील"
+ ],
+ "Please check the details with the bakery.": [
+  "बेकरी से विवरण जाँचें।",
+  "बेकरीकडून तपशील तपासा."
+ ],
+ "Order value": [
+  "ऑर्डर मूल्य",
+  "ऑर्डरची किंमत"
+ ],
+ "Recorded advance": [
+  "दर्ज अग्रिम",
+  "नोंदवलेली आगाऊ रक्कम"
+ ],
+ "Estimated balance": [
+  "अनुमानित बकाया",
+  "अंदाजे थकबाकी"
+ ],
+ "Balance": [
+  "बकाया",
+  "थकबाकी"
+ ],
+ "This estimate does not reserve a slot. Please confirm the details and final price with the bakery.": [
+  "यह अनुमान समय आरक्षित नहीं करता। बेकरी से विवरण और अंतिम कीमत पक्की करें।",
+  "या अंदाजाने वेळ राखीव होत नाही. बेकरीकडून तपशील व अंतिम किंमत पक्की करा."
+ ],
+ "Current status ·": [
+  "मौजूदा स्थिति ·",
+  "सध्याची स्थिती ·"
+ ],
+ ". Please contact us about any changes.": [
+  "। बदलाव के लिए संपर्क करें।",
+  ". बदलांसाठी संपर्क करा."
+ ],
+ "Check allergens directly with the baker. This document is not a tax invoice or payment receipt.": [
+  "एलर्जी की जानकारी सीधे बेकर से लें। यह कर बिल या रसीद नहीं है।",
+  "ॲलर्जीबद्दल थेट बेकरला विचारा. हे कर बिल किंवा पावती नाही."
+ ],
+ "Back": [
+  "वापस",
+  "मागे"
+ ],
+ "Print / Save PDF": [
+  "प्रिंट / PDF सहेजें",
+  "प्रिंट / PDF जतन करा"
+ ],
+ "Delivery by PIN code": [
+  "पिन कोड से डिलीवरी",
+  "पिनकोडनुसार वितरण"
+ ],
+ "Only listed PIN codes can request delivery. Their zone fees replace the flat rate.": [
+  "केवल सूचीबद्ध पिन कोड में डिलीवरी। क्षेत्र का शुल्क लागू होगा।",
+  "फक्त दिलेल्या पिनकोडमध्ये वितरण. क्षेत्रानुसार शुल्क लागेल."
+ ],
+ "The flat fee applies to every delivery. Add zones to restrict coverage and charge by area.": [
+  "अभी एक शुल्क है। अलग शुल्क और सीमा के लिए क्षेत्र जोड़ें।",
+  "सध्या एकच शुल्क आहे. वेगळे शुल्क व मर्यादेसाठी क्षेत्र जोडा."
+ ],
+ "Area": [
+  "क्षेत्र",
+  "क्षेत्र"
+ ],
+ "PIN codes, separated by commas": [
+  "पिन कोड अल्पविराम से अलग करें",
+  "पिनकोड स्वल्पविरामाने वेगळे करा"
+ ],
+ "Zone fee (₹)": [
+  "क्षेत्र शुल्क (₹)",
+  "क्षेत्र शुल्क (₹)"
+ ],
+ "Remove zone": [
+  "क्षेत्र हटाएँ",
+  "क्षेत्र काढा"
+ ],
+ "+ Add delivery zone": [
+  "+ डिलीवरी क्षेत्र जोड़ें",
+  "+ वितरण क्षेत्र जोडा"
+ ],
+ "Delivery PIN code": [
+  "डिलीवरी पिन कोड",
+  "वितरण पिनकोड"
+ ],
+ "Outside our delivery area.": [
+  "डिलीवरी क्षेत्र के बाहर।",
+  "वितरण क्षेत्राबाहेर."
+ ],
+ "Choose pickup instead.": [
+  "पिकअप चुनें।",
+  "पिकअप निवडा."
+ ],
+ "Preferred": [
+  "पसंदीदा",
+  "पसंतीची"
+ ],
+ "Next available": [
+  "अगला उपलब्ध",
+  "पुढील उपलब्ध"
+ ],
+ "Check dates": [
+  "तारीख जाँचें",
+  "तारखा तपासा"
+ ],
+ "h notice": [
+  "घंटे पहले",
+  "तास आधी"
+ ],
+ "Plan your order": [
+  "ऑर्डर की योजना",
+  "ऑर्डरचे नियोजन"
+ ],
+ "Choose a preferred date and time. The baker confirms availability after you send your enquiry.": [
+  "तारीख और समय चुनें। पूछताछ के बाद बेकर पुष्टि करेंगे।",
+  "तारीख व वेळ निवडा. चौकशीनंतर बेकर पुष्टी करतील."
+ ],
+ "Choose any date": [
+  "तारीख चुनें",
+  "तारीख निवडा"
+ ],
+ "Available times": [
+  "उपलब्ध समय",
+  "उपलब्ध वेळा"
+ ],
+ "· IST": [
+  "· IST",
+  "· IST"
+ ],
+ "No availability. Try a different day.": [
+  "समय उपलब्ध नहीं। दूसरा दिन चुनें।",
+  "वेळ उपलब्ध नाही. दुसरा दिवस निवडा."
+ ],
+ "Use these preferences": [
+  "ये विकल्प रखें",
+  "हे पर्याय वापरा"
+ ],
+ "Paste the customer's IcingDesk message in English or Hindi. Check the price and customer details before saving. Pasting does not send a reply.": [
+  "ग्राहक का IcingDesk संदेश पेस्ट करें। सहेजने से पहले कीमत और जानकारी जाँचें। जवाब नहीं भेजा जाएगा।",
+  "ग्राहकाचा IcingDesk संदेश पेस्ट करा. जतन करण्यापूर्वी किंमत व माहिती तपासा. उत्तर पाठवले जाणार नाही."
+ ],
+ "WhatsApp enquiry": [
+  "WhatsApp पूछताछ",
+  "WhatsApp चौकशी"
+ ],
+ "Hello …": [
+  "नमस्ते …",
+  "नमस्कार …"
+ ],
+ "Read ordinary chat": [
+  "सामान्य चैट पढ़ें",
+  "सामान्य चॅट वाचा"
+ ],
+ "Review draft": [
+  "ड्राफ़्ट जाँचें",
+  "मसुदा तपासा"
+ ],
+ "awaiting a reply ·": [
+  "जवाब बाकी ·",
+  "उत्तर बाकी ·"
+ ],
+ "with a balance": [
+  "बकाया सहित",
+  "थकबाकीसह"
+ ],
+ "Copy text": [
+  "टेक्स्ट कॉपी करें",
+  "मजकूर कॉपी करा"
+ ],
+ "Sample pricing · Try it here": [
+  "नमूना कीमत · आज़माएँ",
+  "नमुना किंमत · वापरून पहा"
+ ],
+ "Private costing · One recipe batch": [
+  "निजी लागत · एक बैच",
+  "खासगी खर्च · एक बॅच"
+ ],
+ "What fits their budget?": [
+  "बजट में क्या आएगा?",
+  "बजेटमध्ये काय बसेल?"
+ ],
+ "Try three designs with sample upgrades of ₹210 and ₹490. Save recipes in Overview to use your own prices.": [
+  "₹210 और ₹490 अतिरिक्त लागत से तीन डिज़ाइन आज़माएँ। अपनी कीमतों के लिए रेसिपी सहेजें।",
+  "₹210 व ₹490 जादा खर्चासह तीन डिझाइन पहा. स्वतःच्या किमतींसाठी पाककृती जतन करा."
+ ],
+ "Compare saved recipes at your target margin. Existing selling prices are the minimum.": [
+  "अपने मार्जिन पर रेसिपी की तुलना करें। मौजूदा कीमत न्यूनतम है।",
+  "तुमच्या मार्जिननुसार पाककृतींची तुलना करा. सध्याची किंमत किमान आहे."
+ ],
+ "options fit · prices rounded up to whole rupees.": [
+  "विकल्प बजट में · कीमत अगले पूरे रुपये तक।",
+  "पर्याय बजेटमध्ये · किंमत पुढील पूर्ण रुपयापर्यंत."
+ ],
+ "Enter a positive budget, non-negative costs and a margin of 0–90%.": [
+  "बजट शून्य से अधिक, लागत कम से कम शून्य और मार्जिन 0–90% रखें।",
+  "बजेट शून्यापेक्षा जास्त, खर्च किमान शून्य व मार्जिन 0–90% ठेवा."
+ ],
+ "✓ Selected": [
+  "✓ चुना",
+  "✓ निवडले"
+ ],
+ "Fits budget": [
+  "बजट में",
+  "बजेटमध्ये"
+ ],
+ "over": [
+  "अधिक",
+  "जास्त"
+ ],
+ "Cost": [
+  "लागत",
+  "खर्च"
+ ],
+ "· profit": [
+  "· लाभ",
+  "· नफा"
+ ],
+ "Sample reply": [
+  "नमूना जवाब",
+  "नमुना उत्तर"
+ ],
+ "Customer reply · review before sharing": [
+  "ग्राहक को जवाब · भेजने से पहले जाँचें",
+  "ग्राहकाला उत्तर · पाठवण्यापूर्वी तपासा"
+ ],
+ "Draft order": [
+  "ऑर्डर ड्राफ़्ट",
+  "ऑर्डर मसुदा"
+ ],
+ "Price floor = cost ÷ (1 − margin). Include labour, packaging, delivery and overhead exactly once. Confirm serving size and availability separately.": [
+  "न्यूनतम कीमत = लागत ÷ (1 − मार्जिन)। श्रम, पैकिंग, डिलीवरी और अन्य खर्च एक बार जोड़ें। मात्रा और उपलब्धता जाँचें।",
+  "किमान किंमत = खर्च ÷ (1 − मार्जिन). मजुरी, पॅकिंग, वितरण व इतर खर्च एकदाच जोडा. प्रमाण व उपलब्धता तपासा."
+ ],
+ "Costs, stock & workload": [
+  "लागत, स्टॉक और काम",
+  "खर्च, साठा व काम"
+ ],
+ "Costing recipe": [
+  "लागत की रेसिपी",
+  "खर्चाची पाककृती"
+ ],
+ "Manual costs only": [
+  "केवल हाथ से दर्ज लागत",
+  "फक्त स्वतः नोंदवलेला खर्च"
+ ],
+ "Recipe batches": [
+  "रेसिपी बैच",
+  "पाककृती बॅच"
+ ],
+ "Extra costs (₹)": [
+  "अतिरिक्त खर्च (₹)",
+  "अतिरिक्त खर्च (₹)"
+ ],
+ "Total cost including labour (₹)": [
+  "श्रम सहित कुल लागत (₹)",
+  "मजुरीसह एकूण खर्च (₹)"
+ ],
+ "Hands-on minutes": [
+  "काम के मिनट",
+  "कामाची मिनिटे"
+ ],
+ "Delivery run": [
+  "डिलीवरी फेरा",
+  "वितरण फेरी"
+ ],
+ "Deduct ingredients when preparing": [
+  "बनाते समय सामग्री घटाएँ",
+  "तयारीवेळी साहित्य वजा करा"
+ ],
+ "Use identical names and units in Ingredients. Confirmed batches appear on the shopping list. Preparing, Ready or Delivered deducts once. Record waste or returns manually.": [
+  "सामग्री के नाम और इकाई समान रखें। पुष्ट बैच खरीद सूची में दिखेंगे। तैयारी से डिलीवरी तक एक बार कटौती होगी। बर्बादी या वापसी खुद दर्ज करें।",
+  "साहित्याचे नाव व एकक सारखे ठेवा. पुष्टी झालेले बॅच खरेदी यादीत दिसतील. तयारीपासून वितरणापर्यंत एकदाच कपात होईल. नुकसान वा परतावा स्वतः नोंदवा."
+ ],
+ "Batch cost": [
+  "बैच लागत",
+  "बॅच खर्च"
+ ],
+ "· Order cost": [
+  "· ऑर्डर लागत",
+  "· ऑर्डर खर्च"
+ ],
+ "Birthday & anniversary": [
+  "जन्मदिन और सालगिरह",
+  "वाढदिवस व लग्नाचा वाढदिवस"
+ ],
+ "Occasion": [
+  "अवसर",
+  "प्रसंग"
+ ],
+ "None": [
+  "कोई नहीं",
+  "नाही"
+ ],
+ "Birthday": [
+  "जन्मदिन",
+  "वाढदिवस"
+ ],
+ "Anniversary": [
+  "सालगिरह",
+  "लग्नाचा वाढदिवस"
+ ],
+ "Occasion date": [
+  "अवसर की तारीख",
+  "प्रसंगाची तारीख"
+ ],
+ "Customer agreed to annual reminders": [
+  "ग्राहक वार्षिक याद दिलाने के लिए सहमत हैं",
+  "ग्राहकाने वार्षिक स्मरणास संमती दिली"
+ ],
+ "Enter costs to estimate profit.": [
+  "लाभ के अनुमान के लिए लागत दें।",
+  "नफ्याच्या अंदाजासाठी खर्च द्या."
+ ],
+ "Recorded": [
+  "दर्ज",
+  "नोंदवलेले"
+ ],
+ "Estimated": [
+  "अनुमानित",
+  "अंदाजे"
+ ],
+ "profit": [
+  "लाभ",
+  "नफा"
+ ],
+ "· cost": [
+  "· लागत",
+  "· खर्च"
+ ],
+ "· Stock deducted": [
+  "· स्टॉक घटाया",
+  "· साठा वजा केला"
+ ],
+ "Recipe cost increased to": [
+  "रेसिपी लागत बढ़ी",
+  "पाककृती खर्च वाढला"
+ ],
+ ". Review before repeating this order.": [
+  "। दोहराने से पहले जाँचें।",
+  ". पुन्हा करण्याआधी तपासा."
+ ],
+ "Production planner · IST": [
+  "उत्पादन योजना · IST",
+  "उत्पादन नियोजन · IST"
+ ],
+ "In the kitchen": [
+  "रसोई में",
+  "स्वयंपाकघरात"
+ ],
+ "Production date": [
+  "उत्पादन तारीख",
+  "उत्पादन तारीख"
+ ],
+ "Open jobs": [
+  "बाकी काम",
+  "बाकी काम"
+ ],
+ "Booked labour": [
+  "तय श्रम",
+  "नियोजित काम"
+ ],
+ "Delivery runs": [
+  "डिलीवरी फेरे",
+  "वितरण फेऱ्या"
+ ],
+ "booking has": [
+  "बुकिंग में",
+  "बुकिंगमध्ये"
+ ],
+ "bookings have": [
+  "बुकिंग में",
+  "बुकिंगमध्ये"
+ ],
+ "no time estimate. Edit them before accepting more work.": [
+  "समय का अनुमान नहीं है। और काम लेने से पहले भरें।",
+  "वेळेचा अंदाज नाही. आणखी काम घेण्यापूर्वी भरा."
+ ],
+ "Production run": [
+  "उत्पादन क्रम",
+  "उत्पादन क्रम"
+ ],
+ "Link a recipe in an order to group batches.": [
+  "बैच बनाने के लिए ऑर्डर में रेसिपी जोड़ें।",
+  "बॅचसाठी ऑर्डरला पाककृती जोडा."
+ ],
+ "No open bookings for this date.": [
+  "इस दिन कोई बुकिंग बाकी नहीं।",
+  "या दिवशी बुकिंग बाकी नाही."
+ ],
+ "Time needed": [
+  "ज़रूरी समय",
+  "आवश्यक वेळ"
+ ],
+ "Custom order": [
+  "कस्टम ऑर्डर",
+  "सानुकूल ऑर्डर"
+ ],
+ "· Delivery": [
+  "· डिलीवरी",
+  "· वितरण"
+ ],
+ "Open job": [
+  "काम खोलें",
+  "काम उघडा"
+ ],
+ "Confirmed orders through": [
+  "तक के पुष्ट ऑर्डर",
+  "पर्यंतच्या पुष्टी झालेल्या ऑर्डर"
+ ],
+ "Shopping list": [
+  "खरीद सूची",
+  "खरेदी यादी"
+ ],
+ "Includes earlier outstanding orders. Match recipe and stock names and units. Stock is physically deducted only for linked orders with deduction enabled.": [
+  "पहले के बाकी ऑर्डर शामिल हैं। रेसिपी और स्टॉक की इकाई और नाम मिलाएँ। केवल जुड़े ऑर्डर में कटौती चालू होने पर स्टॉक घटेगा।",
+  "मागील अपूर्ण ऑर्डर समाविष्ट आहेत. पाककृती व साठ्याचे नाव आणि एकक जुळवा. जोडलेल्या ऑर्डरमध्ये कपात सुरू असल्यासच साठा घटेल."
+ ],
+ "Need": [
+  "ज़रूरत",
+  "गरज"
+ ],
+ "· on hand": [
+  "· उपलब्ध",
+  "· उपलब्ध"
+ ],
+ "Check duplicate stock rows": [
+  "दोहरी स्टॉक प्रविष्टि जाँचें",
+  "दुबार साठा नोंदी तपासा"
+ ],
+ "Buy": [
+  "खरीदें",
+  "खरेदी करा"
+ ],
+ "Covered": [
+  "पर्याप्त",
+  "पुरेसे"
+ ],
+ "No reserved ingredients yet.": [
+  "अभी कोई सामग्री आरक्षित नहीं।",
+  "अजून साहित्य राखीव नाही."
+ ],
+ "Daily workload limits": [
+  "दैनिक काम की सीमा",
+  "दैनिक कामाची मर्यादा"
+ ],
+ "Use 0 for unlimited. Limits apply to recorded minutes and delivery runs at booking. Set customer slot counts in Store.": [
+  "असीमित के लिए 0 रखें। बुकिंग में मिनट और फेरे गिने जाएँगे। समय की सीमा दुकान में तय करें।",
+  "अमर्याद साठी 0 ठेवा. बुकिंगवेळी मिनिटे व फेऱ्या मोजल्या जातील. वेळेची मर्यादा दुकानात ठरवा."
+ ],
+ "Minutes per day": [
+  "मिनट प्रति दिन",
+  "दररोज मिनिटे"
+ ],
+ "Deliveries per day": [
+  "डिलीवरी प्रति दिन",
+  "दररोज वितरण"
+ ],
+ "Save limits": [
+  "सीमा सहेजें",
+  "मर्यादा जतन करा"
+ ],
+ "Quote approval": [
+  "भाव की मंज़ूरी",
+  "दराची मंजुरी"
+ ],
+ "· Reply verified": [
+  "· जवाब सत्यापित",
+  "· उत्तर तपासले"
+ ],
+ "· Awaiting reply": [
+  "· जवाब बाकी",
+  "· उत्तर बाकी"
+ ],
+ "Customer-facing design and handover details": [
+  "ग्राहक के लिए डिज़ाइन और सुपुर्दगी विवरण",
+  "ग्राहकासाठी डिझाइन व वितरण तपशील"
+ ],
+ "Create approval request": [
+  "मंज़ूरी अनुरोध बनाएँ",
+  "मंजुरी विनंती तयार करा"
+ ],
+ "Paste verified customer reply": [
+  "सत्यापित जवाब पेस्ट करें",
+  "तपासलेले उत्तर पेस्ट करा"
+ ],
+ "I checked the sender in WhatsApp": [
+  "मैंने WhatsApp में भेजने वाला जाँचा",
+  "मी WhatsApp मध्ये पाठवणारा तपासला"
+ ],
+ "Record approval": [
+  "मंज़ूरी दर्ज करें",
+  "मंजुरी नोंदवा"
+ ],
+ "Manual record only. Changes to the quote invalidate this reply. No booking or payment is made.": [
+  "केवल निजी रिकॉर्ड। भाव बदलने से जवाब अमान्य होगा। बुकिंग या भुगतान नहीं होगा।",
+  "फक्त नोंद. दर बदलल्यास उत्तर अमान्य होईल. बुकिंग किंवा पेमेंट होणार नाही."
+ ],
+ "Discard quote": [
+  "भाव हटाएँ",
+  "दर हटवा"
+ ],
+ "Customer care": [
+  "ग्राहक सेवा",
+  "ग्राहक सेवा"
+ ],
+ "Give them a reason to return.": [
+  "ग्राहकों को फिर बुलाएँ।",
+  "ग्राहकांना पुन्हा बोलवा."
+ ],
+ "Only contact customers who opted in. Review each draft before sharing. No automatic messages.": [
+  "केवल सहमत ग्राहकों से संपर्क करें। भेजने से पहले जाँचें। संदेश अपने आप नहीं जाएँगे।",
+  "संमती दिलेल्या ग्राहकांशीच संपर्क करा. पाठवण्याआधी तपासा. संदेश आपोआप जाणार नाहीत."
+ ],
+ "Occasions": [
+  "अवसर",
+  "प्रसंग"
+ ],
+ "Add a birthday or anniversary and permission in the order editor.": [
+  "ऑर्डर में जन्मदिन या सालगिरह और अनुमति दर्ज करें।",
+  "ऑर्डरमध्ये वाढदिवस किंवा लग्नाचा वाढदिवस व संमती नोंदवा."
+ ],
+ "days": [
+  "दिन",
+  "दिवस"
+ ],
+ "Today": [
+  "आज",
+  "आज"
+ ],
+ "Seasonal campaigns": [
+  "मौसमी अभियान",
+  "हंगामी मोहिमा"
+ ],
+ "Festival planner": [
+  "त्योहार योजना",
+  "सणाचे नियोजन"
+ ],
+ "Festival or occasion": [
+  "त्योहार या अवसर",
+  "सण किंवा प्रसंग"
+ ],
+ "Diwali gift boxes": [
+  "दीवाली उपहार",
+  "दिवाळी भेटपेट्या"
+ ],
+ "Order cutoff": [
+  "ऑर्डर की अंतिम तारीख",
+  "ऑर्डरची अंतिम तारीख"
+ ],
+ "Handover date": [
+  "सुपुर्दगी की तारीख",
+  "वितरणाची तारीख"
+ ],
+ "Offer details": [
+  "ऑफ़र विवरण",
+  "ऑफर तपशील"
+ ],
+ "Save campaign": [
+  "अभियान सहेजें",
+  "मोहीम जतन करा"
+ ],
+ "Closed": [
+  "बंद",
+  "बंद"
+ ],
+ "Open until": [
+  "तक खुला",
+  "पर्यंत सुरू"
+ ],
+ "Loyalty rewards": [
+  "नियमित ग्राहक इनाम",
+  "नियमित ग्राहक बक्षिसे"
+ ],
+ "One complimentary extra per milestone. Check balances and record rewards under Customers. Only delivered orders with a phone count. Changing the milestone recalculates all balances.": [
+  "हर लक्ष्य पर एक मुफ़्त चीज़ दें। ग्राहक में शेष जाँचें और इनाम दर्ज करें। केवल फ़ोन वाले पूरे ऑर्डर गिने जाएँगे। लक्ष्य बदलने पर सभी शेष फिर गिने जाएँगे।",
+  "प्रत्येक टप्प्यावर एक मोफत पदार्थ द्या. ग्राहकांमध्ये शिल्लक तपासून बक्षीस नोंदवा. फोनसह पूर्ण ऑर्डरच मोजल्या जातील. टप्पा बदलल्यास सर्व शिल्लक पुन्हा मोजली जाईल."
+ ],
+ "Delivered orders per reward": [
+  "हर इनाम के लिए पूरे ऑर्डर",
+  "प्रत्येक बक्षिसासाठी पूर्ण ऑर्डर"
+ ],
+ "Save reward rule": [
+  "इनाम का नियम सहेजें",
+  "बक्षीस नियम जतन करा"
+ ],
+ "Every": [
+  "हर",
+  "दर"
+ ],
+ "deliveries ·": [
+  "डिलीवरी ·",
+  "वितरणे ·"
+ ],
+ "reward(s) available": [
+  "इनाम उपलब्ध",
+  "बक्षिसे उपलब्ध"
+ ],
+ "Record a complimentary extra given to this customer?": [
+  "ग्राहक को दी मुफ़्त चीज़ दर्ज करें?",
+  "ग्राहकाला दिलेला मोफत पदार्थ नोंदवायचा?"
+ ],
+ "Record reward": [
+  "इनाम दर्ज करें",
+  "बक्षीस नोंदवा"
+ ],
+ "Cake design gallery": [
+  "केक डिज़ाइन गैलरी",
+  "केक डिझाइन गॅलरी"
+ ],
+ "Pick a starting design, then personalise it.": [
+  "डिज़ाइन चुनें और अपनी पसंद से बदलें।",
+  "डिझाइन निवडा व आवडीनुसार बदला."
+ ],
+ "URL": [
+  "URL",
+  "URL"
+ ],
+ "Copy link": [
+  "लिंक कॉपी करें",
+  "लिंक कॉपी करा"
+ ],
+ "Download QR": [
+  "QR डाउनलोड करें",
+  "QR डाउनलोड करा"
+ ],
+ "QR": [
+  "QR",
+  "QR"
+ ],
+ "Customer tracking & feedback": [
+  "ऑर्डर ट्रैकिंग और प्रतिक्रिया",
+  "ऑर्डर ट्रॅकिंग व अभिप्राय"
+ ],
+ "Anyone with this link can see order status, handover date, time and loyalty balance for 30 days. Verify the customer and phone before sharing. Share privately.": [
+  "लिंक वाला हर व्यक्ति 30 दिन तक स्थिति, तारीख, समय और इनाम देख सकता है। ग्राहक और नंबर जाँचकर निजी तौर पर भेजें।",
+  "लिंक असलेली प्रत्येक व्यक्ती 30 दिवस स्थिती, तारीख, वेळ व बक्षिसे पाहू शकते. ग्राहक व फोन तपासून खासगीत पाठवा."
+ ],
+ "Track order & leave feedback": [
+  "ऑर्डर देखें और राय दें",
+  "ऑर्डर पहा व अभिप्राय द्या"
+ ],
+ ". Feedback opens after delivery.": [
+  "। डिलीवरी के बाद राय दे सकते हैं।",
+  ". वितरणानंतर अभिप्राय देता येईल."
+ ],
+ "Hide review": [
+  "समीक्षा छिपाएँ",
+  "अभिप्राय लपवा"
+ ],
+ "Publish anonymous review": [
+  "बिना नाम समीक्षा प्रकाशित करें",
+  "नावाशिवाय अभिप्राय प्रकाशित करा"
+ ],
+ "Private feedback only": [
+  "केवल निजी प्रतिक्रिया",
+  "फक्त खासगी अभिप्राय"
+ ],
+ "Revoke this link and remove its feedback?": [
+  "लिंक रद्द करके प्रतिक्रिया हटाएँ?",
+  "लिंक रद्द करून अभिप्राय हटवायचा?"
+ ],
+ "Revoke link": [
+  "लिंक रद्द करें",
+  "लिंक रद्द करा"
+ ],
+ "Create private link": [
+  "निजी लिंक बनाएँ",
+  "खासगी लिंक तयार करा"
+ ],
+ "Private order · IcingDesk": [
+  "निजी ऑर्डर · IcingDesk",
+  "खासगी ऑर्डर · IcingDesk"
+ ],
+ "Handover ·": [
+  "सुपुर्दगी ·",
+  "वितरण ·"
+ ],
+ "Anyone with this link can see the status and submit feedback after delivery. Keep it private. Contact the bakery for changes or review removal.": [
+  "लिंक वाला कोई भी स्थिति देख सकता है और डिलीवरी के बाद राय दे सकता है। इसे निजी रखें। बदलाव या समीक्षा हटाने के लिए बेकरी से संपर्क करें।",
+  "लिंक असलेले कोणीही स्थिती पाहू शकते व वितरणानंतर अभिप्राय देऊ शकते. लिंक खासगी ठेवा. बदल किंवा अभिप्राय हटवण्यासाठी बेकरीशी संपर्क करा."
+ ],
+ "Last checked at": [
+  "पिछली जाँच",
+  "शेवटची तपासणी"
+ ],
+ "on this device. Refresh for the latest status.": [
+  "इस डिवाइस पर। नई स्थिति के लिए रिफ़्रेश करें।",
+  "या उपकरणावर. नवीन स्थितीसाठी रिफ्रेश करा."
+ ],
+ "Refresh every minute while open": [
+  "खुले रहने पर हर मिनट जाँचें",
+  "पान उघडे असताना दर मिनिटाला तपासा"
+ ],
+ "My loyalty card": [
+  "मेरा इनाम कार्ड",
+  "माझे बक्षीस कार्ड"
+ ],
+ "Orders on a shared phone number may count together. Confirm the reward with your baker before redeeming.": [
+  "एक फ़ोन के ऑर्डर साथ गिने जा सकते हैं। इनाम लेने से पहले बेकर से पुष्टि करें।",
+  "एकाच फोनच्या ऑर्डर एकत्र मोजल्या जाऊ शकतात. बक्षीस घेण्यापूर्वी बेकरकडून खात्री करा."
+ ],
+ "rewards available": [
+  "इनाम उपलब्ध",
+  "बक्षिसे उपलब्ध"
+ ],
+ "deliveries toward your next reward. Ask the bakery to redeem.": [
+  "डिलीवरी अगले इनाम के लिए। लेने के लिए बेकरी से पूछें।",
+  "वितरणे पुढील बक्षिसासाठी. मिळवण्यासाठी बेकरीला विचारा."
+ ],
+ "Thank you for your feedback.": [
+  "राय देने के लिए धन्यवाद।",
+  "अभिप्रायाबद्दल धन्यवाद."
+ ],
+ "How was your order?": [
+  "आपका ऑर्डर कैसा रहा?",
+  "तुमची ऑर्डर कशी होती?"
+ ],
+ "Rating": [
+  "रेटिंग",
+  "गुण"
+ ],
+ "Select a rating": [
+  "रेटिंग चुनें",
+  "गुण निवडा"
+ ],
+ "Feedback · no personal information": [
+  "राय · निजी जानकारी न दें",
+  "अभिप्राय · वैयक्तिक माहिती नको"
+ ],
+ "Allow the bakery to display this review anonymously on its menu": [
+  "बेकरी को मेन्यू पर बिना नाम मेरी राय दिखाने दें",
+  "बेकरीला मेनूवर माझा अभिप्राय नावाशिवाय दाखवू द्या"
+ ],
+ "Submit feedback": [
+  "राय भेजें",
+  "अभिप्राय पाठवा"
+ ],
+ "Checking…": [
+  "जाँच रहे हैं…",
+  "तपासत आहोत…"
+ ],
+ "Refresh status": [
+  "स्थिति जाँचें",
+  "स्थिती तपासा"
+ ],
+ "Layout": [
+  "आकार",
+  "आकार"
+ ],
+ "Feed · 4:5": [
+  "फ़ीड · 4:5",
+  "फीड · 4:5"
+ ],
+ "Story · 9:16": [
+  "स्टोरी · 9:16",
+  "स्टोरी · 9:16"
+ ],
+ "Include storefront QR": [
+  "दुकान का QR जोड़ें",
+  "दुकानाचा QR जोडा"
+ ],
+ "Featured product": [
+  "मुख्य उत्पाद",
+  "मुख्य पदार्थ"
+ ],
+ "Festival headline": [
+  "त्योहार का शीर्षक",
+  "सणाचे शीर्षक"
+ ],
+ "Offer or deadline": [
+  "ऑफ़र या अंतिम तारीख",
+  "ऑफर किंवा अंतिम तारीख"
+ ],
+ "Poster colour": [
+  "पोस्टर का रंग",
+  "पोस्टरचा रंग"
+ ],
+ "Emerald": [
+  "हरा",
+  "हिरवा"
+ ],
+ "Check availability, price and contact details before sharing. Use only photos you own or have permission to share.": [
+  "भेजने से पहले उपलब्धता, कीमत और संपर्क जाँचें। अपनी या अनुमति वाली फ़ोटो ही लगाएँ।",
+  "पाठवण्यापूर्वी उपलब्धता, किंमत व संपर्क तपासा. स्वतःचे किंवा परवानगीचेच फोटो वापरा."
+ ],
+ "Download poster": [
+  "पोस्टर डाउनलोड करें",
+  "पोस्टर डाउनलोड करा"
+ ],
+ "Festival poster preview": [
+  "पोस्टर की झलक",
+  "पोस्टरचे पूर्वदृश्य"
+ ],
+ "Paste a conversation with permission. Pattern matching runs on this device. Check dates, prices and details. The original chat is not saved.": [
+  "अनुमति लेकर चैट पेस्ट करें। जाँच इसी डिवाइस पर होती है। तारीख, कीमत और विवरण जाँचें। मूल चैट नहीं सहेजी जाती।",
+  "संमतीने चॅट पेस्ट करा. तपासणी याच उपकरणावर होते. तारीख, किंमत व तपशील तपासा. मूळ चॅट जतन होत नाही."
+ ],
+ "Conversation": [
+  "बातचीत",
+  "संभाषण"
+ ],
+ "2 kg eggless chocolate cake for Saturday at 5 pm. Budget ₹1,800.": [
+  "शनिवार शाम 5 बजे 2 किलो बिना अंडे का चॉकलेट केक। बजट ₹1,800।",
+  "शनिवारी संध्याकाळी 5 वाजता 2 किलो अंडेविरहित चॉकलेट केक. बजेट ₹1,800."
+ ],
+ "Read conversation": [
+  "बातचीत पढ़ें",
+  "संभाषण वाचा"
+ ],
+ "English and basic Hindi suggestions · Check corrections against the conversation. A budget is not a sale.": [
+  "अंग्रेज़ी और सरल हिंदी सुझाव · मूल चैट से बदलाव जाँचें। बजट बिक्री नहीं है।",
+  "इंग्रजी व साध्या हिंदीतील सूचना · मूळ चॅटशी बदल तपासा. बजेट म्हणजे विक्री नाही."
+ ],
+ "Reported advance ₹": [
+  "बताया गया अग्रिम ₹",
+  "सांगितलेली आगाऊ रक्कम ₹"
+ ],
+ "No payment recorded. Verify receipts separately.": [
+  "भुगतान दर्ज नहीं हुआ। रसीद अलग जाँचें।",
+  "पेमेंट नोंदवलेले नाही. पावती स्वतंत्रपणे तपासा."
+ ],
+ "Private delivery instructions (excluded from quote)": [
+  "निजी डिलीवरी निर्देश (भाव में शामिल नहीं)",
+  "खासगी वितरण सूचना (दरपत्रकात नाहीत)"
+ ],
+ "Only share the cake brief and design descriptions. Remove personal details and confirm allergies directly with the customer.": [
+  "केवल केक और डिज़ाइन का विवरण भेजें। निजी जानकारी हटाएँ और एलर्जी सीधे ग्राहक से जाँचें।",
+  "फक्त केक व डिझाइनचा तपशील पाठवा. खासगी माहिती काढा व ॲलर्जीबद्दल ग्राहकाशी थेट बोला."
+ ],
+ "Possible slots ·": [
+  "संभावित समय ·",
+  "संभाव्य वेळा ·"
+ ],
+ "Check the date and store hours": [
+  "तारीख और दुकान का समय जाँचें",
+  "तारीख व दुकानाची वेळ तपासा"
+ ],
+ "minutes already booked": [
+  "मिनट पहले से बुक",
+  "मिनिटे आधीच राखीव"
+ ],
+ "Build a quote": [
+  "भाव बनाएँ",
+  "दरपत्रक बनवा"
+ ],
+ "Practice prices and descriptions are examples. Replace them with your own costs.": [
+  "अभ्यास की कीमतें और विवरण उदाहरण हैं। अपनी लागत डालें।",
+  "सरावातील किमती व तपशील नमुने आहेत. स्वतःचा खर्च भरा."
+ ],
+ "Include labour and overhead. Enter the cost of each upgrade above the base. Leave upgrades empty for one option.": [
+  "श्रम और अन्य खर्च जोड़ें। हर बेहतर विकल्प की अतिरिक्त लागत डालें। एक विकल्प के लिए बाकी खाली छोड़ें।",
+  "मजुरी व इतर खर्च जोडा. प्रत्येक पर्यायासाठी जादा खर्च द्या. एकाच पर्यायासाठी बाकी रिकामे ठेवा."
+ ],
+ "Describe the designs for your customer": [
+  "ग्राहक के लिए डिज़ाइन बताएँ",
+  "ग्राहकासाठी डिझाइनचे वर्णन करा"
+ ],
+ "Enter a positive base cost, margin up to 90% and upgrades in increasing order.": [
+  "लागत शून्य से अधिक, मार्जिन 90% तक और अतिरिक्त लागत बढ़ते क्रम में रखें।",
+  "खर्च शून्यापेक्षा अधिक, मार्जिन 90% पर्यंत व जादा खर्च चढत्या क्रमाने द्या."
+ ],
+ "Review before sending": [
+  "भेजने से पहले जाँचें",
+  "पाठवण्यापूर्वी तपासा"
+ ],
+ "Check the date, time, brief and budget. Keep combined notes under 1,450 characters.": [
+  "तारीख, समय, विवरण और बजट जाँचें। कुल नोट 1,450 अक्षरों से कम रखें।",
+  "तारीख, वेळ, तपशील व बजेट तपासा. सर्व टिपा 1,450 अक्षरांपेक्षा कमी ठेवा."
+ ],
+ "Include above-budget prices": [
+  "बजट से ऊपर के भाव जोड़ें",
+  "बजेटपेक्षा जास्त दर समाविष्ट करा"
+ ],
+ "I checked the brief, allergies, date, time, prices and privacy": [
+  "मैंने विवरण, एलर्जी, तारीख, समय, कीमत और गोपनीयता जाँची",
+  "मी तपशील, ॲलर्जी, तारीख, वेळ, किंमत व गोपनीयता तपासली"
+ ],
+ "Review enquiry draft": [
+  "पूछताछ ड्राफ़्ट देखें",
+  "चौकशी मसुदा पहा"
+ ],
+ "Include": [
+  "शामिल करें",
+  "समाविष्ट करा"
+ ],
+ "· 50% advance": [
+  "· 50% अग्रिम",
+  "· 50% आगाऊ"
+ ],
+ "No budget given": [
+  "बजट नहीं बताया",
+  "बजेट दिले नाही"
+ ],
+ "within budget": [
+  "बजट में",
+  "बजेटमध्ये"
+ ],
+ "above budget": [
+  "बजट से अधिक",
+  "बजेटपेक्षा जास्त"
+ ],
+ "Draft": [
+  "ड्राफ़्ट",
+  "मसुदा"
+ ],
+ "Download customer quote": [
+  "भाव डाउनलोड करें",
+  "दरपत्रक डाउनलोड करा"
+ ],
+ "Copy quote": [
+  "भाव कॉपी करें",
+  "दरपत्रक कॉपी करा"
+ ],
+ "Copy reply": [
+  "जवाब कॉपी करें",
+  "उत्तर कॉपी करा"
+ ],
+ "Report month": [
+  "रिपोर्ट का महीना",
+  "अहवालाचा महिना"
+ ],
+ "Building history ·": [
+  "शुरुआती आँकड़े ·",
+  "सुरुवातीच्या नोंदी ·"
+ ],
+ "of 5 deliveries": [
+  "/ 5 डिलीवरी",
+  "/ 5 वितरणे"
+ ],
+ "deliveries costed": [
+  "डिलीवरी की लागत दर्ज",
+  "वितरणांचा खर्च नोंदवला"
+ ],
+ "Profit covers only orders with costs. Check these items before judging this month.": [
+  "लाभ केवल दर्ज लागत वाले ऑर्डर पर है। महीने का आकलन करने से पहले ये जाँचें।",
+  "नफा फक्त खर्च नोंदवलेल्या ऑर्डरचा आहे. महिन्याचा आढावा घेण्याआधी तपासा."
+ ],
+ "Export deliveries CSV": [
+  "डिलीवरी CSV डाउनलोड करें",
+  "वितरण CSV डाउनलोड करा"
+ ],
+ "Download monthly report": [
+  "मासिक रिपोर्ट डाउनलोड करें",
+  "मासिक अहवाल डाउनलोड करा"
+ ],
+ "First listing ·": [
+  "पहला उत्पाद ·",
+  "पहिला पदार्थ ·"
+ ],
+ "Business WhatsApp": [
+  "व्यावसायिक WhatsApp",
+  "व्यवसायाचा WhatsApp"
+ ],
+ "First cake": [
+  "पहला केक",
+  "पहिला केक"
+ ],
+ "Price per 500 g": [
+  "500 ग्राम का भाव",
+  "500 ग्रॅमची किंमत"
+ ],
+ "Pickup times (IST)": [
+  "पिकअप समय (IST)",
+  "पिकअप वेळा (IST)"
+ ],
+ "First cake photo": [
+  "पहले केक की फ़ोटो",
+  "पहिल्या केकचा फोटो"
+ ],
+ "First listing preview": [
+  "पहले उत्पाद की झलक",
+  "पहिल्या पदार्थाचे पूर्वदृश्य"
+ ],
+ "Check your preview before saving.": [
+  "सहेजने से पहले झलक जाँचें।",
+  "जतन करण्यापूर्वी पूर्वदृश्य तपासा."
+ ],
+ "Your cover photo will be used. Replace sample photos before requesting approval.": [
+  "कवर फ़ोटो इस्तेमाल होगी। मंज़ूरी माँगने से पहले नमूना तस्वीरें बदलें।",
+  "मुखपृष्ठाचा फोटो वापरला जाईल. मंजुरीपूर्वी नमुना फोटो बदला."
+ ],
+ "Previous step": [
+  "पिछला चरण",
+  "मागील टप्पा"
+ ],
+ "Save private menu": [
+  "निजी मेन्यू सहेजें",
+  "खासगी मेनू जतन करा"
+ ],
+ "Continue setup": [
+  "आगे बढ़ें",
+  "पुढे जा"
+ ],
+ "Invite a baker & share your experience": [
+  "बेकर को बुलाएँ और अनुभव साझा करें",
+  "बेकरला बोलवा व अनुभव सांगा"
+ ],
+ "registrations ·": [
+  "पंजीकरण ·",
+  "नोंदणी ·"
+ ],
+ "first publications tracked ·": [
+  "पहले प्रकाशन ·",
+  "पहिली प्रकाशने ·"
+ ],
+ "Community mentor": [
+  "समुदाय मार्गदर्शक",
+  "समुदाय मार्गदर्शक"
+ ],
+ "Community guide": [
+  "समुदाय साथी",
+  "समुदाय साथीदार"
+ ],
+ "Your first referral earns the Community guide badge": [
+  "पहले रेफ़रल पर समुदाय साथी का बैज मिलेगा",
+  "पहिल्या शिफारशीला समुदाय साथीदाराचे चिन्ह मिळेल"
+ ],
+ ". Three registrations unlock mentor status. Recognition only.": [
+  "। तीन पंजीकरण पर मार्गदर्शक पद। केवल सम्मान।",
+  ". तीन नोंदण्यांनंतर मार्गदर्शक पद. केवळ सन्मान."
+ ],
+ "Invite a baker": [
+  "बेकर को आमंत्रित करें",
+  "बेकरला आमंत्रण द्या"
+ ],
+ "Publish your bakery to invite bakers.": [
+  "बुलाने के लिए बेकरी प्रकाशित करें।",
+  "आमंत्रणासाठी बेकरी प्रकाशित करा."
+ ],
+ "Your experience with IcingDesk": [
+  "IcingDesk का आपका अनुभव",
+  "IcingDesk चा तुमचा अनुभव"
+ ],
+ "I agree to display this quote, bakery name and store link on the IcingDesk homepage after review.": [
+  "समीक्षा के बाद मेरी राय, बेकरी का नाम और लिंक IcingDesk मुखपृष्ठ पर दिखाने की अनुमति है।",
+  "तपासणीनंतर माझा अभिप्राय, बेकरीचे नाव व लिंक IcingDesk मुखपृष्ठावर दाखवण्यास संमती आहे."
+ ],
+ "Leave blank and save to withdraw permission. Omit personal information.": [
+  "सहमति हटाने के लिए खाली छोड़कर सहेजें। निजी जानकारी न दें।",
+  "संमती मागे घेण्यासाठी रिकामे ठेवून जतन करा. खासगी माहिती देऊ नका."
+ ],
+ "Submit story": [
+  "अनुभव भेजें",
+  "अनुभव पाठवा"
+ ],
+ "Withdraw story": [
+  "अनुभव वापस लें",
+  "अनुभव मागे घ्या"
+ ],
+ "Try it without signing up": [
+  "बिना पंजीकरण आज़माएँ",
+  "नोंदणीशिवाय वापरून पहा"
+ ],
+ "Picture your bakery here.": [
+  "अपनी बेकरी यहाँ देखें।",
+  "तुमची बेकरी येथे पहा."
+ ],
+ "Preview name": [
+  "झलक में नाम",
+  "पूर्वदृश्यातील नाव"
+ ],
+ "Your bakery": [
+  "आपकी बेकरी",
+  "तुमची बेकरी"
+ ],
+ "Open full preview ↗": [
+  "पूरी झलक देखें ↗",
+  "पूर्ण पूर्वदृश्य पहा ↗"
+ ],
+ "Start with these settings →": [
+  "इन्हीं सेटिंग से शुरू करें →",
+  "याच सेटिंगसह सुरू करा →"
+ ],
+ "Try dashboard ↗": [
+  "डैशबोर्ड आज़माएँ ↗",
+  "डॅशबोर्ड वापरून पहा ↗"
+ ],
+ "End tour": [
+  "परिचय समाप्त करें",
+  "परिचय संपवा"
+ ],
+ "60-second tour": [
+  "60 सेकंड का परिचय",
+  "60 सेकंदांचा परिचय"
+ ],
+ "Next step →": [
+  "अगला चरण →",
+  "पुढील टप्पा →"
+ ],
+ "Start your workspace →": [
+  "कार्यक्षेत्र बनाएँ →",
+  "कार्यक्षेत्र सुरू करा →"
+ ],
+ "Sample dashboard": [
+  "नमूना डैशबोर्ड",
+  "नमुना डॅशबोर्ड"
+ ],
+ "Sample storefront": [
+  "नमूना दुकान",
+  "नमुना दुकान"
+ ],
+ "Sample products and base prices. Only use a public business name.": [
+  "नमूना उत्पाद और मूल कीमतें। केवल सार्वजनिक व्यवसाय का नाम डालें।",
+  "नमुना पदार्थ व मूळ किमती. फक्त सार्वजनिक व्यवसायाचे नाव द्या."
+ ],
+ "From published bakeries": [
+  "प्रकाशित बेकरी से",
+  "प्रकाशित बेकरींकडून"
+ ],
+ "Free or paid?": [
+  "मुफ़्त या सशुल्क?",
+  "मोफत की सशुल्क?"
+ ],
+ "What happens after I enquire?": [
+  "पूछताछ के बाद क्या होगा?",
+  "चौकशीनंतर काय होईल?"
+ ],
+ "We reply by email to agree on scope, delivery and price. Confirm cancellation and refund terms in writing before commissioning any work. No payment is collected here. Contact": [
+  "हम ईमेल से काम, समय और कीमत तय करेंगे। काम देने से पहले रद्द करने और धनवापसी की शर्तें लिखित में लें। यहाँ भुगतान नहीं लिया जाता। संपर्क करें",
+  "काम, वेळ व किंमत ईमेलने ठरवू. काम देण्यापूर्वी रद्द करणे व परताव्याच्या अटी लेखी घ्या. येथे पेमेंट घेतले जात नाही. संपर्क करा"
+ ],
+ "to change or cancel an enquiry.": [
+  "पूछताछ बदलने या रद्द करने के लिए।",
+  "चौकशी बदलण्यासाठी किंवा रद्द करण्यासाठी."
+ ],
+ "Status": [
+  "स्थिति",
+  "स्थिती"
+ ],
+ "All": [
+  "सभी",
+  "सर्व"
+ ],
+ "Awaiting reply": [
+  "जवाब बाकी",
+  "उत्तर बाकी"
+ ],
+ "Pending confirmation": [
+  "पुष्टि बाकी",
+  "पुष्टी बाकी"
+ ],
+ "Confirmed": [
+  "पुष्टि हुई",
+  "पुष्टी झाली"
+ ],
+ "Preparing": [
+  "तैयारी जारी",
+  "तयारी सुरू"
+ ],
+ "Ready": [
+  "तैयार",
+  "तयार"
+ ],
+ "Delivered": [
+  "पहुँचा दिया",
+  "पोहोचवले"
+ ],
+ "Cancelled": [
+  "रद्द",
+  "रद्द"
+ ],
+ "Add order": [
+  "ऑर्डर जोड़ें",
+  "ऑर्डर जोडा"
+ ],
+ "Add ingredient": [
+  "सामग्री जोड़ें",
+  "साहित्य जोडा"
+ ],
+ "Add expense": [
+  "खर्च जोड़ें",
+  "खर्च जोडा"
+ ],
+ "Export CSV": [
+  "CSV डाउनलोड",
+  "CSV डाउनलोड"
+ ],
+ "Search by name or phone": [
+  "नाम या फोन से खोजें",
+  "नाव किंवा फोनने शोधा"
+ ],
+ "Search by name": [
+  "नाम से खोजें",
+  "नावाने शोधा"
+ ],
+ "Filter date": [
+  "तारीख चुनें",
+  "तारीख निवडा"
+ ],
+ "Filter orders": [
+  "ऑर्डर छाँटें",
+  "ऑर्डर निवडा"
+ ],
+ "Needs attention": [
+  "ध्यान दें",
+  "लक्ष द्या"
+ ],
+ "Enquiries": [
+  "पूछताछ",
+  "चौकशी"
+ ],
+ "Unpaid": [
+  "बकाया",
+  "थकबाकी"
+ ],
+ "Paste enquiry": [
+  "संदेश पेस्ट करें",
+  "संदेश पेस्ट करा"
+ ],
+ "Your menu is live": [
+  "आपका मेन्यू प्रकाशित है",
+  "तुमचा मेनू प्रकाशित आहे"
+ ],
+ "Finish your menu": [
+  "मेन्यू पूरा करें",
+  "मेनू पूर्ण करा"
+ ],
+ "Set up store": [
+  "दुकान तैयार करें",
+  "दुकान तयार करा"
+ ],
+ "Public storefront": [
+  "सार्वजनिक दुकान",
+  "सार्वजनिक दुकान"
+ ],
+ "Private storefront": [
+  "निजी दुकान",
+  "खाजगी दुकान"
+ ],
+ "Results by fulfilment month": [
+  "महीने के नतीजे",
+  "महिन्याचे निकाल"
+ ],
+ "Budget quotes · Kitchen plan · Repeat sales": [
+  "भाव · रसोई की योजना · दोबारा बिक्री",
+  "दर · स्वयंपाकघराचे नियोजन · पुन्हा विक्री"
+ ],
+ "Overview": [
+  "सारांश",
+  "आढावा"
+ ],
+ "Studio": [
+  "स्टूडियो",
+  "स्टुडिओ"
+ ],
+ "Orders": [
+  "ऑर्डर",
+  "ऑर्डर"
+ ],
+ "Calendar": [
+  "कैलेंडर",
+  "दिनदर्शिका"
+ ],
+ "Customers": [
+  "ग्राहक",
+  "ग्राहक"
+ ],
+ "Expenses": [
+  "खर्च",
+  "खर्च"
+ ],
+ "Ingredients": [
+  "सामग्री",
+  "साहित्य"
+ ],
+ "Store": [
+  "दुकान",
+  "दुकान"
+ ],
+ "Visit store": [
+  "दुकान देखें",
+  "दुकान पहा"
+ ],
+ "Open Studio": [
+  "स्टूडियो खोलें",
+  "स्टुडिओ उघडा"
+ ],
+ "Stock reminders": [
+  "स्टॉक अलर्ट",
+  "साठा सूचना"
+ ],
+ "Edit": [
+  "बदलें",
+  "बदला"
+ ],
+ "Balance due": [
+  "बकाया",
+  "येणे बाकी"
+ ],
+ "Profit estimate": [
+  "अनुमानित लाभ",
+  "अंदाजित नफा"
+ ],
+ "Download summary": [
+  "सारांश डाउनलोड करें",
+  "सारांश डाउनलोड करा"
+ ],
+ "Chat & quotes": [
+  "चैट और भाव",
+  "चॅट आणि दर"
+ ],
+ "Health & reports": [
+  "व्यापार रिपोर्ट",
+  "व्यवसाय अहवाल"
+ ],
+ "Festival poster": [
+  "त्योहार पोस्टर",
+  "सणाचे पोस्टर"
+ ],
+ "Guided setup": [
+  "दुकान बनाएँ",
+  "दुकान तयार करा"
+ ],
+ "Bakery tools": [
+  "बेकरी के साधन",
+  "बेकरी साधने"
+ ],
+ "Menu": [
+  "मेन्यू",
+  "मेनू"
+ ],
+ "Custom cake": [
+  "अपना केक बनाएँ",
+  "आवडीनुसार केक"
+ ],
+ "About us": [
+  "हमारे बारे में",
+  "आमच्याबद्दल"
+ ],
+ "Your bag": [
+  "आपका बैग",
+  "तुमची पिशवी"
+ ],
+ "Bag": [
+  "बैग",
+  "पिशवी"
+ ],
+ "Made to order": [
+  "ऑर्डर पर तैयार",
+  "ऑर्डरनुसार तयार"
+ ],
+ "Explore menu": [
+  "मेन्यू देखें",
+  "मेनू पहा"
+ ],
+ "Build a cake": [
+  "केक बनाएँ",
+  "केक बनवा"
+ ],
+ "Our menu": [
+  "हमारा मेन्यू",
+  "आमचा मेनू"
+ ],
+ "Search treats…": [
+  "खोजें…",
+  "शोधा…"
+ ],
+ "Search menu": [
+  "मेन्यू खोजें",
+  "मेनू शोधा"
+ ],
+ "Sort by": [
+  "क्रम चुनें",
+  "क्रम निवडा"
+ ],
+ "Featured": [
+  "खास",
+  "खास"
+ ],
+ "Lowest price": [
+  "सबसे कम कीमत",
+  "सर्वात कमी किंमत"
+ ],
+ "Highest price": [
+  "सबसे अधिक कीमत",
+  "सर्वात अधिक किंमत"
+ ],
+ "Chocolate": [
+  "चॉकलेट",
+  "चॉकलेट"
+ ],
+ "Fruit": [
+  "फल",
+  "फळे"
+ ],
+ "Celebration": [
+  "सेलिब्रेशन",
+  "सेलिब्रेशन"
+ ],
+ "Brownies": [
+  "ब्राउनी",
+  "ब्राउनी"
+ ],
+ "Cupcakes": [
+  "कपकेक",
+  "कपकेक"
+ ],
+ "Desserts": [
+  "मिठाइयाँ",
+  "मिठाई"
+ ],
+ "About": [
+  "परिचय",
+  "परिचय"
+ ],
+ "Personalise": [
+  "अपनी पसंद चुनें",
+  "आवड निवडा"
+ ],
+ "Flavour": [
+  "फ्लेवर",
+  "चव"
+ ],
+ "Kg": [
+  "किलो",
+  "किलो"
+ ],
+ "Recipe": [
+  "सामग्री",
+  "पाककृती"
+ ],
+ "Shape": [
+  "आकार",
+  "आकार"
+ ],
+ "Design": [
+  "डिज़ाइन",
+  "डिझाइन"
+ ],
+ "Eggless": [
+  "बिना अंडे",
+  "अंडेविरहित"
+ ],
+ "With egg": [
+  "अंडे सहित",
+  "अंड्यासह"
+ ],
+ "Round": [
+  "गोल",
+  "गोल"
+ ],
+ "Square": [
+  "चौकोर",
+  "चौरस"
+ ],
+ "Heart": [
+  "दिल",
+  "हृदय"
+ ],
+ "Classic": [
+  "क्लासिक",
+  "क्लासिक"
+ ],
+ "Floral": [
+  "फूल",
+  "फुले"
+ ],
+ "Birthday or floral": [
+  "जन्मदिन या फूल",
+  "वाढदिवस किंवा फुले"
+ ],
+ "Original": [
+  "मूल",
+  "मूळ"
+ ],
+ "Vanilla": [
+  "वैनिला",
+  "व्हॅनिला"
+ ],
+ "Add to bag": [
+  "बैग में जोड़ें",
+  "पिशवीत जोडा"
+ ],
+ "Qty": [
+  "मात्रा",
+  "संख्या"
+ ],
+ "Continue shopping": [
+  "और खरीदें",
+  "खरेदी सुरू ठेवा"
+ ],
+ "Your bag is empty.": [
+  "बैग खाली है।",
+  "पिशवी रिकामी आहे."
+ ],
+ "Your name": [
+  "आपका नाम",
+  "तुमचे नाव"
+ ],
+ "Fulfilment": [
+  "ऑर्डर कैसे लें",
+  "ऑर्डर कशी घ्याल"
+ ],
+ "Delivery address": [
+  "डिलीवरी पता",
+  "वितरणाचा पत्ता"
+ ],
+ "Preferred date": [
+  "पसंदीदा तारीख",
+  "पसंतीची तारीख"
+ ],
+ "Time (IST)": [
+  "समय (IST)",
+  "वेळ (IST)"
+ ],
+ "Special instructions": [
+  "खास निर्देश",
+  "विशेष सूचना"
+ ],
+ "Review enquiry": [
+  "पूछताछ जाँचें",
+  "चौकशी तपासा"
+ ],
+ "Edit details": [
+  "विवरण बदलें",
+  "तपशील बदला"
+ ],
+ "Open WhatsApp": [
+  "WhatsApp खोलें",
+  "WhatsApp उघडा"
+ ],
+ "Demo only · WhatsApp number not configured.": [
+  "डेमो · नंबर नहीं",
+  "नमुना · क्रमांक नाही"
+ ],
+ "Name": [
+  "नाम",
+  "नाव"
+ ],
+ "Address": [
+  "पता",
+  "पत्ता"
+ ],
+ "Notes": [
+  "नोट",
+  "टिपा"
+ ],
+ "Switch photo": [
+  "फ़ोटो बदलें",
+  "फोटो बदला"
+ ],
+ "Download QR code": [
+  "QR डाउनलोड करें",
+  "QR डाउनलोड करा"
+ ],
+ "Share on WhatsApp": [
+  "WhatsApp पर भेजें",
+  "WhatsApp वर पाठवा"
+ ],
+ "Use your public URL before printing.": [
+  "पहले सार्वजनिक लिंक दें।",
+  "आधी सार्वजनिक लिंक द्या."
+ ],
+ "No slots available. Choose another date.": [
+  "दूसरी तारीख चुनें।",
+  "दुसरी तारीख निवडा."
+ ],
+ "No treats here yet. Try another category or search.": [
+  "कोई परिणाम नहीं।",
+  "काही सापडले नाही."
+ ],
+ "Only an estimate. Opening WhatsApp shares these details with WhatsApp. Press Send there to ask the baker. No order or payment is confirmed.": [
+  "सिर्फ़ अनुमान। जानकारी WhatsApp पर जाएगी। खुद भेजें। ऑर्डर या भुगतान पक्का नहीं।",
+  "फक्त अंदाज. माहिती WhatsApp वर जाईल. स्वतः पाठवा. ऑर्डर किंवा पेमेंट निश्चित नाही."
+ ],
+ "Check allergens with the baker before ordering.": [
+  "एलर्जी की जानकारी बेकर से लें।",
+  "ॲलर्जीबद्दल बेकरला विचारा."
+ ],
+ "hours’ notice required.": [
+  "घंटे पहले बताएँ।",
+  "तास आधी कळवा."
+ ],
+ "hours’ notice": [
+  "घंटे पहले बताएँ",
+  "तास आधी"
+ ],
+ "Design sketch": [
+  "डिज़ाइन की झलक",
+  "डिझाइन नमुना"
+ ],
+ "Final finish varies by baker.": [
+  "अंतिम रूप अलग हो सकता है।",
+  "अंतिम स्वरूप बदलू शकते."
+ ],
+ "Close": [
+  "बंद करें",
+  "बंद करा"
+ ],
+ "Add one": [
+  "एक जोड़ें",
+  "एक जोडा"
+ ],
+ "Remove one": [
+  "एक घटाएँ",
+  "एक कमी करा"
+ ],
+ "Copy message": [
+  "संदेश कॉपी करें",
+  "संदेश कॉपी करा"
+ ],
+ "Copied": [
+  "कॉपी हो गया",
+  "कॉपी झाले"
+ ],
+ "Opening bakery…": [
+  "बेकरी खुल रही है…",
+  "बेकरी उघडत आहे…"
+ ],
+ "Hello": [
+  "नमस्ते",
+  "नमस्कार"
+ ],
+ "! Please check availability for:": [
+  "उपलब्धता बताएँ",
+  "उपलब्धता कळवा"
+ ],
+ "Please confirm the final price and slot.": [
+  "भाव और समय तय करें।",
+  "दर व वेळ ठरवा."
+ ],
+ "Both": [
+  "दोनों",
+  "दोन्ही"
+ ],
+ "Never": [
+  "कभी नहीं",
+  "कधीही नाही"
+ ],
+ "Live availability is temporarily unavailable. Refresh later to continue.": [
+  "बाद में फिर जाँचें।",
+  "नंतर पुन्हा तपासा."
+ ],
+ "Menu updated. Reload the page to review the new prices.": [
+  "नई कीमतों के लिए रिफ़्रेश करें।",
+  "नवीन किमतींसाठी रिफ्रेश करा."
+ ],
+ "That slot is no longer available. Choose a different time.": [
+  "दूसरा समय चुनें।",
+  "दुसरी वेळ निवडा."
+ ],
+ "Could not check availability. Check your connection and retry.": [
+  "इंटरनेट जाँचें।",
+  "इंटरनेट तपासा."
+ ],
+ "Export ready": [
+  "निर्यात तैयार",
+  "निर्यात तयार"
+ ],
+ "Saved": [
+  "सहेजा गया",
+  "जतन केले"
+ ],
+ "Restored · save to apply": [
+  "बहाल हुआ · सहेजें",
+  "पुन्हा मिळाले · जतन करा"
+ ],
+ "Palette": [
+  "रंग",
+  "रंग"
+ ],
+ "WhatsApp · 10 digits": [
+  "WhatsApp · 10 अंक",
+  "WhatsApp · 10 अंक"
+ ],
+ "Headline": [
+  "शीर्षक",
+  "शीर्षक"
+ ],
+ "Published URL (https)": [
+  "सार्वजनिक लिंक (https)",
+  "सार्वजनिक लिंक (https)"
+ ],
+ "Announcement": [
+  "घोषणा",
+  "घोषणा"
+ ],
+ "Order methods": [
+  "ऑर्डर के तरीके",
+  "ऑर्डरचे पर्याय"
+ ],
+ "Public pickup location": [
+  "पिकअप स्थान",
+  "पिकअप ठिकाण"
+ ],
+ "Blocked slots · YYYY-MM-DD HH:MM, …": [
+  "बंद समय · YYYY-MM-DD HH:MM",
+  "बंद वेळा · YYYY-MM-DD HH:MM"
+ ],
+ "Delivery fee": [
+  "डिलीवरी शुल्क",
+  "वितरण शुल्क"
+ ],
+ "Notice in hours": [
+  "कितने घंटे पहले",
+  "किती तास आधी"
+ ],
+ "Hours IST · HH:MM,HH:MM": [
+  "समय IST · HH:MM,HH:MM",
+  "वेळ IST · HH:MM,HH:MM"
+ ],
+ "Holidays · YYYY-MM-DD, …": [
+  "छुट्टियाँ · YYYY-MM-DD",
+  "सुट्ट्या · YYYY-MM-DD"
+ ],
+ "Orders per day": [
+  "हर दिन ऑर्डर",
+  "दररोज ऑर्डर"
+ ],
+ "Orders per time slot": [
+  "प्रति समय ऑर्डर",
+  "प्रत्येक वेळेतील ऑर्डर"
+ ],
+ "Recipes": [
+  "रेसिपी",
+  "पाककृती"
+ ],
+ "Eggless surcharge": [
+  "बिना अंडे का शुल्क",
+  "अंडेविरहित शुल्क"
+ ],
+ "Heart surcharge": [
+  "दिल आकार शुल्क",
+  "हृदय आकार शुल्क"
+ ],
+ "Special design surcharge": [
+  "विशेष डिज़ाइन शुल्क",
+  "विशेष डिझाइन शुल्क"
+ ],
+ "Flavours · comma separated": [
+  "स्वाद · अल्पविराम से अलग",
+  "चवी · स्वल्पविरामाने वेगळ्या"
+ ],
+ "Weights in kg · comma separated": [
+  "वज़न किलो में · अल्पविराम से अलग",
+  "वजन किलोमध्ये · स्वल्पविरामाने वेगळे"
+ ],
+ "Category": [
+  "श्रेणी",
+  "प्रकार"
+ ],
+ "Price": [
+  "कीमत",
+  "किंमत"
+ ],
+ "Auto": [
+  "स्वचालित",
+  "स्वयंचलित"
+ ],
+ "Selling unit": [
+  "बिक्री इकाई",
+  "विक्री एकक"
+ ],
+ "Cakes": [
+  "केक",
+  "केक"
+ ],
+ "Flour": [
+  "आटा",
+  "पीठ"
+ ],
+ "Unable to open. Please reload.": [
+  "फिर खोलें।",
+  "पुन्हा उघडा."
+ ],
+ "Could not reach the workspace. Refresh or try the other site.": [
+  "रिफ़्रेश करें या दूसरी साइट खोलें।",
+  "रिफ्रेश करा किंवा दुसरी साइट उघडा."
+ ],
+ "Connection interrupted. Check the saved result before trying again.": [
+  "संपर्क टूटा। दोहराने से पहले रिकॉर्ड जाँचें।",
+  "संपर्क तुटला. पुन्हा प्रयत्न करण्याआधी नोंद तपासा."
+ ],
+ "Could not reach the workspace. Refresh the page before signing in.": [
+  "साइन इन से पहले रिफ़्रेश करें।",
+  "प्रवेशापूर्वी रिफ्रेश करा."
+ ],
+ "Sign-out could not be confirmed. Please try again before leaving this device.": [
+  "साइन आउट की पुष्टि नहीं हुई। फिर कोशिश करें।",
+  "बाहेर पडल्याची खात्री नाही. पुन्हा प्रयत्न करा."
+ ],
+ "Order": [
+  "ऑर्डर",
+  "ऑर्डर"
+ ],
+ "Customer name": [
+  "ग्राहक का नाम",
+  "ग्राहकाचे नाव"
+ ],
+ "Ingredient": [
+  "सामग्री",
+  "साहित्य"
+ ],
+ "Expense": [
+  "खर्च",
+  "खर्च"
+ ],
+ "WhatsApp phone (optional)": [
+  "WhatsApp फ़ोन (वैकल्पिक)",
+  "WhatsApp फोन (ऐच्छिक)"
+ ],
+ "Main product": [
+  "मुख्य उत्पाद",
+  "मुख्य पदार्थ"
+ ],
+ "Unit": [
+  "इकाई",
+  "एकक"
+ ],
+ "Date": [
+  "तारीख",
+  "तारीख"
+ ],
+ "Quantity": [
+  "मात्रा",
+  "प्रमाण"
+ ],
+ "Amount": [
+  "रकम",
+  "रक्कम"
+ ],
+ "Alert at": [
+  "चेतावनी सीमा",
+  "सूचना मर्यादा"
+ ],
+ "Advance / paid": [
+  "अग्रिम या भुगतान",
+  "आगाऊ किंवा भरले"
+ ],
+ "Free": [
+  "मुफ़्त",
+  "मोफत"
+ ],
+ "UPI collection enabled. Verify each credit in your bank.": [
+  "UPI चालू है। बैंक में जमा जाँचें।",
+  "UPI सुरू आहे. बँकेत जमा तपासा."
+ ],
+ "New payment requests paused.": [
+  "भुगतान अनुरोध बंद हैं।",
+  "पेमेंट विनंती बंद आहे."
+ ],
+ "QR unavailable. Contact IcingDesk.": [
+  "QR उपलब्ध नहीं।",
+  "QR उपलब्ध नाही."
+ ],
+ "Code copied. Paste it into your password manager.": [
+  "कोड कॉपी हुआ। पासवर्ड मैनेजर में रखें।",
+  "कोड कॉपी झाला. पासवर्ड मॅनेजरमध्ये ठेवा."
+ ],
+ "Clipboard unavailable. Select the code above and copy it manually.": [
+  "कोड चुनकर कॉपी करें।",
+  "कोड निवडून कॉपी करा."
+ ],
+ "IcingDesk | Private account recovery": [
+  "IcingDesk · निजी रिकवरी",
+  "IcingDesk · खासगी पुनर्प्राप्ती"
+ ],
+ "Account ID:": [
+  "खाता आईडी",
+  "खाते आयडी"
+ ],
+ "One-time code:": [
+  "एक बार का कोड",
+  "एकदाच वापरायचा कोड"
+ ],
+ "Recover access:": [
+  "खाता वापस पाएँ",
+  "खाते पुन्हा मिळवा"
+ ],
+ "Keep this file private. A new code replaces the old one.": [
+  "फ़ाइल निजी रखें। नया कोड पुराने को बदलता है।",
+  "फाइल खासगी ठेवा. नवीन कोड जुन्याची जागा घेतो."
+ ],
+ "Download requested. Check your downloads and move the file somewhere private.": [
+  "डाउनलोड जाँचें। फ़ाइल निजी रखें।",
+  "डाउनलोड तपासा. फाइल खासगी ठेवा."
+ ],
+ "Menu approval": [
+  "मेन्यू मंज़ूरी",
+  "मेनू मंजुरी"
+ ],
+ "Change to": [
+  "बदलें",
+  "बदला"
+ ],
+ "Account deletion": [
+  "खाता हटाना",
+  "खाते हटवणे"
+ ],
+ "WhatsApp number": [
+  "WhatsApp नंबर",
+  "WhatsApp क्रमांक"
+ ],
+ "Available item": [
+  "उपलब्ध उत्पाद",
+  "उपलब्ध पदार्थ"
+ ],
+ "IcingDesk approval": [
+  "IcingDesk मंज़ूरी",
+  "IcingDesk मंजुरी"
+ ],
+ "Bakery order": [
+  "बेकरी ऑर्डर",
+  "बेकरी ऑर्डर"
+ ],
+ "Mon Tue Wed Thu Fri Sat Sun": [
+  "सोम मंगल बुध गुरु शुक्र शनि रवि",
+  "सोम मंगळ बुध गुरु शुक्र शनि रवि"
+ ],
+ "here is your order update from": [
+  "आपके ऑर्डर की जानकारी",
+  "तुमच्या ऑर्डरची माहिती"
+ ],
+ "Status ·": [
+  "स्थिति ·",
+  "स्थिती ·"
+ ],
+ "Total": [
+  "कुल",
+  "एकूण"
+ ],
+ "· Received": [
+  "· प्राप्त",
+  "· मिळाले"
+ ],
+ "· Balance": [
+  "· बकाया",
+  "· थकबाकी"
+ ],
+ "Check details": [
+  "विवरण जाँचें",
+  "तपशील तपासा"
+ ],
+ "please check the details for": [
+  "कृपया विवरण जाँचें",
+  "कृपया तपशील तपासा"
+ ],
+ "Estimated price": [
+  "अनुमानित कीमत",
+  "अंदाजे किंमत"
+ ],
+ "Request inspiration": [
+  "नमूना माँगें",
+  "नमुना मागा"
+ ],
+ "could you send a reference photo and the exact cake message for": [
+  "फ़ोटो और संदेश भेजें",
+  "फोटो व संदेश पाठवा"
+ ],
+ "? We’ll check the design and final price.": [
+  "। डिज़ाइन और कीमत जाँचेंगे।",
+  ". डिझाइन व किंमत तपासू."
+ ],
+ "Payment reminder": [
+  "भुगतान की याद",
+  "पेमेंट स्मरण"
+ ],
+ "the remaining balance for": [
+  "बाकी रकम",
+  "उर्वरित रक्कम"
+ ],
+ "Name the recipe and fill in each ingredient, price, pack size and amount used.": [
+  "रेसिपी का नाम, सामग्री, कीमत, पैक और मात्रा दें।",
+  "पाककृतीचे नाव, साहित्य, किंमत, पॅक व प्रमाण द्या."
+ ],
+ "That name is already saved. Choose it in Saved recipes to update it.": [
+  "नाम पहले से है।",
+  "नाव आधीच आहे."
+ ],
+ "Recipe removed.": [
+  "रेसिपी हटाई।",
+  "पाककृती हटवली."
+ ],
+ "Price increase ·": [
+  "कीमत बढ़ी ·",
+  "किंमत वाढली ·"
+ ],
+ "Recipe saved.": [
+  "रेसिपी सहेजी।",
+  "पाककृती जतन केली."
+ ],
+ "Pack price (₹)": [
+  "पैक कीमत (₹)",
+  "पॅक किंमत (₹)"
+ ],
+ "Pack size": [
+  "पैक का आकार",
+  "पॅकचा आकार"
+ ],
+ "Amount used": [
+  "इस्तेमाल की मात्रा",
+  "वापराचे प्रमाण"
+ ],
+ "One small menu update each month": [
+  "हर माह छोटा बदलाव",
+  "दर महिन्याला छोटा बदल"
+ ],
+ "Keep existing listings current": [
+  "उत्पाद अपडेट",
+  "पदार्थ अद्ययावत"
+ ],
+ "Manual renewal": [
+  "खुद नवीनीकरण",
+  "स्वतः नूतनीकरण"
+ ],
+ "Menu update support": [
+  "मेन्यू अपडेट सहायता",
+  "मेनू बदलासाठी मदत"
+ ],
+ "Order tracker setup": [
+  "ऑर्डर ट्रैकर सेटअप",
+  "ऑर्डर ट्रॅकर मांडणी"
+ ],
+ "Help with balances and advances": [
+  "अग्रिम और बकाए में मदद",
+  "आगाऊ व थकबाकीसाठी मदत"
+ ],
+ "Menu and ledger support": [
+  "मेन्यू और बही सहायता",
+  "मेनू व खातेवही मदत"
+ ],
+ "Monthly reporting assistance": [
+  "मासिक रिपोर्ट में मदद",
+  "मासिक अहवालासाठी मदत"
+ ],
+ "A review of your direct orders": [
+  "सीधे ऑर्डर की समीक्षा",
+  "थेट ऑर्डरचा आढावा"
+ ],
+ "Up to 5 listings": [
+  "5 तक उत्पाद",
+  "5 पर्यंत पदार्थ"
+ ],
+ "WhatsApp enquiry builder": [
+  "WhatsApp पूछताछ",
+  "WhatsApp चौकशी"
+ ],
+ "A QR code for your counter": [
+  "काउंटर QR",
+  "काउंटर QR"
+ ],
+ "Up to 15 listings": [
+  "15 तक उत्पाद",
+  "15 पर्यंत पदार्थ"
+ ],
+ "Your photos, logo and palette": [
+  "आपकी फ़ोटो, लोगो और रंग",
+  "तुमचे फोटो, लोगो व रंग"
+ ],
+ "Delivery fees by PIN code": [
+  "पिन कोड के अनुसार शुल्क",
+  "पिनकोडनुसार शुल्क"
+ ],
+ "Up to 30 listings": [
+  "30 तक उत्पाद",
+  "30 पर्यंत पदार्थ"
+ ],
+ "Your branded menu and QR": [
+  "आपका मेन्यू और QR",
+  "तुमचा मेनू व QR"
+ ],
+ "Help me choose": [
+  "चुनने में मदद",
+  "निवडीसाठी मदत"
+ ],
+ "Occasional menu edits": [
+  "छोटे मेन्यू बदलाव",
+  "छोटे मेनू बदल"
+ ],
+ "Send a small price, flavour or availability change each month. Choose this if you already handle your own orders.": [
+  "महीने में कीमत, स्वाद या उपलब्धता का एक बदलाव भेजें। ऑर्डर खुद सँभालें।",
+  "दर महिन्याला किंमत, चव किंवा उपलब्धतेत एक बदल पाठवा. ऑर्डर स्वतः सांभाळा."
+ ],
+ "Keeping track of deposits": [
+  "अग्रिम का हिसाब",
+  "आगाऊ रकमेचा हिशेब"
+ ],
+ "Get help setting up an order tracker and recording advances and outstanding balances. You still confirm payments yourself.": [
+  "ऑर्डर, अग्रिम और बकाया दर्ज करने में मदद। भुगतान खुद जाँचें।",
+  "ऑर्डर, आगाऊ व थकबाकी नोंदवण्यास मदत. पेमेंट स्वतः तपासा."
+ ],
+ "Reviewing monthly sales": [
+  "मासिक बिक्री समीक्षा",
+  "मासिक विक्री आढावा"
+ ],
+ "Review direct orders and your ledger with reporting assistance. Bring your order history and recorded expenses.": [
+  "ऑर्डर और खर्च के साथ बही और बिक्री की समीक्षा करें।",
+  "ऑर्डर व खर्चासह खातेवही आणि विक्रीचा आढावा घ्या."
+ ],
+ "A small launch menu": [
+  "छोटा शुरुआती मेन्यू",
+  "छोटा आरंभीचा मेनू"
+ ],
+ "Send up to five items with prices and your WhatsApp number. Share the menu QR at your counter or in a delivery box.": [
+  "पाँच उत्पादों की कीमत और WhatsApp नंबर भेजें। QR काउंटर या डिब्बे पर रखें।",
+  "पाच पदार्थांच्या किमती आणि WhatsApp क्रमांक पाठवा. QR काउंटरवर किंवा डब्यावर ठेवा."
+ ],
+ "A branded menu with local delivery": [
+  "स्थानीय डिलीवरी और ब्रांडिंग",
+  "स्थानिक वितरण व ब्रँडिंग"
+ ],
+ "Send up to 15 listings, photos, your logo and a list of delivery PIN codes with fees. Customers can check their area before enquiring on WhatsApp.": [
+  "15 तक उत्पाद, फ़ोटो, लोगो, पिन कोड और शुल्क भेजें। ग्राहक अपना क्षेत्र जाँच सकेंगे।",
+  "15 पर्यंत पदार्थ, फोटो, लोगो, पिनकोड व शुल्क पाठवा. ग्राहक क्षेत्र तपासू शकतील."
+ ],
+ "A larger catalogue and guided setup": [
+  "बड़ा मेन्यू और प्रशिक्षण",
+  "मोठा मेनू व प्रशिक्षण"
+ ],
+ "Prepare up to 30 items, your photos and brand details. Learn how to use the finished menu in a guided handover.": [
+  "30 उत्पाद तक, फ़ोटो और ब्रांड विवरण तैयार रखें। मेन्यू चलाना सीखें।",
+  "30 पर्यंत पदार्थ, फोटो व ब्रँड तपशील तयार ठेवा. मेनू वापरायला शिका."
+ ],
+ "Enquiry submission failed": [
+  "पूछताछ नहीं भेजी गई",
+  "चौकशी पाठवली नाही"
+ ],
+ "Can customers book a slot themselves?": [
+  "क्या ग्राहक समय खुद बुक कर सकते हैं?",
+  "ग्राहक स्वतः वेळ ठरवू शकतात का?"
+ ],
+ "They request a time. You decide whether to confirm. Connected menus can hide full dates based on confirmed bookings. For a standalone menu, update closed dates and export again.": [
+  "वे अनुरोध करते हैं, पुष्टि आप करते हैं। लाइव मेन्यू भरे दिन छिपा सकता है। अलग फ़ाइल में छुट्टियाँ बदलकर फिर निर्यात करें।",
+  "ग्राहक विनंती करतात, पुष्टी तुम्ही करता. थेट मेनू भरलेले दिवस लपवू शकतो. स्वतंत्र फाइलमध्ये सुट्ट्या बदलून पुन्हा निर्यात करा."
+ ],
+ "Does the app read my WhatsApp?": [
+  "क्या ऐप मेरा WhatsApp पढ़ता है?",
+  "ॲप माझे WhatsApp वाचते का?"
+ ],
+ "No. Customers review the message and send it themselves. If you use the owner workspace, paste the message to create a draft. Check the amount and availability before saving.": [
+  "नहीं। ग्राहक खुद संदेश भेजते हैं। ड्राफ़्ट के लिए पेस्ट करें। कीमत और उपलब्धता जाँचें।",
+  "नाही. ग्राहक स्वतः संदेश पाठवतात. मसुद्यासाठी पेस्ट करा. किंमत व उपलब्धता तपासा."
+ ],
+ "Can I keep my website?": [
+  "क्या वेबसाइट मेरे पास रहेगी?",
+  "वेबसाइट माझ्याकडे राहील का?"
+ ],
+ "Yes. One-time packages include the website files. Publish them on your own host. WhatsApp and fresh availability require connectivity.": [
+  "हाँ। एक बार वाले पैकेज की फ़ाइल खुद होस्ट करें। WhatsApp और समय जाँचने के लिए इंटरनेट चाहिए।",
+  "हो. एकदाच्या पॅकेजची फाइल स्वतः होस्ट करा. WhatsApp व वेळ तपासण्यासाठी इंटरनेट लागते."
+ ],
+ "Who handles payments?": [
+  "भुगतान कौन लेता है?",
+  "पेमेंट कोण घेते?"
+ ],
+ "Customers pay the bakery directly. IcingDesk membership is separate. Membership collections are paused during the beta. A request for a plan change never triggers a debit.": [
+  "ग्राहक सीधे बेकरी को देते हैं। IcingDesk सदस्यता भुगतान बंद है। योजना अनुरोध से पैसे नहीं कटते।",
+  "ग्राहक थेट बेकरीला देतात. IcingDesk सदस्यत्व पेमेंट बंद आहे. योजना विनंतीने पैसे कापले जात नाहीत."
+ ],
+ "Request saved in the admin inbox.": [
+  "अनुरोध सहेजा गया।",
+  "विनंती जतन केली."
+ ],
+ "Check PIN code": [
+  "पिन कोड जाँचें",
+  "पिनकोड तपासा"
+ ],
+ "Select the text above to copy.": [
+  "ऊपर का टेक्स्ट चुनें।",
+  "वरचा मजकूर निवडा."
+ ],
+ "Signature": [
+  "सिग्नेचर",
+  "सिग्नेचर"
+ ],
+ "I can offer": [
+  "उपलब्ध विकल्प",
+  "उपलब्ध पर्याय"
+ ],
+ "My closest option is": [
+  "सबसे नज़दीकी विकल्प",
+  "जवळचा पर्याय"
+ ],
+ "Customer budget (₹)": [
+  "ग्राहक बजट (₹)",
+  "ग्राहक बजेट (₹)"
+ ],
+ "Target margin (%)": [
+  "लक्षित मार्जिन (%)",
+  "लक्षित मार्जिन (%)"
+ ],
+ "Sample base cost (₹)": [
+  "नमूना लागत (₹)",
+  "नमुना खर्च (₹)"
+ ],
+ "No tracked shortages": [
+  "कोई कमी दर्ज नहीं",
+  "तूट नोंदलेली नाही"
+ ],
+ "Daily limits saved.": [
+  "सीमा सहेजी।",
+  "मर्यादा जतन केली."
+ ],
+ "Quotes": [
+  "भाव",
+  "दरपत्रके"
+ ],
+ "Kitchen": [
+  "रसोई",
+  "स्वयंपाकघर"
+ ],
+ "Growth": [
+  "विकास",
+  "वाढ"
+ ],
+ "Reply must match APPROVE": [
+  "जवाब में APPROVE लिखें",
+  "उत्तरात APPROVE लिहा"
+ ],
+ "Saved.": [
+  "सहेजा।",
+  "जतन केले."
+ ],
+ "Hi": [
+  "नमस्ते",
+  "नमस्कार"
+ ],
+ "! Planning a cake for your": [
+  "केक की योजना है?",
+  "केक हवा आहे का?"
+ ],
+ "? We’d love to help.": [
+  "हम मदद कर सकते हैं।",
+  "आम्ही मदत करू शकतो."
+ ],
+ "Order cutoff must be on or before the handover.": [
+  "अंतिम तारीख सुपुर्दगी के बाद नहीं हो सकती।",
+  "अंतिम तारीख वितरणानंतर नसावी."
+ ],
+ "· Order by": [
+  "· ऑर्डर करें",
+  "· ऑर्डर करा"
+ ],
+ "Light": [
+  "हल्का मोड",
+  "फिकट मोड"
+ ],
+ "Dark": [
+  "डार्क मोड",
+  "गडद मोड"
+ ],
+ "Share the link instead.": [
+  "लिंक भेजें।",
+  "लिंक पाठवा."
+ ],
+ "Select the link and copy it manually.": [
+  "लिंक चुनकर कॉपी करें।",
+  "लिंक निवडून कॉपी करा."
+ ],
+ "Festival specials": [
+  "त्योहार विशेष",
+  "सण विशेष"
+ ],
+ "Pre-order your favourites": [
+  "आज ही बुक करें",
+  "आजच बुक करा"
+ ],
+ "Unable to create menu QR.": [
+  "QR नहीं बना।",
+  "QR तयार झाला नाही."
+ ],
+ "Choose another photo.": [
+  "दूसरी फ़ोटो चुनें।",
+  "दुसरा फोटो निवडा."
+ ],
+ "Use a locally uploaded photo.": [
+  "अपलोड की फ़ोटो चुनें।",
+  "अपलोड केलेला फोटो निवडा."
+ ],
+ "· Cake options": [
+  "· केक विकल्प",
+  "· केक पर्याय"
+ ],
+ "· Above budget by": [
+  "· बजट से अधिक",
+  "· बजेटपेक्षा जास्त"
+ ],
+ "Please choose a design. Final availability and booking require confirmation.": [
+  "डिज़ाइन चुनें। उपलब्धता और बुकिंग की पुष्टि ज़रूरी है।",
+  "डिझाइन निवडा. उपलब्धता व बुकिंगची पुष्टी आवश्यक आहे."
+ ],
+ "Classic buttercream · Celebration with topper · Signature with fresh flowers": [
+  "क्लासिक बटरक्रीम · सेलिब्रेशन टॉपर · सिग्नेचर ताज़े फूल",
+  "क्लासिक बटरक्रीम · सेलिब्रेशन टॉपर · सिग्नेचर ताजी फुले"
+ ],
+ "Customer": [
+  "ग्राहक",
+  "ग्राहक"
+ ],
+ "Phone": [
+  "फ़ोन",
+  "फोन"
+ ],
+ "Requested time": [
+  "माँगा गया समय",
+  "मागितलेली वेळ"
+ ],
+ "Budget (₹)": [
+  "बजट (₹)",
+  "बजेट (₹)"
+ ],
+ "Cake brief": [
+  "केक का विवरण",
+  "केकचा तपशील"
+ ],
+ "Base cost (₹)": [
+  "मूल लागत (₹)",
+  "मूळ खर्च (₹)"
+ ],
+ "Delivery and extras (₹)": [
+  "डिलीवरी और अन्य खर्च (₹)",
+  "वितरण व इतर खर्च (₹)"
+ ],
+ "Margin (%)": [
+  "मार्जिन (%)",
+  "मार्जिन (%)"
+ ],
+ "Celebration upgrade (₹)": [
+  "सेलिब्रेशन अतिरिक्त (₹)",
+  "सेलिब्रेशन जादा (₹)"
+ ],
+ "Signature upgrade (₹)": [
+  "सिग्नेचर अतिरिक्त (₹)",
+  "सिग्नेचर जादा (₹)"
+ ],
+ "Monthly report ·": [
+  "मासिक रिपोर्ट ·",
+  "मासिक अहवाल ·"
+ ],
+ "Delivered orders ·": [
+  "पूरे ऑर्डर ·",
+  "पूर्ण ऑर्डर ·"
+ ],
+ "Sales ·": [
+  "बिक्री ·",
+  "विक्री ·"
+ ],
+ "Unpaid on deliveries ·": [
+  "डिलीवरी बकाया ·",
+  "वितरण थकबाकी ·"
+ ],
+ "Expenses logged ·": [
+  "दर्ज खर्च ·",
+  "नोंदवलेला खर्च ·"
+ ],
+ "Profit on": [
+  "लाभ",
+  "नफा"
+ ],
+ "costed orders ·": [
+  "लागत वाले ऑर्डर ·",
+  "खर्चासह ऑर्डर ·"
+ ],
+ "Missing costs ·": [
+  "लागत बाकी ·",
+  "खर्च बाकी ·"
+ ],
+ "Below 20% margin ·": [
+  "20% से कम मार्जिन ·",
+  "20% पेक्षा कमी मार्जिन ·"
+ ],
+ "Expenses shown separately to avoid double-counting.": [
+  "दोहरी गिनती से बचने के लिए खर्च अलग हैं।",
+  "दुहेरी मोजणी टाळण्यासाठी खर्च वेगळे आहेत."
+ ],
+ "Current alerts · all dates Past handover with a balance ·": [
+  "सभी तारीखें · पुराना बकाया ·",
+  "सर्व तारखा · जुनी थकबाकी ·"
+ ],
+ "Low stock items ·": [
+  "कम स्टॉक ·",
+  "कमी साठा ·"
+ ],
+ "Missing costs": [
+  "लागत बाकी",
+  "खर्च बाकी"
+ ],
+ "Below 20% margin": [
+  "20% से कम मार्जिन",
+  "20% पेक्षा कमी मार्जिन"
+ ],
+ "Overdue · all dates": [
+  "पुराना बकाया · सभी तारीखें",
+  "थकबाकी · सर्व तारखा"
+ ],
+ "Low stock · now": [
+  "कम स्टॉक · अभी",
+  "कमी साठा · आता"
+ ],
+ "Date,Sales INR,Received INR,Cost INR,Gross profit INR": [
+  "तारीख,बिक्री INR,प्राप्त INR,लागत INR,लाभ INR",
+  "तारीख,विक्री INR,मिळाले INR,खर्च INR,नफा INR"
+ ],
+ "Submitted for review": [
+  "समीक्षा के लिए भेजा",
+  "तपासणीसाठी पाठवले"
+ ],
+ "Removed": [
+  "हटाया",
+  "हटवले"
+ ],
+ "Name your bakery": [
+  "बेकरी का नाम दें",
+  "बेकरीला नाव द्या"
+ ],
+ "Try a name and colour palette with the sample menu.": [
+  "नमूने में नाम और रंग आज़माएँ।",
+  "नमुन्यात नाव व रंग पहा."
+ ],
+ "Try an order": [
+  "ऑर्डर आज़माएँ",
+  "ऑर्डर वापरून पहा"
+ ],
+ "Open the dashboard and explore a sample booking. Try Chat & quotes to turn a conversation into an enquiry.": [
+  "डैशबोर्ड में नमूना बुकिंग देखें। चैट से पूछताछ बनाएँ।",
+  "डॅशबोर्डमध्ये नमुना बुकिंग पहा. चॅटमधून चौकशी बनवा."
+ ],
+ "Plan the bake": [
+  "काम की योजना",
+  "कामाचे नियोजन"
+ ],
+ "Open Studio → Kitchen to check batches and ingredient needs.": [
+  "स्टूडियो में रसोई खोलकर बैच और सामग्री देखें।",
+  "स्टुडिओमध्ये स्वयंपाकघर उघडून बॅच व साहित्य पहा."
+ ],
+ "Check the numbers": [
+  "आँकड़े जाँचें",
+  "आकडे तपासा"
+ ],
+ "Use Health & reports to review sales, outstanding balances and margins.": [
+  "रिपोर्ट में बिक्री, बकाया और लाभ देखें।",
+  "अहवालात विक्री, थकबाकी व नफा पहा."
+ ],
+ "Saturday orders": [
+  "शनिवार के ऑर्डर",
+  "शनिवारच्या ऑर्डर"
+ ],
+ "This month": [
+  "इस महीने",
+  "या महिन्यात"
+ ],
+ "Need 300 g of flour": [
+  "300 ग्राम आटा चाहिए",
+  "300 ग्रॅम पीठ हवे"
+ ],
+ "500 g in stock · Covered": [
+  "500 ग्राम · पर्याप्त",
+  "500 ग्रॅम · पुरेसे"
+ ],
+ "Delivered sales · ₹1,200": [
+  "बिक्री · ₹1,200",
+  "विक्री · ₹1,200"
+ ],
+ "Recipe cost · ₹444": [
+  "लागत · ₹444",
+  "खर्च · ₹444"
+ ],
+ "Estimated profit · ₹756": [
+  "अनुमानित लाभ · ₹756",
+  "अंदाजे नफा · ₹756"
+ ],
+ "Free workspace": [
+  "मुफ़्त कार्यक्षेत्र",
+  "मोफत कार्यक्षेत्र"
+ ],
+ "Manage orders, costs and stock yourself. Publish eight items after approval.": [
+  "ऑर्डर, लागत और स्टॉक सँभालें। मंज़ूरी के बाद आठ उत्पाद दिखाएँ।",
+  "ऑर्डर, खर्च व साठा सांभाळा. मंजुरीनंतर आठ पदार्थ दाखवा."
+ ],
+ "One-time design": [
+  "एक बार डिज़ाइन",
+  "एकदाच डिझाइन"
+ ],
+ "We prepare a menu file for you. Hosting is separate. Workspace limits stay the same.": [
+  "हम मेन्यू फ़ाइल बनाएँगे। होस्टिंग अलग है। सीमा नहीं बदलेगी।",
+  "आम्ही मेनू फाइल बनवू. होस्टिंग वेगळे. मर्यादा बदलणार नाही."
+ ],
+ "Monthly help": [
+  "मासिक सहायता",
+  "मासिक मदत"
+ ],
+ "Get ongoing assistance at the level you choose. Confirm scope and renewal by enquiry.": [
+  "चुनी सेवा में मदद लें। काम और नवीनीकरण की पुष्टि करें।",
+  "निवडलेल्या सेवेसाठी मदत घ्या. काम व नूतनीकरणाची खात्री करा."
+ ],
+ "Booking limits must be whole numbers from 0 to 999.": [
+  "बुकिंग सीमा 0 से 999 का पूर्णांक हो।",
+  "बुकिंग मर्यादा 0 ते 999 पूर्णांक असावी."
+ ],
+ "Use up to 50 delivery zones.": [
+  "50 तक क्षेत्र रखें।",
+  "50 पर्यंत क्षेत्रे ठेवा."
+ ],
+ "Each zone needs a name, a fee and at least one six-digit PIN.": [
+  "क्षेत्र का नाम, शुल्क और छह अंक का पिन दें।",
+  "क्षेत्राचे नाव, शुल्क व सहा अंकी पिन द्या."
+ ],
+ "Check the six-digit PIN in": [
+  "पिन जाँचें",
+  "पिन तपासा"
+ ],
+ "PIN": [
+  "पिन",
+  "पिन"
+ ],
+ "appears more than once. Assign it to a single zone.": [
+  "दोहराया है। एक क्षेत्र चुनें।",
+  "दुबार आहे. एक क्षेत्र निवडा."
+ ],
+ "Booking limit reached for": [
+  "बुकिंग सीमा पूरी",
+  "बुकिंग मर्यादा पूर्ण"
+ ],
+ "Choose the booking time to check the slot limit.": [
+  "समय चुनें।",
+  "वेळ निवडा."
+ ],
+ "Paste one complete IcingDesk enquiry including its date, name and estimate.": [
+  "पूरी पूछताछ, तारीख, नाम और अनुमान पेस्ट करें।",
+  "पूर्ण चौकशी, तारीख, नाव व अंदाज पेस्ट करा."
+ ],
+ "Paste only one enquiry.": [
+  "एक ही पूछताछ दें।",
+  "एकच चौकशी द्या."
+ ],
+ "Check the customer, item, time and rupee total before importing.": [
+  "ग्राहक, उत्पाद, समय और रकम जाँचें।",
+  "ग्राहक, पदार्थ, वेळ व रक्कम तपासा."
+ ],
+ "This enquiry is too long. Split it into separate orders.": [
+  "पूछताछ लंबी है। अलग ऑर्डर बनाएँ।",
+  "चौकशी मोठी आहे. वेगळ्या ऑर्डर करा."
+ ],
+ "Already imported. Find this enquiry in Orders.": [
+  "पहले से दर्ज है। ऑर्डर देखें।",
+  "आधीच नोंद आहे. ऑर्डर पहा."
+ ],
+ "Use a valid cost and margin below 100%.": [
+  "लागत जाँचें। मार्जिन 100% से कम रखें।",
+  "खर्च तपासा. मार्जिन 100% पेक्षा कमी ठेवा."
+ ],
+ "Changed elsewhere. Reload before editing.": [
+  "कहीं और बदलाव हुआ। फिर खोलें।",
+  "इतरत्र बदल झाला. पुन्हा उघडा."
+ ],
+ "Workspace storage full. Back up and reduce photos or archive old records.": [
+  "जगह भर गई। बैकअप लें और फ़ोटो छोटी करें।",
+  "जागा भरली. बॅकअप घ्या व फोटो लहान करा."
+ ],
+ "This bakery ID is taken. Try another one.": [
+  "यह आईडी पहले से है। दूसरी चुनें।",
+  "आयडी आधीच आहे. दुसरा निवडा."
+ ],
+ "Please wait a minute before trying again.": [
+  "एक मिनट बाद फिर कोशिश करें।",
+  "एका मिनिटाने पुन्हा प्रयत्न करा."
+ ],
+ "Try again shortly.": [
+  "थोड़ी देर बाद कोशिश करें।",
+  "थोड्या वेळाने प्रयत्न करा."
+ ],
+ "Use the production site.": [
+  "लाइव साइट खोलें।",
+  "थेट साइट उघडा."
+ ],
+ "Unsupported request.": [
+  "अमान्य अनुरोध।",
+  "अवैध विनंती."
+ ],
+ "Origin rejected.": [
+  "साइट मान्य नहीं।",
+  "साइट मान्य नाही."
+ ],
+ "Please reduce the image sizes.": [
+  "फ़ोटो छोटी करें।",
+  "फोटो लहान करा."
+ ],
+ "Membership payments are paused.": [
+  "सदस्यता भुगतान बंद है।",
+  "सदस्यत्व पेमेंट बंद आहे."
+ ],
+ "Invalid JSON.": [
+  "अमान्य JSON",
+  "अवैध JSON"
+ ],
+ "Tracking unavailable. Ask the bakery for a fresh link.": [
+  "ट्रैकिंग बंद है। नया लिंक माँगें।",
+  "ट्रॅकिंग बंद आहे. नवीन लिंक मागा."
+ ],
+ "Feedback is closed.": [
+  "प्रतिक्रिया बंद है।",
+  "अभिप्राय बंद आहे."
+ ],
+ "Check rating and feedback.": [
+  "रेटिंग और राय जाँचें।",
+  "गुण व अभिप्राय तपासा."
+ ],
+ "Enter a city and accept the privacy notice.": [
+  "शहर भरें और गोपनीयता शर्तें स्वीकारें।",
+  "शहर द्या व गोपनीयतेच्या अटी स्वीकारा."
+ ],
+ "Invalid recovery details.": [
+  "रिकवरी विवरण गलत है।",
+  "पुनर्प्राप्ती तपशील चुकीचा आहे."
+ ],
+ "Check your account ID and password.": [
+  "आईडी और पासवर्ड जाँचें।",
+  "आयडी व पासवर्ड तपासा."
+ ],
+ "Invalid login or inactive account.": [
+  "गलत जानकारी या निष्क्रिय खाता।",
+  "चुकीची माहिती किंवा निष्क्रिय खाते."
+ ],
+ "Please sign in again.": [
+  "फिर साइन इन करें।",
+  "पुन्हा प्रवेश करा."
+ ],
+ "Check your current password and choose a different one.": [
+  "मौजूदा पासवर्ड जाँचें और नया चुनें।",
+  "सध्याचा पासवर्ड तपासा व नवीन निवडा."
+ ],
+ "No request pending.": [
+  "अनुरोध बाकी नहीं।",
+  "विनंती बाकी नाही."
+ ],
+ "Review already requested.": [
+  "समीक्षा पहले से माँगी है।",
+  "तपासणी आधीच मागितली आहे."
+ ],
+ "Check the phone and available items first.": [
+  "फ़ोन और उत्पाद जाँचें।",
+  "फोन व पदार्थ तपासा."
+ ],
+ "Choose a different plan.": [
+  "दूसरी योजना चुनें।",
+  "दुसरी योजना निवडा."
+ ],
+ "Unpublish first and confirm your current password.": [
+  "पहले प्रकाशन रोकें और पासवर्ड दें।",
+  "आधी प्रकाशन थांबवा व पासवर्ड द्या."
+ ],
+ "Sharing permission missing": [
+  "अनुमति नहीं",
+  "परवानगी नाही"
+ ],
+ "Publish your bakery and approve sharing first.": [
+  "पहले प्रकाशित करें और अनुमति दें।",
+  "आधी प्रकाशित करा व परवानगी द्या."
+ ],
+ "Workspace nearly full. Export a backup, then reduce photos or archive older records.": [
+  "जगह कम है। बैकअप लेकर फ़ोटो छोटी करें।",
+  "जागा कमी आहे. बॅकअप घेऊन फोटो लहान करा."
+ ],
+ "Free menus support eight available items. Mark extra items unavailable.": [
+  "मुफ़्त मेन्यू में आठ उत्पाद रखें।",
+  "मोफत मेनूत आठ पदार्थ ठेवा."
+ ],
+ "Withdraw the deletion request before publishing.": [
+  "पहले हटाने का अनुरोध वापस लें।",
+  "आधी हटवण्याची विनंती मागे घ्या."
+ ],
+ "Publishing requires approval from IcingDesk.": [
+  "IcingDesk की मंज़ूरी चाहिए।",
+  "IcingDesk ची मंजुरी हवी."
+ ],
+ "Your plan has expired. Arrange renewal before publishing.": [
+  "प्रकाशन से पहले नवीनीकरण करें।",
+  "प्रकाशनापूर्वी नूतनीकरण करा."
+ ],
+ "Add an available item and a WhatsApp number in Store first.": [
+  "दुकान में एक उपलब्ध उत्पाद और WhatsApp नंबर जोड़ें।",
+  "दुकानात एक उपलब्ध पदार्थ व WhatsApp क्रमांक जोडा."
+ ],
+ "Finish the open UPI request first.": [
+  "पहले UPI अनुरोध पूरा करें।",
+  "आधी UPI विनंती पूर्ण करा."
+ ],
+ "Admin access required.": [
+  "प्रशासक की अनुमति चाहिए।",
+  "प्रशासकाची परवानगी हवी."
+ ],
+ "Review the current submission first.": [
+  "पहले मौजूदा अनुरोध जाँचें।",
+  "आधी सध्याची विनंती तपासा."
+ ],
+ "Remove a feature first. Four places available.": [
+  "चार जगह हैं। पहले एक हटाएँ।",
+  "चार जागा आहेत. आधी एक काढा."
+ ],
+ "Check the bakery ID.": [
+  "बेकरी आईडी जाँचें।",
+  "बेकरी आयडी तपासा."
+ ],
+ "Unknown bakery.": [
+  "बेकरी नहीं मिली।",
+  "बेकरी सापडली नाही."
+ ],
+ "Resolve the open UPI payment before changing billing.": [
+  "पहले लंबित UPI भुगतान जाँचें।",
+  "आधी प्रलंबित UPI पेमेंट तपासा."
+ ],
+ "Unknown action.": [
+  "अज्ञात कार्रवाई।",
+  "अज्ञात कृती."
+ ],
+ "IcingDesk workspace request failed": [
+  "अनुरोध विफल।",
+  "विनंती अयशस्वी."
+ ],
+ "Could not finish that request. Please retry.": [
+  "फिर कोशिश करें।",
+  "पुन्हा प्रयत्न करा."
+ ],
+ "Please check the details.": [
+  "विवरण जाँचें।",
+  "तपशील तपासा."
+ ],
+ "Use 12–128 password characters.": [
+  "पासवर्ड में 12–128 अक्षर रखें।",
+  "पासवर्डमध्ये 12–128 अक्षरे ठेवा."
+ ],
+ "Choose an available ID using 3–40 lowercase letters, numbers or hyphens. Start with a letter.": [
+  "अंग्रेज़ी अक्षर से शुरू करें। 3–40 छोटे अक्षर, अंक या हाइफ़न रखें।",
+  "इंग्रजी अक्षराने सुरू करा. 3–40 लहान अक्षरे, अंक किंवा हायफन वापरा."
+ ],
+ "Check the bakery name and city.": [
+  "बेकरी का नाम और शहर जाँचें।",
+  "बेकरीचे नाव व शहर तपासा."
+ ],
+ "Fresh from our kitchen": [
+  "ताज़ा बेक किया",
+  "ताजे बेक केलेले"
+ ],
+ "Made to order. Contact us for custom requests.": [
+  "पसंद के लिए संपर्क करें।",
+  "आवडीसाठी संपर्क करा."
+ ],
+ "This bakery is not taking enquiries.": [
+  "पूछताछ बंद है।",
+  "चौकशी बंद आहे."
+ ],
+ "Check prices, fields and images.": [
+  "कीमत और फ़ोटो जाँचें।",
+  "किंमत व फोटो तपासा."
+ ],
+ "Use a smaller photo uploaded through the store editor.": [
+  "छोटी फ़ोटो अपलोड करें।",
+  "लहान फोटो अपलोड करा."
+ ],
+ "Previous payments are read only.": [
+  "पुराने भुगतान नहीं बदल सकते।",
+  "जुने पेमेंट बदलता येत नाही."
+ ],
+ "Subscription billing controls the plan and expiry.": [
+  "योजना और अवधि सदस्यता से तय हैं।",
+  "योजना व मुदत सदस्यत्वानुसार आहेत."
+ ],
+ "Check your orders and amounts.": [
+  "ऑर्डर और रकम जाँचें।",
+  "ऑर्डर व रक्कम तपासा."
+ ],
+ "Duplicate enquiry reference.": [
+  "दोहरी पूछताछ।",
+  "दुबार चौकशी."
+ ],
+ "Stock management is disabled.": [
+  "स्टॉक प्रबंधन बंद है।",
+  "साठा व्यवस्थापन बंद आहे."
+ ],
+ "Each tracking link must be unique.": [
+  "अलग ट्रैकिंग लिंक चाहिए।",
+  "वेगळी ट्रॅकिंग लिंक हवी."
+ ],
+ "Free menus can display eight items. Mark extra items unavailable or unpublish first.": [
+  "मुफ़्त मेन्यू में आठ उत्पाद रखें या प्रकाशन रोकें।",
+  "मोफत मेनूत आठ पदार्थ ठेवा किंवा प्रकाशन थांबवा."
+ ],
+ "10 am · Delivered · ₹1,200": [
+  "सुबह 10 · पूरा · ₹1,200",
+  "सकाळी 10 · पूर्ण · ₹1,200"
+ ],
+ "4 pm · Confirmed · ₹500 advance": [
+  "शाम 4 · पुष्टि · ₹500 अग्रिम",
+  "सायं. 4 · पुष्टी · ₹500 आगाऊ"
+ ],
+ "6 pm · Enquiry · ₹1,200": [
+  "शाम 6 · पूछताछ · ₹1,200",
+  "सायं. 6 · चौकशी · ₹1,200"
+ ],
+ "1 batch · 60 minutes": [
+  "1 बैच · 60 मिनट",
+  "1 बॅच · 60 मिनिटे"
+ ],
+ "Sample celebration cake": [
+  "नमूना उत्सव केक",
+  "नमुना समारंभ केक"
+ ],
+ "· Quote": [
+  "· भाव",
+  "· दरपत्रक"
+ ],
+ "Reply APPROVE": [
+  "जवाब दें APPROVE",
+  "उत्तर द्या APPROVE"
+ ],
+ "to accept these details. Booking and payment are separate.": [
+  "विवरण स्वीकार करने के लिए। बुकिंग और भुगतान अलग हैं।",
+  "तपशील मान्य करण्यासाठी. बुकिंग व पेमेंट वेगळे आहेत."
+ ],
+ "for": [
+  "के लिए",
+  "साठी"
+ ],
+ "For": [
+  "तारीख",
+  "तारीख"
+ ],
+ "/hour": [
+  " प्रति घंटा",
+  " प्रति तास"
+ ],
+ "is": [
+  "है",
+  "आहे"
+ ],
+ ". We will confirm availability separately.": [
+  "। उपलब्धता अलग से बताएँगे।",
+  ". उपलब्धता वेगळी कळवू."
+ ],
+ ". If you have already paid, please let us know. Thank you,": [
+  "। भुगतान कर चुके हैं तो बताएँ। धन्यवाद,",
+  ". पैसे भरले असल्यास कळवा. धन्यवाद,"
+ ],
+ ". Please confirm the design, date and pickup time so I can check availability.": [
+  "। उपलब्धता जाँचने के लिए डिज़ाइन, तारीख और समय पक्का करें।",
+  ". उपलब्धता तपासण्यासाठी डिझाइन, तारीख व वेळ पक्की करा."
+ ],
+ ". Would you like a different size or budget?": [
+  "। दूसरा आकार या बजट चाहिए?",
+  ". दुसरा आकार किंवा बजेट हवे का?"
+ ],
+ "First 10 bakers": [
+  "पहले 10 बेकर",
+  "पहिले 10 बेकर"
+ ],
+ "Try one real order, free": [
+  "पहला ऑर्डर मुफ़्त आज़माएँ",
+  "पहिली ऑर्डर मोफत वापरून पहा"
+ ],
+ "Set up one cake privately. Request approval before publishing. Confirm the price and pickup time yourself.": [
+  "एक केक निजी तौर पर जोड़ें। प्रकाशन से पहले मंज़ूरी माँगें। कीमत और पिकअप समय खुद पक्का करें।",
+  "एक केक खासगीत जोडा. प्रकाशनापूर्वी मंजुरी मागा. किंमत व पिकअप वेळ स्वतः ठरवा."
+ ],
+ "Join the free pilot": [
+  "मुफ़्त पायलट से जुड़ें",
+  "मोफत चाचणीत सामील व्हा"
+ ],
+ "Pilot checklist": [
+  "पायलट की तैयारी",
+  "चाचणीची तयारी"
+ ],
+ "Preview your menu on a phone. Check the photo, price, allergens and pickup hours.": [
+  "फ़ोन में मेन्यू, फ़ोटो, कीमत, एलर्जी और पिकअप समय जाँचें।",
+  "फोनवर मेनू, फोटो, किंमत, ॲलर्जी व पिकअप वेळ तपासा."
+ ],
+ "Confirm the first order with your customer and check any advance in your bank.": [
+  "पहला ऑर्डर ग्राहक से पक्का करें और अग्रिम बैंक में जाँचें।",
+  "पहिली ऑर्डर ग्राहकाशी पक्की करा व आगाऊ रक्कम बँकेत तपासा."
+ ],
+ "After delivery, ask for feedback and save a private backup.": [
+  "डिलीवरी के बाद राय लें और निजी बैकअप रखें।",
+  "वितरणानंतर अभिप्राय घ्या व खासगी बॅकअप ठेवा."
+ ],
+ "Send pilot feedback": [
+  "पायलट पर राय दें",
+  "चाचणीबद्दल अभिप्राय द्या"
+ ],
+ "Use English, Hindi or Marathi. Check every suggestion. A budget is not a sale.": [
+  "अंग्रेज़ी, हिंदी या मराठी में लिखें। हर सुझाव जाँचें। बजट बिक्री नहीं है।",
+  "इंग्रजी, हिंदी किंवा मराठीत लिहा. प्रत्येक सूचना तपासा. बजेट म्हणजे विक्री नाही."
+ ]
+}

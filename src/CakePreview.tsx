@@ -1,3 +1,4 @@
+import { ui } from "./locale";
 import React from "react";
 type Options = {
   Kg: string;
@@ -54,9 +55,9 @@ export function CakePreview({
         role="img"
         aria-label={
           o.Shape +
-          " cake with " +
+          ui(" cake with ") +
           o.Design +
-          " decoration and message " +
+          ui(" decoration and message ") +
           o.Message
         }
       >
@@ -134,7 +135,7 @@ export function CakePreview({
         ))}
       </svg>
       <figcaption>
-        {t("Design sketch")} · {o.Kg} kg
+        {t("Design sketch")} · {o.Kg} {ui("kg")}
         <br />
         {t("Final finish varies by baker.")}
       </figcaption>

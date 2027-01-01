@@ -1,4 +1,6 @@
+import { ui } from "./locale";
 import { Welcome, Comparison } from "./Workshop";
+import { Languages } from "./locale";
 import { ThemeButton } from "./Theme";
 import { Match } from "./Studio";
 import React, { useEffect, useRef, useState } from "react";
@@ -28,17 +30,18 @@ function Walkthrough({ sample }: any) {
   return (
     <section className="walkthrough" id="walkthrough">
       <div>
-        <small>Interactive example</small>
-        <h2>See what lands in your inbox.</h2>
+        <small>{ui("Interactive example")}</small>
+        <h2>{ui("See what lands in your inbox.")}</h2>
         <p>
-          Change the weight or delivery choice. Then see how the baker turns the
-          message into a draft.
+          {ui(
+            "Change the weight or delivery choice. Then see how the baker turns the message into a draft.",
+          )}
         </p>
         <div className="demoItem">
-          <img src={cake.pic} alt="Chocolate cake" />
+          <img src={cake.pic} alt={ui("Chocolate cake")} />
           <div>
             <b>{cake.name}</b>
-            <p>Eggless · Birthday</p>
+            <p>{ui("Eggless · Birthday")}</p>
           </div>
         </div>
         <div className="choice">
@@ -51,7 +54,7 @@ function Walkthrough({ sample }: any) {
                 show(false);
               }}
             >
-              {x} kg
+              {x} {ui("kg")}
             </button>
           ))}
         </div>
@@ -64,7 +67,7 @@ function Walkthrough({ sample }: any) {
             }}
           >
             <Store size={16} />
-            Pickup
+            {ui("Pickup")}
           </button>
           <button
             aria-pressed={delivery}
@@ -74,54 +77,59 @@ function Walkthrough({ sample }: any) {
             }}
           >
             <Truck size={16} />
-            Delivery +{price(sample.fee)}
+            {ui("Delivery +")}
+            {price(sample.fee)}
           </button>
         </div>
       </div>
       <div className="mock">
         <small>
           {draft ? <ClipboardCheck size={18} /> : <MessageCircle size={18} />}
-          {draft ? "Owner draft" : "WhatsApp preview"}
+          {draft ? ui("Owner draft") : ui("WhatsApp preview")}
         </small>
         {draft ? (
           <>
-            <h3>Enquiry</h3>
+            <h3>{ui("Enquiry")}</h3>
             <p>
-              {cake.name} · {kg} kg
+              {cake.name} · {kg} {ui("kg")}
               <br />
-              Eggless · Birthday · {delivery ? "Delivery" : "Pickup"}
+              {ui("Eggless · Birthday ·")}{" "}
+              {delivery ? ui("Delivery") : ui("Pickup")}
             </p>
             <div className="row">
-              Estimate <b>{price(amount)}</b>
+              {ui("Estimate")} <b>{price(amount)}</b>
             </div>
             <div className="row">
-              Received <b>₹0</b>
+              {ui("Received")} <b>₹0</b>
             </div>
             <p>
-              Check the estimate before saving. Confirm only once you are ready.
+              {ui(
+                "Check the estimate before saving. Confirm only once you are ready.",
+              )}
             </p>
           </>
         ) : (
           <>
             <p>
-              Hello Butter &amp; Bloom! Can you make a {kg} kg eggless{" "}
-              {cake.name} cake for a birthday?
+              {ui("Hello Butter & Bloom! Can you make a")} {kg}{" "}
+              {ui("kg eggless")} {cake.name} {ui("cake for a birthday?")}
             </p>
-            <p>“Happy birthday, Asha!”</p>
+            <p>{ui("“Happy birthday, Asha!”")}</p>
             <p className="flex">
               <CalendarDays size={17} />
-              {delivery ? "Delivery" : "Pickup"} · Saturday · 4 pm
+              {delivery ? ui("Delivery") : ui("Pickup")}{" "}
+              {ui("· Saturday · 4 pm")}
             </p>
             <div className="row">
-              Estimated total <b>{price(amount)}</b>
+              {ui("Estimated total")} <b>{price(amount)}</b>
             </div>
           </>
         )}
         <button className="primary" onClick={() => show(!draft)}>
-          {draft ? "Back to preview" : "Preview imported draft"}{" "}
+          {draft ? ui("Back to preview") : ui("Preview imported draft")}{" "}
           <ArrowRight size={17} />
         </button>
-        <span>Illustration only. No message is sent or saved.</span>
+        <span>{ui("Illustration only. No message is sent or saved.")}</span>
       </div>
     </section>
   );
@@ -235,31 +243,37 @@ function PackagePicker({
   const [help, show] = useState(false);
   return (
     <section id="pricing">
-      <small>Pricing</small>
+      <small>{ui("Pricing")}</small>
       <div className="row">
-        <h2>Choose your setup.</h2>
+        <h2>{ui("Choose your setup.")}</h2>
         <div className="choice">
           <button aria-pressed={!monthly} onClick={() => mode(false)}>
-            One-time menu
+            {ui("One-time menu")}
           </button>
           <button aria-pressed={monthly} onClick={() => mode(true)}>
-            Monthly support
+            {ui("Monthly support")}
           </button>
         </div>
       </div>
       {hosted && (
         <p className="freePath">
           <a href="/register">
-            Start free · ₹0 <ArrowRight size={16} />
+            {ui("Start free · ₹0")} <ArrowRight size={16} />
           </a>{" "}
-          Publish up to {freeItems} available items after approval. Paid
-          services are optional. Online membership payments are paused.
+          {ui("Publish up to")} {freeItems}{" "}
+          {ui(
+            "available items after approval. Paid services are optional. Online membership payments are paused.",
+          )}
         </p>
       )}
       <p>
         {monthly
-          ? "Get help with an existing menu. Confirm setup and manual renewal by enquiry. No automatic charges."
-          : "Each setup includes a standalone menu file, WhatsApp enquiries and a QR code. Hosting and domain are separate. Workspace limits stay the same."}
+          ? ui(
+              "Get help with an existing menu. Confirm setup and manual renewal by enquiry. No automatic charges.",
+            )
+          : ui(
+              "Each setup includes a standalone menu file, WhatsApp enquiries and a QR code. Hosting and domain are separate. Workspace limits stay the same.",
+            )}
       </p>
       <div className="planGuide">
         <button
@@ -268,24 +282,28 @@ function PackagePicker({
           aria-controls="guideInputs"
           onClick={() => show(!help)}
         >
-          <span>Which option fits my bakery?</span>
+          <span>{ui("Which option fits my bakery?")}</span>
           <span aria-hidden>{help ? "−" : "+"}</span>
         </button>
         <div id="guideInputs" hidden={!help}>
           <div className="fitInputs">
             {monthly ? (
               <label>
-                Where do you need help?
+                {ui("Where do you need help?")}
                 <select value={need} onChange={(e) => setNeed(e.target.value)}>
-                  <option value="0">Small menu changes</option>
-                  <option value="1">Tracking orders and advances</option>
-                  <option value="2">Ledger and monthly reporting</option>
+                  <option value="0">{ui("Small menu changes")}</option>
+                  <option value="1">
+                    {ui("Tracking orders and advances")}
+                  </option>
+                  <option value="2">
+                    {ui("Ledger and monthly reporting")}
+                  </option>
                 </select>
               </label>
             ) : (
               <>
                 <label>
-                  Items on your menu
+                  {ui("Items on your menu")}
                   <input
                     type="number"
                     min="1"
@@ -295,25 +313,31 @@ function PackagePicker({
                   />
                 </label>
                 <label>
-                  What do you need?
+                  {ui("What do you need?")}
                   <select
                     value={goal}
                     onChange={(e) => setGoal(e.target.value)}
                   >
                     {hosted && (
-                      <option value="self">I can build my own menu</option>
+                      <option value="self">
+                        {ui("I can build my own menu")}
+                      </option>
                     )}
-                    <option value="setup">A ready-made menu file</option>
-                    <option value="delivery">Branding and PIN code fees</option>
+                    <option value="setup">
+                      {ui("A ready-made menu file")}
+                    </option>
+                    <option value="delivery">
+                      {ui("Branding and PIN code fees")}
+                    </option>
                     <option value="training">
-                      Guided handover and training
+                      {ui("Guided handover and training")}
                     </option>
                   </select>
                 </label>
               </>
             )}
             <label>
-              Profit per extra order (₹)
+              {ui("Profit per extra order (₹)")}
               <input
                 type="number"
                 step=".01"
@@ -325,35 +349,37 @@ function PackagePicker({
           </div>
           {!monthly && goal === "self" && valid && n > freeItems && (
             <p>
-              For a free storefront, feature your top {freeItems} items. To
-              display your whole range, the options below are standalone files
-              you host separately.
+              {ui("For a free storefront, feature your top")} {freeItems}{" "}
+              {ui(
+                "items. To display your whole range, the options below are standalone files you host separately.",
+              )}
             </p>
           )}
           <div className="fitResult" aria-live="polite">
             {fit === -1 ? (
-              "Enter a positive whole number of menu items."
+              ui("Enter a positive whole number of menu items.")
             ) : fit === -2 ? (
               <>
-                <b>The free workspace fits your menu.</b> Build it yourself and
-                publish after approval. <a href="/register">Start free</a>
+                <b>{ui("The free workspace fits your menu.")}</b>{" "}
+                {ui("Build it yourself and publish after approval.")}{" "}
+                <a href="/register">{ui("Start free")}</a>
               </>
             ) : fit === -3 ? (
               <>
-                Above 30 items?{" "}
+                {ui("Above 30 items?")}{" "}
                 <a
                   href="#request"
                   onClick={() => select(publicDemo ? undecided : plans[5])}
                 >
-                  Ask for a custom scope
+                  {ui("Ask for a custom scope")}
                 </a>{" "}
-                before choosing a package.
+                {ui("before choosing a package.")}
               </>
             ) : (
               <>
                 <b>
-                  Suggested · {plans[fit]} {price(rates[fit])}
-                  {monthly ? " per month" : " once"}
+                  {ui("Suggested ·")} {plans[fit]} {price(rates[fit])}
+                  {monthly ? ui(" per month") : ui(" once")}
                 </b>
                 <button
                   onClick={() => {
@@ -363,16 +389,21 @@ function PackagePicker({
                     card?.scrollIntoView({ block: "center" });
                   }}
                 >
-                  View {plans[fit]} details <ArrowRight size={16} />
+                  {ui("View")} {plans[fit]} {ui("details")}{" "}
+                  <ArrowRight size={16} />
                 </button>
               </>
             )}
           </div>
           <p>
             {good
-              ? "Order estimates use your profit after costs. They cover the listed fee only and assume each extra order earns the same profit."
-              : "Enter a positive profit with up to two decimal places to estimate orders."}{" "}
-            Your profit figure stays on this page.
+              ? ui(
+                  "Order estimates use your profit after costs. They cover the listed fee only and assume each extra order earns the same profit.",
+                )
+              : ui(
+                  "Enter a positive profit with up to two decimal places to estimate orders.",
+                )}{" "}
+            {ui("Your profit figure stays on this page.")}
           </p>
         </div>
       </div>
@@ -398,28 +429,29 @@ function PackagePicker({
                   {title}
                   {active && (
                     <span>
-                      <Check size={15} /> Selected
+                      <Check size={15} /> {ui("Selected")}
                     </span>
                   )}
                 </span>
                 <span className="planPrice">
                   {price(rates[i])}
-                  <span>{monthly ? " / month" : " once"}</span>
+                  <span>{monthly ? ui(" / month") : ui(" once")}</span>
                 </span>
                 {packages[i].map((x) => (
                   <span className="benefit" key={x}>
                     <Check size={17} />
-                    {x}
+                    {ui(x)}
                   </span>
                 ))}
                 {help && good && (
                   <span className="orderCount">
-                    {orders} extra {orders === 1 ? "order" : "orders"}
-                    {monthly ? " / month" : ""} to cover the fee
+                    {orders} {ui("extra")}{" "}
+                    {orders === 1 ? ui("order") : ui("orders")}
+                    {monthly ? ui(" / month") : ""} {ui("to cover the fee")}
                   </span>
                 )}
                 <span className="viewPlan">
-                  {expanded ? "Hide details" : "View details"}{" "}
+                  {expanded ? ui("Hide details") : ui("View details")}{" "}
                   <span aria-hidden>{expanded ? "−" : "+"}</span>
                 </span>
               </button>
@@ -428,11 +460,11 @@ function PackagePicker({
                 id={"features-" + i}
                 hidden={!expanded}
               >
-                <b>{descriptions[i][0]}</b>
-                <p>{descriptions[i][1]}</p>
+                <b>{ui(descriptions[i][0])}</b>
+                <p>{ui(descriptions[i][1])}</p>
               </div>
               <a href="#request" onClick={() => choose(i)}>
-                {publicDemo ? "Enquire about" : "Explore"} {title}{" "}
+                {publicDemo ? ui("Enquire about") : ui("Explore")} {title}{" "}
                 <ArrowRight size={16} />
               </a>
             </section>
@@ -498,14 +530,15 @@ function WebsiteEnquiry({
         <div className="enquirySuccess" role="status">
           <Check size={32} aria-hidden="true" />
           <h3 ref={success} id="enquiryTitle" tabIndex={-1}>
-            Enquiry sent
+            {ui("Enquiry sent")}
           </h3>
           <p>
-            Thanks for telling us about your bakery. We’ll reply by email with
-            the next steps.
+            {ui(
+              "Thanks for telling us about your bakery. We’ll reply by email with the next steps.",
+            )}
           </p>
           <a className="primary" href="/demo/">
-            Explore the sample bakery <ArrowRight size={18} />
+            {ui("Explore the sample bakery")} <ArrowRight size={18} />
           </a>
         </div>
       ) : (
@@ -519,31 +552,32 @@ function WebsiteEnquiry({
           <input type="hidden" name="form-name" value="website-enquiry" />
           <div hidden>
             <label>
-              Leave this blank
+              {ui("Leave this blank")}
               <input name="bot-field" tabIndex={-1} autoComplete="off" />
             </label>
           </div>
-          <small>Free enquiry</small>
-          <h3 id="enquiryTitle">Get your bakery website</h3>
+          <small>{ui("Free enquiry")}</small>
+          <h3 id="enquiryTitle">{ui("Get your bakery website")}</h3>
           <p className="leadIntro">
-            Tell us about your menu. We’ll suggest a setup and send you a quote
-            by email.
+            {ui(
+              "Tell us about your menu. We’ll suggest a setup and send you a quote by email.",
+            )}
           </p>
           <fieldset disabled={busy}>
             <label>
-              Bakery name
+              {ui("Bakery name")}
               <input
                 name="bakery"
                 autoComplete="organization"
-                placeholder="Your bakery or brand"
+                placeholder={ui("Your bakery or brand")}
                 required
                 maxLength={100}
                 pattern=".*\S.*"
-                title="Enter the name of your bakery"
+                title={ui("Enter the name of your bakery")}
               />
             </label>
             <label>
-              Reply email
+              {ui("Reply email")}
               <input
                 type="email"
                 name="email"
@@ -552,43 +586,47 @@ function WebsiteEnquiry({
                 maxLength={254}
                 placeholder="you@example.com"
                 pattern=".+@.+\..+"
-                title="Enter your full email address"
+                title={ui("Enter your full email address")}
               />
             </label>
             <label>
-              Package
+              {ui("Package")}
               <select
                 name="package"
                 value={plan}
                 onChange={(e) => selectPlan(e.target.value)}
               >
-                <option>{undecided}</option>
+                <option value={undecided}>{ui(undecided)}</option>
                 {[3, 4, 5, 0, 1, 2].map((i) => (
                   <option key={i} value={plans[i]}>
                     {plans[i]} · {price(rates[i])}{" "}
-                    {i < 3 ? "per month" : "once"}
+                    {i < 3 ? ui("per month") : ui("once")}
                   </option>
                 ))}
               </select>
             </label>
             <label>
-              Message <span>(optional)</span>
+              {ui("Message")} <span>{ui("(optional)")}</span>
               <textarea
                 name="message"
                 rows={3}
                 maxLength={750}
-                placeholder="How many items do you sell? What would you like customers to do on your site?"
+                placeholder={ui(
+                  "How many items do you sell? What would you like customers to do on your site?",
+                )}
               />
             </label>
           </fieldset>
           <p>
-            Netlify stores your enquiry and emails it to IcingDesk so we can
-            reply. Please leave out customer and payment details.
+            {ui(
+              "Netlify stores your enquiry and emails it to IcingDesk so we can reply. Please leave out customer and payment details.",
+            )}
           </p>
           {status === "error" && (
             <p role="alert">
-              We couldn’t confirm delivery. Your details are still here. Check
-              your connection and try again, or email{" "}
+              {ui(
+                "We couldn’t confirm delivery. Your details are still here. Check your connection and try again, or email",
+              )}{" "}
               <a href="mailto:bakeflowindia@gmail.com">
                 bakeflowindia@gmail.com
               </a>
@@ -596,7 +634,8 @@ function WebsiteEnquiry({
             </p>
           )}
           <button type="submit" className="primary" disabled={busy}>
-            {busy ? "Sending…" : "Send enquiry"} <ArrowRight size={18} />
+            {busy ? ui("Sending…") : ui("Send enquiry")}{" "}
+            <ArrowRight size={18} />
           </button>
         </form>
       )}
@@ -618,33 +657,35 @@ export function Business({ sample, send, publicDemo = false, api }: any) {
           <img alt="IcingDesk" width="180" src="/logo.svg" />
         </a>
         <nav>
-          <a href="#walkthrough">How it works</a>
-          <a href="#pricing">Pricing</a>
-          <a href="#faq">FAQ</a>
+          <a href="#walkthrough">{ui("How it works")}</a>
+          <a href="#pricing">{ui("Pricing")}</a>
+          <a href="#faq">{ui("FAQ")}</a>
         </nav>
         <div className="flex">
+          <Languages />
           <ThemeButton compact />
-          {(!publicDemo || hosted) && <a href="/owner">Sign in</a>}
+          {(!publicDemo || hosted) && <a href="/owner">{ui("Sign in")}</a>}
           <a className="primary" href={hosted ? "/register" : "#request"}>
             {hosted
-              ? "Create bakery"
+              ? ui("Create bakery")
               : publicDemo
-                ? "Get started"
-                : "Request a demo"}
+                ? ui("Get started")
+                : ui("Request a demo")}
           </a>
         </div>
       </header>
       <section className="pitch">
         <div>
-          <small>For independent bakers in India</small>
+          <small>{ui("For independent bakers in India")}</small>
           <h1>
-            {hosted ? "From chat" : "More baking."}
+            {hosted ? ui("From chat") : ui("More baking.")}
             <br />
-            <em>{hosted ? "to cake." : "Less typing."}</em>
+            <em>{hosted ? ui("to cake.") : ui("Less typing.")}</em>
           </h1>
           <p>
-            Turn WhatsApp requests into priced cake options. Plan the bake,
-            share a tracking link and see your margin before you say yes.
+            {ui(
+              "Turn WhatsApp requests into priced cake options. Plan the bake, share a tracking link and see your margin before you say yes.",
+            )}
           </p>
           <div className="flex">
             <a
@@ -652,48 +693,72 @@ export function Business({ sample, send, publicDemo = false, api }: any) {
               href={hosted ? "/register" : publicDemo ? "#request" : "/"}
             >
               {hosted
-                ? "Start a free workspace"
+                ? ui("Start a free workspace")
                 : publicDemo
-                  ? "Get Your Bakery Website"
-                  : "Try the storefront"}{" "}
+                  ? ui("Get Your Bakery Website")
+                  : ui("Try the storefront")}{" "}
               <ArrowRight size={18} />
             </a>
             {publicDemo ? (
               hosted ? (
-                <a href="/demo/#practice">Try dashboard</a>
+                <a href="/demo/#practice">{ui("Try dashboard")}</a>
               ) : (
-                <a href="/demo/">Try the storefront</a>
+                <a href="/demo/">{ui("Try the storefront")}</a>
               )
             ) : (
-              <a href="#pricing">From ₹799 once</a>
+              <a href="#pricing">{ui("From ₹799 once")}</a>
             )}
           </div>
           {hosted && (
             <a className="storeExample" href="/demo/">
-              Try the storefront
+              {ui("Try the storefront")}
             </a>
           )}
           {publicDemo && (
             <a href="#pricing" className="leadRates">
-              Free private workspace · See optional services
+              {ui("Free private workspace · See optional services")}
             </a>
           )}
         </div>
         <div className="pitchPhoto">
-          <img src={sample.cover} alt="Celebration cake with fresh berries" />
+          <img
+            src={sample.cover}
+            alt={ui("Celebration cake with fresh berries")}
+          />
           <div>
             <MessageCircle size={22} />
             <div>
-              <b>Order enquiry</b>
-              <p>1 kg · Eggless · Saturday pickup</p>
+              <b>{ui("Order enquiry")}</b>
+              <p>{ui("1 kg · Eggless · Saturday pickup")}</p>
             </div>
           </div>
         </div>
       </section>
+      {hosted && (
+        <section id="pilot" className="pilotIntro">
+          <div>
+            <small>{ui("First 10 bakers")} · ₹0</small>
+            <h2>{ui("Try one real order, free")}</h2>
+            <p>
+              {ui(
+                "Set up one cake privately. Request approval before publishing. Confirm the price and pickup time yourself.",
+              )}
+            </p>
+          </div>
+          <div className="pilotActions">
+            <a href="/register" className="primary">
+              {ui("Join the free pilot")} <ArrowRight size={17} />
+            </a>
+            <a href="mailto:bakeflowindia@gmail.com?subject=IcingDesk%20pilot">
+              {ui("Contact support")}
+            </a>
+          </div>
+        </section>
+      )}
       {hosted && <Welcome sample={sample} api={api} />}
       {hosted && (
         <details className="tryMatch">
-          <summary>Try a budget quote · No sign-up required</summary>
+          <summary>{ui("Try a budget quote · No sign-up required")}</summary>
           <Match recipes={[]} />
         </details>
       )}
@@ -702,8 +767,8 @@ export function Business({ sample, send, publicDemo = false, api }: any) {
       {hosted && <Comparison />}
       <section className="faq" id="faq">
         <div>
-          <small>Questions</small>
-          <h2>Before you start</h2>
+          <small>{ui("Questions")}</small>
+          <h2>{ui("Before you start")}</h2>
           {[
             [
               "Can customers book a slot themselves?",
@@ -723,8 +788,8 @@ export function Business({ sample, send, publicDemo = false, api }: any) {
             ],
           ].map(([q, a]) => (
             <details key={q}>
-              <summary>{q}</summary>
-              <p>{a}</p>
+              <summary>{ui(q)}</summary>
+              <p>{ui(a)}</p>
             </details>
           ))}
         </div>
@@ -747,9 +812,9 @@ export function Business({ sample, send, publicDemo = false, api }: any) {
               }
             }}
           >
-            <h3>Request a demo</h3>
+            <h3>{ui("Request a demo")}</h3>
             <label>
-              Bakery name
+              {ui("Bakery name")}
               <input
                 value={name}
                 required
@@ -758,9 +823,9 @@ export function Business({ sample, send, publicDemo = false, api }: any) {
               />
             </label>
             <label>
-              Package
+              {ui("Package")}
               <select
-                aria-label="Package"
+                aria-label={ui("Package")}
                 value={plan}
                 onChange={(e) => P(e.target.value)}
               >
@@ -770,7 +835,7 @@ export function Business({ sample, send, publicDemo = false, api }: any) {
               </select>
             </label>
             <label>
-              Email or WhatsApp number
+              {ui("Email or WhatsApp number")}
               <input
                 value={contact}
                 maxLength={120}
@@ -782,12 +847,13 @@ export function Business({ sample, send, publicDemo = false, api }: any) {
               className="primary"
               disabled={busy || !name.trim() || !contact.trim()}
             >
-              {busy ? "Saving…" : "Request demo"}
+              {busy ? ui("Saving…") : ui("Request demo")}
             </button>
             <output role="status">{note}</output>
             <p>
-              These details go to the platform admin for your demo. Requests
-              over 30 days old are removed when the inbox is next opened.
+              {ui(
+                "These details go to the platform admin for your demo. Requests over 30 days old are removed when the inbox is next opened.",
+              )}
             </p>
             <a
               href={
@@ -795,91 +861,81 @@ export function Business({ sample, send, publicDemo = false, api }: any) {
                 encodeURIComponent("I'd like to see " + plan + " for " + name)
               }
             >
-              Or draft an email and add a recipient
+              {ui("Or draft an email and add a recipient")}
             </a>
           </form>
         )}
       </section>
       {hosted && (
         <section id="privacy" className="faq">
-          <small>Privacy and support</small>
+          <small>{ui("Privacy and support")}</small>
           <p>
-            Only share tracking links with the intended customer. Links show
-            status, date, time and loyalty progress for 30 days. Revoke a link
-            in Orders to remove its feedback. Feedback is private unless
-            permission is given and the bakery publishes it. Contact the bakery
-            for removal. Baker stories require consent and review.
+            {ui(
+              "Only share tracking links with the intended customer. Links show status, date, time and loyalty progress for 30 days. Revoke a link in Orders to remove its feedback. Feedback is private unless permission is given and the bakery publishes it. Contact the bakery for removal. Baker stories require consent and review.",
+            )}
           </p>
-          <h2>How IcingDesk handles your data</h2>
+          <h2>{ui("How IcingDesk handles your data")}</h2>
           <p>
-            IcingDesk uses Cloudflare and Netlify to host menus, protect
-            accounts, keep recovery copies and run the service. Enquiries go to
-            Netlify Forms and the IcingDesk inbox. Your public menu can include
-            your business phone, prices and collection details. Recently
-            published information may appear on a backup menu for up to ten
-            minutes.
+            {ui(
+              "IcingDesk uses Cloudflare and Netlify to host menus, protect accounts, keep recovery copies and run the service. Enquiries go to Netlify Forms and the IcingDesk inbox. Your public menu can include your business phone, prices and collection details. Recently published information may appear on a backup menu for up to ten minutes.",
+            )}
           </p>
           <p>
-            Keep customer details in the private workspace and record only what
-            you need to fulfil orders. IcingDesk uses a sign-in cookie and
-            stores payment references for verification. Never send passwords,
-            card details, PINs or OTPs. A WhatsApp enquiry opens in WhatsApp for
-            you to review and send.
+            {ui(
+              "Keep customer details in the private workspace and record only what you need to fulfil orders. IcingDesk uses a sign-in cookie and stores payment references for verification. Never send passwords, card details, PINs or OTPs. A WhatsApp enquiry opens in WhatsApp for you to review and send.",
+            )}
           </p>
           <p>
-            For account access, corrections, deletion requests, payment queries
-            or cancellations, email{" "}
+            {ui(
+              "For account access, corrections, deletion requests, payment queries or cancellations, email",
+            )}{" "}
             <a href="mailto:bakeflowindia@gmail.com">bakeflowindia@gmail.com</a>
-            . Include your bakery ID, without customer information.
+            {ui(". Include your bakery ID, without customer information.")}
           </p>
         </section>
       )}
       {hosted && (
         <section id="terms" className="faq">
-          <small>Private beta · Pending legal review</small>
-          <h2>Terms of use</h2>
+          <small>{ui("Private beta · Pending legal review")}</small>
+          <h2>{ui("Terms of use")}</h2>
           <p>
-            Use a workspace you are authorised to manage. Publish only photos
-            and information you can share. You are responsible for food safety,
-            allergen information, final prices, delivery, and resolving customer
-            complaints.
+            {ui(
+              "Use a workspace you are authorised to manage. Publish only photos and information you can share. You are responsible for food safety, allergen information, final prices, delivery, and resolving customer complaints.",
+            )}
           </p>
           <p>
-            An enquiry does not reserve a slot or confirm an order. Check the
-            date, payment and details with your customer. We may pause unsafe or
-            misleading menus. The service can be interrupted, so keep a private
-            backup of your records.
+            {ui(
+              "An enquiry does not reserve a slot or confirm an order. Check the date, payment and details with your customer. We may pause unsafe or misleading menus. The service can be interrupted, so keep a private backup of your records.",
+            )}
           </p>
           <p>
-            To leave, unpublish your menu and download your backup in Plan.
-            Request account deletion from that workspace. We verify ownership
-            before removal and confirm the scope, including recovery copies. Any
-            separate WhatsApp chats or downloaded files remain under your
-            control.
+            {ui(
+              "To leave, unpublish your menu and download your backup in Plan. Request account deletion from that workspace. We verify ownership before removal and confirm the scope, including recovery copies. Any separate WhatsApp chats or downloaded files remain under your control.",
+            )}
           </p>
           <p>
-            For feedback or help, write to{" "}
+            {ui("For feedback or help, write to")}{" "}
             <a href="mailto:bakeflowindia@gmail.com?subject=IcingDesk%20feedback">
               bakeflowindia@gmail.com
             </a>
-            . Do not include passwords or customer records.
+            {ui(". Do not include passwords or customer records.")}
           </p>
         </section>
       )}
       <footer>
         {hosted && (
           <>
-            <a href="/register">Create a bakery</a>
-            <a href="/owner">Owner sign in</a>
-            <a href="#privacy">Privacy and support</a>
-            <a href="#terms">Terms of use</a>
+            <a href="/register">{ui("Create a bakery")}</a>
+            <a href="/owner">{ui("Owner sign in")}</a>
+            <a href="#privacy">{ui("Privacy and support")}</a>
+            <a href="#terms">{ui("Terms of use")}</a>
           </>
         )}
-        <a href={publicDemo ? "/demo/" : "/"}>Sample bakery</a>
+        <a href={publicDemo ? "/demo/" : "/"}>{ui("Sample bakery")}</a>
         {!publicDemo && (
           <>
-            <a href="/edit">Try the editor</a>
-            <a href="/owner">Owner sign in</a>
+            <a href="/edit">{ui("Try the editor")}</a>
+            <a href="/owner">{ui("Owner sign in")}</a>
           </>
         )}
       </footer>

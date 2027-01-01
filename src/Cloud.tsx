@@ -1,3 +1,5 @@
+import { ui } from "./locale";
+import { Languages } from "./locale";
 import { ThemeButton } from "./Theme";
 import React, { useEffect, useState } from "react";
 import QR from "qrcode";
@@ -53,12 +55,12 @@ function RecoveryTools({ code, slug }: { code: string; slug: string }) {
   }
   function download() {
     const contents = [
-      "IcingDesk | Private account recovery",
-      "Account ID: " + slug,
-      "One-time code: " + code,
-      "Recover access: " + publicSite + "/recover",
+      ui("IcingDesk | Private account recovery"),
+      ui("Account ID: ") + slug,
+      ui("One-time code: ") + code,
+      ui("Recover access: ") + publicSite + "/recover",
       "",
-      "Keep this file private. A new code replaces the old one.",
+      ui("Keep this file private. A new code replaces the old one."),
     ].join("\r\n");
     const href = URL.createObjectURL(
       new Blob([contents], { type: "text/plain;charset=utf-8" }),
@@ -77,30 +79,35 @@ function RecoveryTools({ code, slug }: { code: string; slug: string }) {
   return (
     <div className="recoveryTools">
       <div className="privateCode">
-        {visible ? <code>{code}</code> : <span>Code hidden for privacy</span>}
+        {visible ? (
+          <code>{code}</code>
+        ) : (
+          <span>{ui("Code hidden for privacy")}</span>
+        )}
         <button
           type="button"
           aria-expanded={visible}
           onClick={() => show(!visible)}
         >
           {visible ? <EyeOff size={17} /> : <Eye size={17} />}
-          {visible ? "Hide code" : "Show code"}
+          {visible ? ui("Hide code") : ui("Show code")}
         </button>
       </div>
       <div className="recoveryButtons">
         <button type="button" onClick={copy}>
           <Copy size={17} />
-          Copy code
+          {ui("Copy code")}
         </button>
         <button type="button" onClick={download}>
           <Download size={17} />
-          Download .txt
+          {ui("Download .txt")}
         </button>
       </div>
-      <p role="status">{status}</p>
+      <p role="status">{ui(status)}</p>
       <p>
-        The file contains your ID and code in plain text. Avoid shared devices.
-        You won’t see this code again after leaving.
+        {ui(
+          "The file contains your ID and code in plain text. Avoid shared devices. You won’t see this code again after leaving.",
+        )}
       </p>
     </div>
   );
@@ -133,28 +140,34 @@ export function Onboarding({ api, recover = false }: any) {
           <img src="/logo.svg" alt="IcingDesk" width={158} />
         </a>
         <div className="flex">
+          <Languages />
           <ThemeButton compact />
-          <a href="/owner">Sign in →</a>
+          <a href="/owner">{ui("Sign in →")}</a>
         </div>
       </header>
       <div className="cloudIntro">
         <section>
           <small>
-            <Store size={18} /> Baker workspace
+            <Store size={18} /> {ui("Baker workspace")}
           </small>
-          <h1>{recover ? "Recover access" : "Your bakery, online."}</h1>
+          <h1>{recover ? ui("Recover access") : ui("Your bakery, online.")}</h1>
           <p>
             {recover
-              ? "Use your private recovery code to replace your password and sign out every device."
-              : "Set up your menu in private. Add your cakes, choose pickup times and set your delivery fees before anyone can order."}
+              ? ui(
+                  "Use your private recovery code to replace your password and sign out every device.",
+                )
+              : ui(
+                  "Set up your menu in private. Add your cakes, choose pickup times and set your delivery fees before anyone can order.",
+                )}
           </p>
           {!recover && (
             <div className="addressCard">
-              <small>Your storefront link</small>
+              <small>{ui("Your storefront link")}</small>
               <b>{address}</b>
               <p>
-                Only you can publish after IcingDesk approves your store.
-                Creating a draft is free.
+                {ui(
+                  "Only you can publish after IcingDesk approves your store. Creating a draft is free.",
+                )}
               </p>
             </div>
           )}
@@ -162,12 +175,14 @@ export function Onboarding({ api, recover = false }: any) {
         {code ? (
           <section className="panel recovery">
             <small>
-              <LockKeyhole size={17} /> Keep this private
+              <LockKeyhole size={17} /> {ui("Keep this private")}
             </small>
-            <h2>Save your recovery code</h2>
+            <h2>{ui("Save your recovery code")}</h2>
             <p>
-              Your account ID is <b>{slug}</b>. Store this one-time code in your
-              password manager. It replaces any previous code.
+              {ui("Your account ID is")} <b>{slug}</b>
+              {ui(
+                ". Store this one-time code in your password manager. It replaces any previous code.",
+              )}
             </p>
             <RecoveryTools slug={slug} code={code} />
             <label>
@@ -176,14 +191,14 @@ export function Onboarding({ api, recover = false }: any) {
                 checked={saved}
                 onChange={(e) => save(e.target.checked)}
               />
-              I saved my ID and recovery code
+              {ui("I saved my ID and recovery code")}
             </label>
             <button
               className="primary"
               disabled={!saved}
               onClick={() => location.replace("/owner")}
             >
-              Open workspace <ArrowRight size={17} />
+              {ui("Open workspace")} <ArrowRight size={17} />
             </button>
           </section>
         ) : (
@@ -214,11 +229,13 @@ export function Onboarding({ api, recover = false }: any) {
               }
             }}
           >
-            <h2>{recover ? "Reset your password" : "Create a bakery"}</h2>
+            <h2>
+              {recover ? ui("Reset your password") : ui("Create a bakery")}
+            </h2>
             {!recover && (
               <>
                 <label>
-                  Bakery name
+                  {ui("Bakery name")}
                   <input
                     name="name"
                     defaultValue={preview.name}
@@ -229,7 +246,7 @@ export function Onboarding({ api, recover = false }: any) {
                 </label>
                 <div className="two">
                   <label>
-                    City
+                    {ui("City")}
                     <input
                       name="city"
                       autoComplete="address-level2"
@@ -238,35 +255,37 @@ export function Onboarding({ api, recover = false }: any) {
                     />
                   </label>
                   <label>
-                    Menu theme
+                    {ui("Menu theme")}
                     <select name="theme" defaultValue={preview.theme}>
-                      <option>Rose</option>
-                      <option>Pistachio</option>
-                      <option>Cocoa</option>
+                      <option value="Rose">{ui("Rose")}</option>
+                      <option value="Pistachio">{ui("Pistachio")}</option>
+                      <option value="Cocoa">{ui("Cocoa")}</option>
                     </select>
                   </label>
                 </div>
               </>
             )}
             <label>
-              Account ID
+              {ui("Account ID")}
               <input
                 autoCapitalize="none"
                 autoCorrect="off"
                 autoComplete="username"
                 name="slug"
                 pattern="[a-z][a-z0-9\-]{2,39}"
-                title="Start with a letter. Use 3–40 lowercase letters, numbers or hyphens."
+                title={ui(
+                  "Start with a letter. Use 3–40 lowercase letters, numbers or hyphens.",
+                )}
                 value={slug}
                 onChange={(e) => id(e.target.value.toLowerCase())}
                 required
                 maxLength={40}
-                placeholder="your-bakery"
+                placeholder={ui("your-bakery")}
               />
             </label>
             {recover && (
               <label>
-                Recovery code
+                {ui("Recovery code")}
                 <input
                   name="code"
                   type="password"
@@ -277,52 +296,52 @@ export function Onboarding({ api, recover = false }: any) {
               </label>
             )}
             <label>
-              {recover ? "New password" : "Password"}
+              {recover ? ui("New password") : ui("Password")}
               <input
                 name="password"
                 type="password"
                 minLength={12}
                 maxLength={128}
                 autoComplete="new-password"
-                placeholder="At least 12 characters"
+                placeholder={ui("At least 12 characters")}
                 required
               />
             </label>
             {!recover && (
               <>
                 <p>
-                  IcingDesk uses Cloudflare and Netlify to store your account,
-                  menu, private records and payment references. Platform admins
-                  can review your profile, verify billing and reset access.
-                  Publish only details intended for customers.{" "}
+                  {ui(
+                    "IcingDesk uses Cloudflare and Netlify to store your account, menu, private records and payment references. Platform admins can review your profile, verify billing and reset access. Publish only details intended for customers.",
+                  )}{" "}
                   <a href="/#privacy" target="_blank" rel="noreferrer">
-                    Privacy and support
+                    {ui("Privacy and support")}
                   </a>{" "}
                   ·{" "}
                   <a href="/#terms" target="_blank" rel="noreferrer">
-                    Terms of use
+                    {ui("Terms of use")}
                   </a>
                 </p>
                 {via && /^[a-z][a-z0-9-]{2,39}$/.test(via) && (
                   <label>
-                    <input type="checkbox" name="credit" value="yes" />
-                    Credit @{via} with this referral. Only signup and first
-                    publication counts are shared.
+                    <input type="checkbox" name="credit" value="yes" />@{via}{" "}
+                    {ui(
+                      "with this referral. Only signup and first publication counts are shared.",
+                    )}
                   </label>
                 )}
                 <label>
-                  <input name="consent" type="checkbox" value="yes" required />I
-                  agree to this use of my information.
+                  <input name="consent" type="checkbox" value="yes" required />
+                  {ui("I agree to this use of my information.")}
                 </label>
               </>
             )}
-            {problem && <p role="alert">{problem}</p>}
+            {problem && <p role="alert">{ui(problem)}</p>}
             <button disabled={busy} className="primary">
               {busy
-                ? "Saving…"
+                ? ui("Saving…")
                 : recover
-                  ? "Reset password"
-                  : "Create private workspace"}{" "}
+                  ? ui("Reset password")
+                  : ui("Create private workspace")}{" "}
               <ArrowRight size={16} />
             </button>
           </form>
@@ -333,10 +352,10 @@ export function Onboarding({ api, recover = false }: any) {
 }
 export const requestLabel = (r: any) =>
   r?.kind === "publish"
-    ? "Menu approval"
+    ? ui("Menu approval")
     : r?.kind === "plan"
-      ? "Change to " + r.plan
-      : "Account deletion";
+      ? ui("Change to ") + r.plan
+      : ui("Account deletion");
 function ReviewRequest({ a, api, update, menu = false }: any) {
   const [busy, setBusy] = useState(false),
     [error, setError] = useState("");
@@ -362,16 +381,19 @@ function ReviewRequest({ a, api, update, menu = false }: any) {
     return (
       <div className="reviewBox">
         <p role="status">
-          <b>{requestLabel(a.request)} requested</b> · {a.request.at}
+          <b>
+            {requestLabel(a.request)} {ui("requested")}
+          </b>{" "}
+          · {a.request.at}
         </p>
         <p>
-          Refresh to check for updates. Questions?{" "}
-          <a href="mailto:bakeflowindia@gmail.com">Contact support</a>.
+          {ui("Refresh to check for updates. Questions?")}{" "}
+          <a href="mailto:bakeflowindia@gmail.com">{ui("Contact support")}</a>.
         </p>
         <button disabled={busy} onClick={() => send("withdraw")}>
-          Withdraw request
+          {ui("Withdraw request")}
         </button>
-        {error && <p role="alert">{error}</p>}
+        {error && <p role="alert">{ui(error)}</p>}
       </div>
     );
   return (
@@ -379,24 +401,26 @@ function ReviewRequest({ a, api, update, menu = false }: any) {
       {menu ? (
         <>
           <p>
-            We’ll review your menu and WhatsApp number. You decide when to
-            publish.
+            {ui(
+              "We’ll review your menu and WhatsApp number. You decide when to publish.",
+            )}
           </p>
           <button
             className="primary"
             disabled={busy}
             onClick={() => send("publish")}
           >
-            Request menu approval
+            {ui("Request menu approval")}
           </button>
         </>
       ) : (
         <>
           <details>
-            <summary>Request a plan change</summary>
+            <summary>{ui("Request a plan change")}</summary>
             <p>
-              This sends a request for review. It does not change access or
-              authorise a payment.
+              {ui(
+                "This sends a request for review. It does not change access or authorise a payment.",
+              )}
             </p>
             <form
               onSubmit={(e) => {
@@ -407,7 +431,7 @@ function ReviewRequest({ a, api, update, menu = false }: any) {
               }}
             >
               <label>
-                Requested plan
+                {ui("Requested plan")}
                 <select name="plan">
                   {workspacePlans
                     .filter((p) => p !== a.plan)
@@ -416,18 +440,18 @@ function ReviewRequest({ a, api, update, menu = false }: any) {
                     ))}
                 </select>
               </label>
-              <button disabled={busy}>Send plan request</button>
+              <button disabled={busy}>{ui("Send plan request")}</button>
             </form>
           </details>
           <details>
-            <summary>Request account deletion</summary>
+            <summary>{ui("Request account deletion")}</summary>
             <p>
-              Download a backup first. We’ll confirm ownership and the scope of
-              removal before deleting anything. This request can be withdrawn
-              until we process it.
+              {ui(
+                "Download a backup first. We’ll confirm ownership and the scope of removal before deleting anything. This request can be withdrawn until we process it.",
+              )}
             </p>
             {a.published ? (
-              <p>Unpublish from Overview first.</p>
+              <p>{ui("Unpublish from Overview first.")}</p>
             ) : (
               <form
                 onSubmit={(e) => {
@@ -439,7 +463,7 @@ function ReviewRequest({ a, api, update, menu = false }: any) {
                 }}
               >
                 <label>
-                  Confirm your password
+                  {ui("Confirm your password")}
                   <input
                     required
                     name="password"
@@ -448,13 +472,13 @@ function ReviewRequest({ a, api, update, menu = false }: any) {
                     autoComplete="current-password"
                   />
                 </label>
-                <button disabled={busy}>Send deletion request</button>
+                <button disabled={busy}>{ui("Send deletion request")}</button>
               </form>
             )}
           </details>
         </>
       )}
-      {error && <p role="alert">{error}</p>}
+      {error && <p role="alert">{ui(error)}</p>}
     </div>
   );
 }
@@ -488,6 +512,32 @@ export function AccessPanel({
   }
   return (
     <section className="panel launch">
+      <details className="pilotSteps">
+        <summary>{ui("Pilot checklist")}</summary>
+        <ol>
+          <li>
+            {ui(
+              "Preview your menu on a phone. Check the photo, price, allergens and pickup hours.",
+            )}
+          </li>
+          <li>
+            {ui(
+              "We’ll review your menu and WhatsApp number. You decide when to publish.",
+            )}
+          </li>
+          <li>
+            {ui(
+              "Confirm the first order with your customer and check any advance in your bank.",
+            )}
+          </li>
+          <li>
+            {ui("After delivery, ask for feedback and save a private backup.")}
+          </li>
+        </ol>
+        <a href="mailto:bakeflowindia@gmail.com?subject=IcingDesk%20pilot%20feedback">
+          {ui("Send pilot feedback")}
+        </a>
+      </details>
       <div className="row">
         <div>
           <small>
@@ -500,10 +550,10 @@ export function AccessPanel({
               : !ready
                 ? tr("Finish your menu")
                 : expired
-                  ? "Renew to reopen your shop"
+                  ? ui("Renew to reopen your shop")
                   : !a.approved
-                    ? "Ready for review"
-                    : "Ready to publish"}
+                    ? ui("Ready for review")
+                    : ui("Ready to publish")}
           </h3>
         </div>
         <div className="tabs">
@@ -520,7 +570,7 @@ export function AccessPanel({
           )}
           {(a.published || (a.approved && ready && !expired)) && (
             <button disabled={busy} onClick={publish}>
-              {a.published ? "Unpublish" : "Publish menu"}
+              {a.published ? ui("Unpublish") : ui("Publish menu")}
             </button>
           )}
         </div>
@@ -539,18 +589,19 @@ export function AccessPanel({
             ].map(([ok, title]) => (
               <span key={title as string} className={ok ? "done" : ""}>
                 {ok ? (
-                  <CircleCheck size={15} aria-label="Done" />
+                  <CircleCheck size={15} aria-label={ui("Done")} />
                 ) : (
-                  <span className="todoRing" aria-label="To do" />
+                  <span className="todoRing" aria-label={ui("To do")} />
                 )}
-                {title as string}
+                {ui(title as string)}
               </span>
             ))}
           </div>
           {a.plan === "Free" && (
             <p>
-              Free pilot · {a.b.products.filter((p: any) => p.available).length}{" "}
-              of {freeItems} available items
+              {ui("Free pilot ·")}{" "}
+              {a.b.products.filter((p: any) => p.available).length} {ui("of")}{" "}
+              {freeItems} {ui("available items")}
             </p>
           )}
           {a.request || (!a.approved && ready) ? (
@@ -558,13 +609,17 @@ export function AccessPanel({
           ) : (
             <p>
               {a.approved
-                ? "Publishing makes your menu, business phone and pickup details public."
-                : "Add your WhatsApp number and one item to request a review here."}
+                ? ui(
+                    "Publishing makes your menu, business phone and pickup details public.",
+                  )
+                : ui(
+                    "Add your WhatsApp number and one item to request a review here.",
+                  )}
             </p>
           )}
         </>
       )}
-      {error && <p role="alert">{error}</p>}
+      {error && <p role="alert">{ui(error)}</p>}
     </section>
   );
 }
@@ -582,10 +637,14 @@ export function Plan({ a, api, update }: any) {
     if (
       !confirm(
         cancel
-          ? "Cancel future renewals immediately? The recorded expiry stays unchanged."
-          : "Open Razorpay to review and authorize 12 monthly payments of " +
+          ? ui(
+              "Cancel future renewals immediately? The recorded expiry stays unchanged.",
+            )
+          : ui(
+              "Open Razorpay to review and authorize 12 monthly payments of ",
+            ) +
               rupees(amount) +
-              "? You can cancel future renewals here.",
+              ui("? You can cancel future renewals here."),
       )
     )
       return;
@@ -607,62 +666,69 @@ export function Plan({ a, api, update }: any) {
     <section className="panel launch">
       <small>
         <CalendarDays size={16} />
-        Membership
+        {ui("Membership")}
       </small>
       <h3>
         {a.plan}
         {a.plan === "Free"
-          ? " · Private beta"
+          ? ui(" · Private beta")
           : amount
-            ? " · " + rupees(amount) + " / month"
-            : " · One-time setup"}
+            ? " · " + rupees(amount) + ui(" / month")
+            : ui(" · One-time setup")}
       </h3>
       <p>
         {a.expiry
-          ? (expired ? "Expired " : "Valid through ") + a.expiry + " IST. "
-          : "No expiry set. "}
+          ? (expired ? ui("Expired ") : ui("Valid through ")) +
+            a.expiry +
+            ui(" IST. ")
+          : ui("No expiry set. ")}
         {active
-          ? "Subscription status · " + a.subscription
-          : "Automatic renewal is off."}
+          ? ui("Subscription status · ") + a.subscription
+          : ui("Automatic renewal is off.")}
       </p>
       <p>
-        A lapsed plan pauses the public menu. You keep access to your records
-        unless your account is suspended.
+        {ui(
+          "A lapsed plan pauses the public menu. You keep access to your records unless your account is suspended.",
+        )}
       </p>
       {amount && !active && !a.billing && !a.merchant ? (
         <p>
-          Listed service price only. No automatic charge or payment is due here.
+          {ui(
+            "Listed service price only. No automatic charge or payment is due here.",
+          )}
         </p>
       ) : null}
       {a.billing && active && a.subscriptionUrl && (
         <a className="primary" href={a.subscriptionUrl}>
-          Continue on Razorpay
+          {ui("Continue on Razorpay")}
         </a>
       )}
       {a.billing && (active || !a.expiry || expired) && (
         <button disabled={busy} onClick={() => change(active)}>
-          {active ? "Cancel subscription" : "Set up monthly renewal"}
+          {active ? ui("Cancel subscription") : ui("Set up monthly renewal")}
         </button>
       )}
       {!active && !a.billing && <Membership a={a} api={api} amount={amount} />}
       {a.plan === "Free" && (
         <p>
-          No payment required. Publish up to {freeItems} available items after
-          approval. You can keep other products private.
+          {ui("No payment required. Publish up to")} {freeItems}{" "}
+          {ui(
+            "available items after approval. You can keep other products private.",
+          )}
         </p>
       )}
       <ReviewRequest {...{ a, api, update }} />
       <p>
         <a href="/#terms" target="_blank" rel="noreferrer">
-          Terms of use
+          {ui("Terms of use")}
         </a>{" "}
         ·{" "}
         <a href="mailto:bakeflowindia@gmail.com?subject=IcingDesk%20feedback">
-          Help and feedback
+          {ui("Help and feedback")}
         </a>
       </p>
-      {error && <p role="alert">{error}</p>}
-      <h3>Payments recorded</h3>
+      {error && <p role="alert">{ui(error)}</p>}
+      <h3>{ui("Payments recorded")}</h3>
       {a.payments.length ? (
         a.payments.map((x: any, i: number) => (
           <p key={i}>
@@ -670,7 +736,7 @@ export function Plan({ a, api, update }: any) {
           </p>
         ))
       ) : (
-        <p>No payments recorded yet.</p>
+        <p>{ui("No payments recorded yet.")}</p>
       )}
     </section>
   );
@@ -710,7 +776,7 @@ export function PaymentRequest({ order, bakery }: any) {
         .then((r) => {
           if (active) setQr(r);
         })
-        .catch(() => report("Could not generate QR."));
+        .catch(() => report(ui("Could not generate QR.")));
     return () => {
       active = false;
     };
@@ -718,20 +784,20 @@ export function PaymentRequest({ order, bakery }: any) {
   return (
     <div className="collect">
       <p>
-        {order.name} · Due <b>{rupees(due / 100)}</b>
+        {order.name} {ui("· Due")} <b>{rupees(due / 100)}</b>
       </p>
       <div className="tabs">
         {half > 0 && (
           <button onClick={() => setValue((half / 100).toFixed(2))}>
-            Reach 50% advance
+            {ui("Reach 50% advance")}
           </button>
         )}
         <button onClick={() => setValue((due / 100).toFixed(2))}>
-          Full balance
+          {ui("Full balance")}
         </button>
       </div>
       <label>
-        Request amount (₹)
+        {ui("Request amount (₹)")}
         <input
           type="number"
           min="0.01"
@@ -742,7 +808,7 @@ export function PaymentRequest({ order, bakery }: any) {
         />
       </label>
       <label>
-        Bakery UPI ID
+        {ui("Bakery UPI ID")}
         <input
           value={vpa}
           autoComplete="off"
@@ -752,23 +818,24 @@ export function PaymentRequest({ order, bakery }: any) {
         />
       </label>
       <p>
-        This ID stays on this device. Confirm the recipient in the payment app
-        before paying. Only record money received after checking your bank.
+        {ui(
+          "This ID stays on this device. Confirm the recipient in the payment app before paying. Only record money received after checking your bank.",
+        )}
       </p>
       {qr && valid ? (
         <>
-          <img width="230" src={qr} alt="UPI payment request" />
+          <img width="230" src={qr} alt={ui("UPI payment request")} />
           <b>
             {rupees(amount / 100)} · {id}
           </b>
           <a className="primary" download="bakery-payment.png" href={qr}>
-            Save payment QR
+            {ui("Save payment QR")}
           </a>
         </>
       ) : (
-        vpa && <p role="alert">Check the UPI ID and amount due.</p>
+        vpa && <p role="alert">{ui("Check the UPI ID and amount due.")}</p>
       )}
-      {error && <p>{error}</p>}
+      {error && <p>{ui(error)}</p>}
     </div>
   );
 }

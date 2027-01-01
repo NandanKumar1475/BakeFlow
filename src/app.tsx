@@ -1,9 +1,9 @@
+import { ui } from "./locale";
 import {
   chatFields,
   Workshop,
   Tracking,
   PassTools,
-  Language,
   barLabel,
 } from "./Workshop";
 import { ThemeButton } from "./Theme";
@@ -48,6 +48,7 @@ import {
 } from "./Service";
 import { Quote } from "./Quote";
 import { draft } from "./draft";
+import { locale, changeLocale, Languages } from "./locale";
 import { translate } from "./language";
 import { packageSite } from "./site";
 import { Month, Responses, Trends, Costing, metrics } from "./Management";
@@ -113,7 +114,7 @@ async function exportPage(b: any, pwa = false) {
     const [code, style, notice] = await Promise.all(
       ["/main.js", "/style.css", "/NOTICE.txt"].map(async (url) => {
         const response = await fetch(url);
-        if (!response.ok) throw Error("Export assets unavailable.");
+        if (!response.ok) throw Error(ui("Export assets unavailable."));
         return response.text();
       }),
     );
@@ -223,10 +224,10 @@ function Share({ b }: any) {
   }, [url]);
   return (
     <>
-      <Field label="Storefront URL" v={url} set={set} />
+      <Field label={ui("Storefront URL")} v={url} set={set} />
       {qr && (
         <>
-          <img width="220" src={qr} alt="Menu QR" />
+          <img width="220" src={qr} alt={ui("Menu QR")} />
           <p>
             <a href={qr} download="menu.png">
               {t("Download QR code")}
@@ -259,8 +260,9 @@ function Shop({ b: initial, publicDemo = false }: any) {
       mode: b.fulfilment === "Delivery" ? "Delivery" : "Pickup",
     }),
     [alt, H] = state(false);
-  let [hi, Lang] = state(false),
-    [copied, Copy] = state(false);
+  const hi = locale === "hi",
+    Lang = (on: boolean) => changeLocale(on ? "hi" : "en", false);
+  let [copied, Copy] = state(false);
   let products = b.products.filter((x: any) => x.available),
     cats = ["All", ...new Set<string>(products.map((x: any) => x.category))];
   const startWeight = list(b.weights)[0];
@@ -341,7 +343,9 @@ function Shop({ b: initial, publicDemo = false }: any) {
   let msg = [
     hi
       ? "नमस्ते " + b.name + "! कृपया उपलब्धता बताएं।"
-      : "Hello " + b.name + "! Please check availability for:",
+      : locale === "mr"
+        ? "नमस्कार " + b.name + "! कृपया उपलब्धता कळवा."
+        : "Hello " + b.name + "! Please check availability for:",
     ref,
     ...cart.map(
       (x) =>
@@ -370,7 +374,9 @@ function Shop({ b: initial, publicDemo = false }: any) {
     t("Estimate") + ": " + money(total),
     hi
       ? "कृपया कीमत और समय की पुष्टि करें।"
-      : "Please confirm the final price and slot.",
+      : locale === "mr"
+        ? "कृपया अंतिम किंमत आणि वेळ निश्चित करा."
+        : "Please confirm the final price and slot.",
   ].join("\n");
   let field = (key: string, label: string, options?: string[], props = {}) => (
     <Field
@@ -388,24 +394,26 @@ function Shop({ b: initial, publicDemo = false }: any) {
   let custom = cakes[0];
   return (
     <LangContext.Provider value={t}>
-      <div lang={hi ? "hi" : "en"} className="shop" data-theme={b.theme}>
+      <div lang={locale} className="shop" data-theme={b.theme}>
         {b.readOnly && (
           <p className="offline" role="status">
-            Backup menu · Prices and availability may have changed. Please check
-            again before ordering.
+            {ui(
+              "Backup menu · Prices and availability may have changed. Please check again before ordering.",
+            )}
           </p>
         )}
         {standalone && !navigator.onLine && (
           <p className="offline">
-            Offline menu · Reconnect before sending. Prices and slots may have
-            changed.
+            {ui(
+              "Offline menu · Reconnect before sending. Prices and slots may have changed.",
+            )}
           </p>
         )}
         {publicDemo && (
           <div className="demoBar">
-            <a href="/">← IcingDesk</a>
-            <span>Demo only · Use sample details</span>
-            <a href="/#request">Get your own website →</a>
+            <a href="/">{ui("← IcingDesk")}</a>
+            <span>{ui("Demo only · Use sample details")}</span>
+            <a href="/#request">{ui("Get your own website →")}</a>
           </div>
         )}
         <header className="wrap row">
@@ -430,9 +438,7 @@ function Shop({ b: initial, publicDemo = false }: any) {
             {(publicDemo || connected || standalone || path === "/") && (
               <ThemeButton compact hi={hi} />
             )}
-            <button className="language" onClick={() => Lang(!hi)}>
-              {hi ? "EN" : "हिंदी"}
-            </button>
+            <Languages />
             <button
               aria-label={t("Share menu")}
               onClick={() => M("Share menu")}
@@ -451,7 +457,7 @@ function Shop({ b: initial, publicDemo = false }: any) {
         </header>
         <main className="wrap">
           <section className="hero">
-            <img src={b.cover} alt="Bakery showcase" />
+            <img src={b.cover} alt={ui("Bakery showcase")} />
             <article>
               <small>
                 <MapPin size={15} />
@@ -484,14 +490,15 @@ function Shop({ b: initial, publicDemo = false }: any) {
           {b.offer && <p className="season">{b.offer}</p>}
           {lost && (
             <p role="status">
-              That product is unavailable. Choose from the current menu.
+              {ui("That product is unavailable. Choose from the current menu.")}
             </p>
           )}
           <Gallery {...{ products, open, hi }} />
           {!!b.reviews?.length && (
             <details className="designBook">
               <summary>
-                {hi ? "ग्राहक समीक्षा" : "Customer reviews"} · {b.reviews.length}
+                {hi ? "ग्राहक समीक्षा" : ui("Customer reviews")} ·{" "}
+                {b.reviews.length}
               </summary>
               {b.reviews.map((r: any, i: number) => (
                 <blockquote key={i}>
@@ -542,7 +549,7 @@ function Shop({ b: initial, publicDemo = false }: any) {
                   <img loading={i > 3 ? "lazy" : "eager"} src={x.pic} alt="" />
                   {b.bestSeller === x.name && (
                     <small className="best">
-                      {hi ? "सबसे लोकप्रिय" : "Bestseller"}
+                      {hi ? "सबसे लोकप्रिय" : ui("Bestseller")}
                     </small>
                   )}
                   <b>{x.name}</b>
@@ -551,7 +558,7 @@ function Shop({ b: initial, publicDemo = false }: any) {
                     {x.cake
                       ? Number(list(b.weights)[0]) < 1
                         ? Number(list(b.weights)[0]) * 1000 + " g"
-                        : list(b.weights)[0] + " kg"
+                        : list(b.weights)[0] + ui(" kg")
                       : x.unit}
                   </span>
                   <Plus size={19} />
@@ -568,9 +575,9 @@ function Shop({ b: initial, publicDemo = false }: any) {
             </button>
             {!standalone && path === "/" && (
               <>
-                <a href="/edit">Store editor</a>
+                <a href="/edit">{ui("Store editor")}</a>
                 <a href="/business">IcingDesk</a>
-                <a href="/owner">Sign in</a>
+                <a href="/owner">{ui("Sign in")}</a>
               </>
             )}
           </footer>
@@ -629,7 +636,7 @@ function Shop({ b: initial, publicDemo = false }: any) {
                 <h3>{p.name}</h3>
                 {p.cake && cakes.length > 1 && (
                   <Field
-                    label="Cake base"
+                    label={ui("Cake base")}
                     options={cakes.map((x: any) => x.name)}
                     v={p.name}
                     set={(name: string) => {
@@ -661,7 +668,7 @@ function Shop({ b: initial, publicDemo = false }: any) {
                       ))}
                     </div>
                     <Field
-                      label="Cake message"
+                      label={ui("Cake message")}
                       maxLength={36}
                       v={o.Message}
                       set={(v: string) => O({ ...o, Message: v })}
@@ -762,7 +769,7 @@ function Shop({ b: initial, publicDemo = false }: any) {
                             ])
                           }
                         >
-                          {hi ? "जोड़ें" : "Pair with"} {z.name} · +
+                          {hi ? "जोड़ें" : ui("Pair with")} {z.name} · +
                           {money(z.price)}
                         </button>
                       ))}
@@ -836,7 +843,7 @@ function Shop({ b: initial, publicDemo = false }: any) {
                         M("Review enquiry");
                       else {
                         F({ ...f, time: "" });
-                        alert("That slot has passed. Choose a later time.");
+                        alert(ui("That slot has passed. Choose a later time."));
                       }
                     }}
                   >
@@ -879,7 +886,7 @@ function Shop({ b: initial, publicDemo = false }: any) {
                     <div className="checkoutTotals">
                       <div>
                         <span>
-                          {hi ? "उत्पाद" : "Items"} ({count})
+                          {hi ? "उत्पाद" : ui("Items")} ({count})
                         </span>
                         {money(total - fee)}
                       </div>
@@ -901,7 +908,7 @@ function Shop({ b: initial, publicDemo = false }: any) {
                       {busy
                         ? hi
                           ? "जाँच रहे हैं…"
-                          : "Checking availability…"
+                          : ui("Checking availability…")
                         : t("Review enquiry")}{" "}
                       <ArrowRight size={17} />
                     </button>
@@ -925,7 +932,7 @@ function Shop({ b: initial, publicDemo = false }: any) {
                       alert(
                         hi
                           ? "कृपया संदेश चुनकर कॉपी करें।"
-                          : "Select and copy the message above.",
+                          : ui("Select and copy the message above."),
                       );
                     }
                   }}
@@ -968,7 +975,7 @@ function Shop({ b: initial, publicDemo = false }: any) {
 function menuPhoto(canvas: HTMLCanvasElement) {
   const prefix = "data:image/webp;base64,";
   const url = canvas.toDataURL("image/webp", 0.8);
-  if (!url.startsWith(prefix)) throw Error("Unsupported WebP encoder");
+  if (!url.startsWith(prefix)) throw Error(ui("Unsupported WebP encoder"));
   const raw = atob(url.slice(prefix.length));
   const uint = (i: number) =>
     raw.charCodeAt(i) +
@@ -980,7 +987,7 @@ function menuPhoto(canvas: HTMLCanvasElement) {
     const n = uint(i + 4),
       end = i + 8 + n + (n % 2),
       tag = raw.slice(i, i + 4);
-    if (!n || end > raw.length) throw Error("Invalid photo");
+    if (!n || end > raw.length) throw Error(ui("Invalid photo"));
     if (tag === "VP8X") {
       chunks +=
         raw.slice(i, i + 8) +
@@ -1032,7 +1039,9 @@ function Photo({ label, set }: any) {
             set(menuPhoto(c));
           } catch {
             alert(
-              "Choose a valid PNG, JPEG or WebP under 8 MB. If your browser cannot encode WebP, try Chrome or Edge.",
+              ui(
+                "Choose a valid PNG, JPEG or WebP under 8 MB. If your browser cannot encode WebP, try Chrome or Edge.",
+              ),
             );
           }
         }}
@@ -1098,7 +1107,7 @@ function Editor({ initial, onSave, permissions }: any) {
     return (
       <>
         <button className="primary" onClick={() => V(false)}>
-          Back to editor
+          {ui("Back to editor")}
         </button>
         <Shop b={b} publicDemo={path === "/demo"} />
       </>
@@ -1115,13 +1124,15 @@ function Editor({ initial, onSave, permissions }: any) {
         if (serviceError(b)) return alert(serviceError(b));
         if (!check(b))
           return alert(
-            "Check required names, web address, product categories, weights and times. Use unique comma-separated options, 24-hour slots and valid dates.",
+            ui(
+              "Check required names, web address, product categories, weights and times. Use unique comma-separated options, 24-hour slots and valid dates.",
+            ),
           );
         if (
           new Set(b.products.map((x: any) => x.name.toLowerCase().trim()))
             .size !== b.products.length
         )
-          return alert("Give each product a unique name.");
+          return alert(ui("Give each product a unique name."));
         try {
           let action = (e.nativeEvent as SubmitEvent).submitter?.id;
           if (action === "preview") V(true);
@@ -1137,41 +1148,42 @@ function Editor({ initial, onSave, permissions }: any) {
         }
       }}
     >
-      <h2>Store editor</h2>
+      <h2>{ui("Store editor")}</h2>
       {cloud && (
         <p className="reviewBox">
-          Choose your own cover and product photos. Check each price, flavour,
-          fee and pickup time before publishing. Changing a saved WhatsApp
-          number pauses the public menu for a new review.
+          {ui(
+            "Choose your own cover and product photos. Check each price, flavour, fee and pickup time before publishing. Changing a saved WhatsApp number pauses the public menu for a new review.",
+          )}
         </p>
       )}
       <div className="brand-strip" data-theme={b.theme}>
-        <img src={b.cover} alt="Current cover" />
+        <img src={b.cover} alt={ui("Current cover")} />
         <div>
           <small>{b.city}</small>
           <h3>{b.name}</h3>
           <span>
-            {b.products.filter((x: any) => x.available).length} visible items ·{" "}
-            {b.theme}
+            {b.products.filter((x: any) => x.available).length}{" "}
+            {ui("visible items ·")} {b.theme}
           </span>
         </div>
       </div>
       <details>
-        <summary>Back up or restore a menu</summary>
+        <summary>{ui("Back up or restore a menu")}</summary>
         <p>
-          The file contains your public menu and contact information. Restoring
-          replaces unsaved edits. Save to apply.
+          {ui(
+            "The file contains your public menu and contact information. Restoring replaces unsaved edits. Save to apply.",
+          )}
         </p>
         {(b.allowExport !== false || path === "/admin") && (
           <button
             type="button"
             onClick={() => save("bakery.json", JSON.stringify(b))}
           >
-            Download menu data
+            {ui("Download menu data")}
           </button>
         )}
         <label>
-          Restore from JSON
+          {ui("Restore from JSON")}
           <input
             type="file"
             accept=".json"
@@ -1182,7 +1194,7 @@ function Editor({ initial, onSave, permissions }: any) {
                 if (f.size > 12000000) throw Error();
                 const data = JSON.parse(await f.text());
                 if (!check(data) || serviceError(data)) throw Error();
-                if (confirm("Replace unsaved edits with this menu?")) {
+                if (confirm(ui("Replace unsaved edits with this menu?"))) {
                   B({
                     ...data,
                     custom: b.custom,
@@ -1192,7 +1204,7 @@ function Editor({ initial, onSave, permissions }: any) {
                   N("Restored · save to apply");
                 }
               } catch {
-                alert("Choose a valid IcingDesk menu under 12 MB.");
+                alert(ui("Choose a valid IcingDesk menu under 12 MB."));
               }
             }}
           />
@@ -1200,7 +1212,7 @@ function Editor({ initial, onSave, permissions }: any) {
       </details>
       {onSave.local && (
         <Field
-          label="Demo preset · replaces unsaved changes"
+          label={ui("Demo preset · replaces unsaved changes")}
           v=""
           options={["", "Butter & Bloom", "Pista Bakehouse", "Cocoa Lane"]}
           set={async (name: string) => {
@@ -1225,13 +1237,14 @@ function Editor({ initial, onSave, permissions }: any) {
       )}
       <p>
         {onSave.local
-          ? "Drafts stay in this browser. Export after each change."
-          : "Save to update your live store."}{" "}
-        Prices in rupees. Your menu fields are public. Leave the phone blank to
-        disable enquiries.
+          ? ui("Drafts stay in this browser. Export after each change.")
+          : ui("Save to update your live store.")}{" "}
+        {ui(
+          "Prices in rupees. Your menu fields are public. Leave the phone blank to disable enquiries.",
+        )}
       </p>
       <section className="panel">
-        <h3>Bakery profile</h3>
+        <h3>{ui("Bakery profile")}</h3>
         <div className="two">
           {field("name", "Bakery")}
           {field("city", "City")}
@@ -1241,12 +1254,15 @@ function Editor({ initial, onSave, permissions }: any) {
           {field("description", "About")}
           {field("link", "Published URL (https)")}
           {field("offer", "Announcement")}
-          <Photo label="Logo" set={(logo: string) => B({ ...b, logo })} />
-          <Photo label="Cover" set={(cover: string) => B({ ...b, cover })} />
+          <Photo label={ui("Logo")} set={(logo: string) => B({ ...b, logo })} />
+          <Photo
+            label={ui("Cover")}
+            set={(cover: string) => B({ ...b, cover })}
+          />
         </div>
       </section>
       <section className="panel">
-        <h3>Collection and delivery</h3>
+        <h3>{ui("Collection and delivery")}</h3>
         <div className="two">
           {field("fulfilment", "Order methods", ["Both", "Pickup", "Delivery"])}
           {field("pickup", "Public pickup location")}
@@ -1263,19 +1279,19 @@ function Editor({ initial, onSave, permissions }: any) {
             set={(zones) => B({ ...b, zones })}
           />
         )}
-        <h4>Booking limits</h4>
+        <h4>{ui("Booking limits")}</h4>
         <div className="two">
           {field("dailyLimit", "Orders per day")}
           {field("slotLimit", "Orders per time slot")}
         </div>
         <p>
-          Zero means unlimited. Confirmed orders and later stages count. Live
-          stores hide full dates and times. Independent exports only use your
-          manual closures.
+          {ui(
+            "Zero means unlimited. Confirmed orders and later stages count. Live stores hide full dates and times. Independent exports only use your manual closures.",
+          )}
         </p>
       </section>
       <section className="panel">
-        <h3>Cake options</h3>
+        <h3>{ui("Cake options")}</h3>
         <div className="two">
           {field("recipe", "Recipes", ["Both", "Eggless", "With egg"])}
           {field("eggFee", "Eggless surcharge")}
@@ -1285,7 +1301,7 @@ function Editor({ initial, onSave, permissions }: any) {
           {field("weights", "Weights in kg · comma separated")}
         </div>
       </section>
-      <h2>Products</h2>
+      <h2>{ui("Products")}</h2>
       {!onSave.local && (
         <label>
           <input
@@ -1293,13 +1309,15 @@ function Editor({ initial, onSave, permissions }: any) {
             checked={!!b.highlight}
             onChange={() => B({ ...b, highlight: !b.highlight })}
           />
-          Show a bestseller on my live store when one product leads with at
-          least three delivered orders. Static copies omit this label.
+          {ui(
+            "Show a bestseller on my live store when one product leads with at least three delivered orders. Static copies omit this label.",
+          )}
         </label>
       )}
       <p>
-        Cakes use a 500 g base. Prices scale with weight. Add-ons apply once per
-        cake.
+        {ui(
+          "Cakes use a 500 g base. Prices scale with weight. Add-ons apply once per cake.",
+        )}
       </p>
       {b.products.map((x: any, i: number) => {
         let update = (y: any) =>
@@ -1316,22 +1334,22 @@ function Editor({ initial, onSave, permissions }: any) {
             }}
           >
             <summary>
-              <img width="62" height="58" src={x.pic} alt="Product" />
+              <img width="62" height="58" src={x.pic} alt={ui("Product")} />
               <div>
-                <b>{x.name || "New product"}</b>
+                <b>{x.name || ui("New product")}</b>
                 <p>
                   {x.category} · {money(x.price)} ·{" "}
-                  {x.available ? "Visible" : "Hidden"}
+                  {x.available ? ui("Visible") : ui("Hidden")}
                 </p>
               </div>
               <ChevronRight size={18} />
             </summary>
             <div className="row">
-              <b>Product details</b>
+              <b>{ui("Product details")}</b>
               <button
                 type="button"
                 onClick={() => {
-                  if (confirm("Remove this product?"))
+                  if (confirm(ui("Remove this product?")))
                     B({
                       ...b,
                       products: b.products.filter(
@@ -1340,7 +1358,7 @@ function Editor({ initial, onSave, permissions }: any) {
                     });
                 }}
               >
-                Delete
+                {ui("Delete")}
               </button>
             </div>
             <div className="two">
@@ -1349,7 +1367,7 @@ function Editor({ initial, onSave, permissions }: any) {
               {field("price", "Price", undefined, x, update)}
               {!x.cake && (
                 <Field
-                  label="Cake add-on"
+                  label={ui("Cake add-on")}
                   v={x.pairing || "Auto"}
                   options={["Auto", "Featured", "Never"]}
                   set={(pairing: string) => update({ ...x, pairing })}
@@ -1359,7 +1377,7 @@ function Editor({ initial, onSave, permissions }: any) {
               {["pic", "extra"].map((k, j) => (
                 <Photo
                   key={k}
-                  label={j ? "Second angle" : "Product image"}
+                  label={j ? ui("Second angle") : ui("Product image")}
                   set={(s: string) => update({ ...x, [k]: s })}
                 />
               ))}
@@ -1379,7 +1397,9 @@ function Editor({ initial, onSave, permissions }: any) {
                     })
                   }
                 />
-                {k === "cake" ? "Customisable cake" : "Available on menu"}
+                {k === "cake"
+                  ? ui("Customisable cake")
+                  : ui("Available on menu")}
               </label>
             ))}
           </details>
@@ -1406,18 +1426,18 @@ function Editor({ initial, onSave, permissions }: any) {
           })
         }
       >
-        + Add product
+        {ui("+ Add product")}
       </button>
       <div className="tools">
-        <button className="primary">Save</button>
-        <button id="preview">Preview</button>
+        <button className="primary">{ui("Save")}</button>
+        <button id="preview">{ui("Preview")}</button>
         {b.allowExport !== false && (
           <>
-            <button id="export">Export HTML</button>
-            <button id="pwa">Site ZIP</button>
+            <button id="export">{ui("Export HTML")}</button>
+            <button id="pwa">{ui("Site ZIP")}</button>
           </>
         )}
-        <output>{notice}</output>
+        <output>{ui(notice)}</output>
       </div>
     </form>
   );
@@ -1452,7 +1472,7 @@ function Practice() {
       ],
       orders: ["Confirmed", "Delivered", "Enquiry"].map((status, i) => ({
         name: ["Asha", "Kabir", "Mira"][i],
-        detail: "Sample celebration cake",
+        detail: ui("Sample celebration cake"),
         product: cake.name,
         date,
         time: ["16:00", "10:00", "18:00"][i],
@@ -1466,13 +1486,15 @@ function Practice() {
   return (
     <main className="office desk">
       <div className="row">
-        <a href="/">← IcingDesk</a>
+        <a href="/">{ui("← IcingDesk")}</a>
         <ThemeButton />
-        <button onClick={() => location.reload()}>Reset demo</button>
+        <button onClick={() => location.reload()}>{ui("Reset demo")}</button>
       </div>
       <p className="hint">
-        Practice dashboard · Changes stay in memory until refresh. Use sample
-        details only. <a href="/register">Create your workspace ↗</a>
+        {ui(
+          "Practice dashboard · Changes stay in memory until refresh. Use sample details only.",
+        )}{" "}
+        <a href="/register">{ui("Create your workspace ↗")}</a>
       </p>
       <Owner a={a} U={U} />
     </main>
@@ -1526,14 +1548,14 @@ async function app() {
         !new URLSearchParams(location.search).has("fallback")
       ) {
         location.replace(alternate + path + "?fallback=1");
-        return <main className="desk">Trying the backup menu…</main>;
+        return <main className="desk">{ui("Trying the backup menu…")}</main>;
       }
       return (
         <main className="desk">
           <ThemeButton compact />
-          <h2>Menu temporarily unavailable</h2>
-          <p>Please try again in a few minutes.</p>
-          <button onClick={() => location.reload()}>Retry</button>
+          <h2>{ui("Menu temporarily unavailable")}</h2>
+          <p>{ui("Please try again in a few minutes.")}</p>
+          <button onClick={() => location.reload()}>{ui("Retry")}</button>
         </main>
       );
     }
@@ -1541,9 +1563,9 @@ async function app() {
       return (
         <main className="desk">
           <ThemeButton compact />
-          <h2>Store unavailable</h2>
-          <p>This menu is private or temporarily closed.</p>
-          <a href="/">Visit IcingDesk</a>
+          <h2>{ui("Store unavailable")}</h2>
+          <p>{ui("This menu is private or temporarily closed.")}</p>
+          <a href="/">{ui("Visit IcingDesk")}</a>
         </main>
       );
     let b = await r.json();
@@ -1565,7 +1587,7 @@ async function app() {
     return (
       <main className="desk">
         <div className="row">
-          <a href="/">← Storefront</a>
+          <a href="/">{ui("← Storefront")}</a>
           <ThemeButton compact />
         </div>
         <Editor
@@ -1581,7 +1603,14 @@ async function app() {
   return <Shop b={sample} />;
 }
 app()
-  .then((x) => createRoot($("#root")!).render(x))
+  .then((x) => {
+    const root = createRoot($("#root")!);
+    function paint() {
+      root.render(React.cloneElement(x));
+    }
+    window.addEventListener("icing-language", paint);
+    paint();
+  })
   .catch(() => ($("#root")!.textContent = "Unable to open. Please reload."));
 
 class WorkspaceUnavailable extends Error {}
@@ -1602,12 +1631,36 @@ async function api(path: string, x: any = {}) {
   }).catch(unavailable);
   if (r.status >= 500) return unavailable();
   const data = await r.json().catch(unavailable);
-  if (!r.ok) throw Error(data.error);
+  if (!r.ok) throw Error(ui(data.error));
   return data;
 }
 function csv(name: string, data: any[]) {
   const columns = [...new Set(data.flatMap((x) => Object.keys(x)))];
-  let rows = [columns, ...data.map((row) => columns.map((k) => row[k] ?? ""))];
+  const labels: Record<string, string> = {
+    period: "Report month",
+    deliveredSales: "Delivered sales",
+    expenses: "Expenses",
+    balanceDue: "Balance due",
+    estimatedProfit: "Profit estimate",
+    name: "Name",
+    date: "Date",
+    time: "Time (IST)",
+    amount: "Amount",
+    paid: "· Paid",
+    phone: "Phone",
+    detail: "Details",
+    product: "Product",
+    status: "Status",
+    unit: "Unit",
+    source: "Order enquiry",
+    ref: "Order",
+  };
+  let rows = [
+    columns.map((k) => (locale === "en" ? k : ui(labels[k] || k))),
+    ...data.map((row) =>
+      columns.map((k) => (k === "status" ? ui(row[k] ?? "") : (row[k] ?? ""))),
+    ),
+  ];
   save(
     name + ".csv",
     "\ufeff" +
@@ -1630,7 +1683,7 @@ function csv(name: string, data: any[]) {
 function Password({ done, close }: any) {
   let [err, E] = state("");
   return (
-    <Modal title="Change password" close={close}>
+    <Modal title={ui("Change password")} close={close}>
       <form
         onSubmit={async (e) => {
           e.preventDefault();
@@ -1646,7 +1699,7 @@ function Password({ done, close }: any) {
         }}
       >
         <label>
-          Current password
+          {ui("Current password")}
           <input
             type="password"
             name="current"
@@ -1655,7 +1708,7 @@ function Password({ done, close }: any) {
           />
         </label>
         <label>
-          New password
+          {ui("New password")}
           <input
             type="password"
             name="next"
@@ -1665,9 +1718,13 @@ function Password({ done, close }: any) {
             required
           />
         </label>
-        <p>Use at least 12 characters. Saving signs you out on all devices.</p>
-        <p role="alert">{err}</p>
-        <button className="primary">Change and sign out</button>
+        <p>
+          {ui(
+            "Use at least 12 characters. Saving signs you out on all devices.",
+          )}
+        </p>
+        <p role="alert">{ui(err)}</p>
+        <button className="primary">{ui("Change and sign out")}</button>
       </form>
     </Modal>
   );
@@ -1693,15 +1750,16 @@ function Account() {
   }, []);
   const workspaceClass = "desk office";
   if (a === undefined)
-    return <main className={workspaceClass}>Opening workspace…</main>;
+    return <main className={workspaceClass}>{ui("Opening workspace…")}</main>;
   return (
     <main className={workspaceClass}>
       <div className="row">
         <a href={cloud ? "/" : "/business"}>
           <img alt="IcingDesk" width="165" src="/logo.svg" />
         </a>
+        {(!a || path === "/admin") && <Languages />}
         <ThemeButton />
-        {a && <button onClick={() => show(true)}>Password</button>}
+        {a && <button onClick={() => show(true)}>{ui("Password")}</button>}
         {password && (
           <Password
             close={() => show(false)}
@@ -1725,19 +1783,22 @@ function Account() {
               }
             }}
           >
-            Sign out
+            {ui("Sign out")}
           </button>
         )}
       </div>
-      {a && err && <p role="alert">{err}</p>}
+      {a && err && <p role="alert">{ui(err)}</p>}
       {cloud && a?.initialPassword && (
         <section className="panel" role="status">
-          <h3>Secure your platform account</h3>
+          <h3>{ui("Secure your platform account")}</h3>
           <p>
-            You’re using the initial admin password. Choose a private password
-            before accepting payments or onboarding bakeries.
+            {ui(
+              "You’re using the initial admin password. Choose a private password before accepting payments or onboarding bakeries.",
+            )}
           </p>
-          <button onClick={() => show(true)}>Change initial password</button>
+          <button onClick={() => show(true)}>
+            {ui("Change initial password")}
+          </button>
         </section>
       )}
       {!a ? (
@@ -1763,9 +1824,11 @@ function Account() {
             }
           }}
         >
-          <h2>{path === "/admin" ? "Platform" : "Bakery"} sign in</h2>
+          <h2>
+            {path === "/admin" ? ui("Platform") : ui("Bakery")} {ui("sign in")}
+          </h2>
           <label>
-            Account ID
+            {ui("Account ID")}
             <input
               name="slug"
               autoComplete="username"
@@ -1774,7 +1837,7 @@ function Account() {
             />
           </label>
           <label>
-            Password
+            {ui("Password")}
             <input
               type="password"
               name="password"
@@ -1782,21 +1845,22 @@ function Account() {
               required
             />
           </label>
-          <p role="alert">{err}</p>
+          <p role="alert">{ui(err)}</p>
           <button className="primary" disabled={busy}>
-            {busy ? "Signing in…" : "Sign in"}
+            {busy ? ui("Signing in…") : ui("Sign in")}
           </button>
           {cloud && offline && (
             <p>
               <a href={alternate + path} rel="noreferrer">
-                Open the {win.bakeWorker ? "Netlify" : "Cloudflare"} workspace ↗
+                {ui("Open the")} {win.bakeWorker ? "Netlify" : "Cloudflare"}{" "}
+                {ui("workspace ↗")}
               </a>
             </p>
           )}
           {cloud && path !== "/admin" && (
             <div className="authLinks">
-              <a href="/register">Create a bakery</a>
-              <a href="/recover">Recover access</a>
+              <a href="/register">{ui("Create a bakery")}</a>
+              <a href="/recover">{ui("Recover access")}</a>
             </div>
           )}
         </form>
@@ -1809,7 +1873,7 @@ function Account() {
   );
 }
 function Owner({ a, U }: any) {
-  const [lang, L] = state(() => localStorage.getItem("desk-lang") || "en");
+  const lang = locale;
   const tr = (k: string) => barLabel(lang, k);
   const [period, setPeriod] = state("");
   const shopLink = (cloud ? publicSite : "") + "/s/" + a.slug;
@@ -1916,18 +1980,18 @@ function Owner({ a, U }: any) {
     current = Math.max(0, Math.min(page, pages - 1)),
     start = current * size;
   const pager = pages > 1 && (
-    <nav className="resultPages" aria-label="Record pages">
+    <nav className="resultPages" aria-label={ui("Record pages")}>
       <button disabled={!current} onClick={() => setPage(current - 1)}>
-        Previous
+        {ui("Previous")}
       </button>
       <span aria-live="polite">
-        {start + 1}–{Math.min(start + size, count)} of {count}
+        {start + 1}–{Math.min(start + size, count)} {ui("of")} {count}
       </span>
       <button
         disabled={current >= pages - 1}
         onClick={() => setPage(current + 1)}
       >
-        Next
+        {ui("Next")}
       </button>
     </nav>
   );
@@ -1941,13 +2005,13 @@ function Owner({ a, U }: any) {
     <>
       <div className="row">
         <h2>{b.name}</h2>
-        <Language lang={lang} set={L} demo={a.sandbox} />
+        <Languages dashboard demo={a.sandbox} />
         {(!cloud || a.live) && <a href={shopLink}>{tr("Visit store")} ↗</a>}
       </div>
       <div
         className="tabs workspaceTabs"
         role="group"
-        aria-label="Workspace sections"
+        aria-label={ui("Workspace sections")}
       >
         {[
           "Overview",
@@ -2008,12 +2072,11 @@ function Owner({ a, U }: any) {
         <>
           <Plan a={a} api={api} update={U} />
           <section className="panel launch">
-            <h3>Private workspace backup</h3>
+            <h3>{ui("Private workspace backup")}</h3>
             <p>
-              Includes your menu, customer records, recipes, expenses and stock.
-              Keep this file on an encrypted device. It contains no passwords or
-              payment credentials. Restoring a backup revokes tracking links and
-              removes associated feedback.
+              {ui(
+                "Includes your menu, customer records, recipes, expenses and stock. Keep this file on an encrypted device. It contains no passwords or payment credentials. Restoring a backup revokes tracking links and removes associated feedback.",
+              )}
             </p>
             <div className="tabs">
               <button
@@ -2032,10 +2095,10 @@ function Owner({ a, U }: any) {
                   )
                 }
               >
-                Download backup
+                {ui("Download backup")}
               </button>
               <label>
-                Restore backup
+                {ui("Restore backup")}
                 <input
                   type="file"
                   accept=".json"
@@ -2044,7 +2107,8 @@ function Owner({ a, U }: any) {
                     e.target.value = "";
                     if (!file) return;
                     try {
-                      if (file.size > 3850000) throw Error("File too large.");
+                      if (file.size > 3850000)
+                        throw Error(ui("File too large."));
                       const d = JSON.parse(await file.text());
                       if (
                         d.slug !== a.slug ||
@@ -2052,10 +2116,12 @@ function Owner({ a, U }: any) {
                         !check(d.b) ||
                         !d.l
                       )
-                        throw Error("Choose a backup for this bakery.");
+                        throw Error(ui("Choose a backup for this bakery."));
                       if (
                         confirm(
-                          "Replace this bakery’s menu and records with the backup? Download the current backup first. Live menu changes take effect immediately.",
+                          ui(
+                            "Replace this bakery’s menu and records with the backup? Download the current backup first. Live menu changes take effect immediately.",
+                          ),
                         )
                       ) {
                         await write(d.b, {
@@ -2090,7 +2156,7 @@ function Owner({ a, U }: any) {
             />
           )}
           {shareMenu && (
-            <Modal title="Share menu" close={() => setSharing(false)}>
+            <Modal title={ui("Share menu")} close={() => setSharing(false)}>
               <Share b={{ link: shopLink }} />
             </Modal>
           )}
@@ -2127,7 +2193,9 @@ function Owner({ a, U }: any) {
                 onChange={(e) => setPeriod(e.target.value)}
               />
             </label>
-            {period && <button onClick={() => setPeriod("")}>All dates</button>}
+            {period && (
+              <button onClick={() => setPeriod("")}>{ui("All dates")}</button>
+            )}
             <button
               onClick={() =>
                 csv("results-" + (period || "all"), [
@@ -2161,8 +2229,10 @@ function Owner({ a, U }: any) {
             ))}
           </div>
           <p>
-            {period || "All dates"} · Profit subtracts recorded expenses.
-            Balances exclude enquiries, pending and cancelled orders.
+            {period || ui("All dates")}{" "}
+            {ui(
+              "· Profit subtracts recorded expenses. Balances exclude enquiries, pending and cancelled orders.",
+            )}
           </p>
           <Trends orders={l.orders} />
           {b.allowStock !== false && (
@@ -2170,7 +2240,7 @@ function Owner({ a, U }: any) {
               <h3>{tr("Stock reminders")}</h3>
               <p>
                 {low.map((x: any) => x.name).join(", ") ||
-                  "No recorded items below threshold."}
+                  ui("No recorded items below threshold.")}
               </p>
             </>
           )}
@@ -2266,7 +2336,10 @@ function Owner({ a, U }: any) {
             />
           )}
           {pasting && (
-            <Modal title="Import from WhatsApp" close={() => paste(false)}>
+            <Modal
+              title={ui("Import from WhatsApp")}
+              close={() => paste(false)}
+            >
               <PasteEnquiry
                 chat={chatFields}
                 orders={l.orders}
@@ -2285,12 +2358,13 @@ function Owner({ a, U }: any) {
           {tab === "Customers" && (
             <>
               <p>
-                Group by phone, or by name when no number is recorded. Check for
-                shared names before erasing records.
+                {ui(
+                  "Group by phone, or by name when no number is recorded. Check for shared names before erasing records.",
+                )}
               </p>
               {customer && (
                 <button onClick={() => selectCustomer("")}>
-                  ← All customers
+                  {ui("← All customers")}
                 </button>
               )}
               {customers
@@ -2302,16 +2376,16 @@ function Owner({ a, U }: any) {
                     <section className="panel" key={id}>
                       <div className="row">
                         <b>
-                          {person.name} · {person.phone || "No phone"}
+                          {person.name} · {person.phone || ui("No phone")}
                         </b>
                         <span>
-                          {history.length} orders ·{" "}
+                          {history.length} {ui("orders ·")}{" "}
                           {money(
                             sum(
                               history.filter((x) => x.status === "Delivered"),
                             ),
                           )}{" "}
-                          delivered
+                          {ui("delivered")}
                         </span>
                       </div>
                       {person.phone && (
@@ -2337,18 +2411,18 @@ function Owner({ a, U }: any) {
                               selectCustomer(id);
                             }}
                           >
-                            Order history
+                            {ui("Order history")}
                           </button>
                         ) : (
                           <button
                             onClick={() => {
                               if (
                                 confirm(
-                                  "Erase all " +
+                                  ui("Erase all ") +
                                     history.length +
-                                    " orders for " +
+                                    ui(" orders for ") +
                                     person.name +
-                                    "? Revenue totals will change.",
+                                    ui("? Revenue totals will change."),
                                 )
                               ) {
                                 commit(rows.filter((x) => identity(x) !== id));
@@ -2356,7 +2430,7 @@ function Owner({ a, U }: any) {
                               }
                             }}
                           >
-                            Erase customer and orders
+                            {ui("Erase customer and orders")}
                           </button>
                         )}
                       </div>
@@ -2366,7 +2440,9 @@ function Owner({ a, U }: any) {
             </>
           )}
           {!view.length && (
-            <p>No matching records. Add one above or clear your filters.</p>
+            <p>
+              {ui("No matching records. Add one above or clear your filters.")}
+            </p>
           )}
           {(tab !== "Customers" || customer) &&
             view.slice(start, start + size).map((x, j) => (
@@ -2387,8 +2463,8 @@ function Owner({ a, U }: any) {
                       <span className="statusTag">{tr(x.status)}</span>
                       <span>
                         {x.source === "WhatsApp"
-                          ? "WhatsApp · " + x.ref
-                          : "Manual entry"}
+                          ? ui("WhatsApp · ") + x.ref
+                          : ui("Manual entry")}
                       </span>
                     </div>
                   )}
@@ -2397,13 +2473,13 @@ function Owner({ a, U }: any) {
                     {x.detail}
                   </p>
                   {stock
-                    ? x.amount + " left · minimum " + x.paid
+                    ? x.amount + ui(" left · minimum ") + x.paid
                     : money(x.amount)}{" "}
                   {orders &&
-                    " · Paid " +
+                    ui(" · Paid ") +
                       money(x.paid) +
                       (x.status !== "Cancelled"
-                        ? " · Due " + money(x.amount - x.paid)
+                        ? ui(" · Due ") + money(x.amount - x.paid)
                         : "")}
                   {orders && <Margin order={x} recipes={l.recipes} />}
                   {orders &&
@@ -2457,14 +2533,16 @@ function Owner({ a, U }: any) {
                             try {
                               await navigator.clipboard.writeText(link);
                               alert(
-                                "Reorder link copied. The customer selects options at current prices.",
+                                ui(
+                                  "Reorder link copied. The customer selects options at current prices.",
+                                ),
                               );
                             } catch {
-                              prompt("Copy this reorder link", link);
+                              prompt(ui("Copy this reorder link"), link);
                             }
                           }}
                         >
-                          Copy reorder link
+                          {ui("Copy reorder link")}
                         </button>
                       )}
                     {orders && (
@@ -2503,14 +2581,16 @@ function Owner({ a, U }: any) {
                             })
                           }
                         >
-                          Repeat
+                          {ui("Repeat")}
                         </button>
                         {x.status !== "Cancelled" && (
                           <button onClick={() => showQuote(x)}>
-                            View quote
+                            {ui("View quote")}
                           </button>
                         )}
-                        <button onClick={() => Z(x)}>Print / reply</button>
+                        <button onClick={() => Z(x)}>
+                          {ui("Print / reply")}
+                        </button>
                         {booked(x) && x.status !== "Delivered" && x.time && (
                           <button
                             onClick={() => {
@@ -2553,30 +2633,30 @@ function Owner({ a, U }: any) {
                               );
                             }}
                           >
-                            Calendar reminder
+                            {ui("Calendar reminder")}
                           </button>
                         )}
                         {x.status !== "Cancelled" && x.amount > x.paid && (
                           <button onClick={() => setPay(x)}>
-                            Request UPI payment
+                            {ui("Request UPI payment")}
                           </button>
                         )}
                       </>
                     )}
                     <button
                       onClick={() => {
-                        if (confirm("Delete record?"))
+                        if (confirm(ui("Delete record?")))
                           commit(rows.filter((_, i) => i !== x.i));
                       }}
                     >
-                      Delete
+                      {ui("Delete")}
                     </button>
                   </div>
                 </section>
               </React.Fragment>
             ))}
           {draft && (
-            <Modal title="Record details" close={() => J(null)}>
+            <Modal title={ui("Record details")} close={() => J(null)}>
               <form
                 onSubmit={(e) => {
                   e.preventDefault();
@@ -2634,10 +2714,11 @@ function Owner({ a, U }: any) {
               >
                 {draft.source === "WhatsApp" && (
                   <p className="hint">
-                    Imported from WhatsApp · {draft.ref}
+                    {ui("Imported from WhatsApp ·")} {draft.ref}
                     <br />
-                    The customer can edit this text. Verify availability, price
-                    and payment before confirming.
+                    {ui(
+                      "The customer can edit this text. Verify availability, price and payment before confirming.",
+                    )}
                   </p>
                 )}
                 {edit(
@@ -2664,7 +2745,7 @@ function Owner({ a, U }: any) {
                 )}
                 {orders ? (
                   <label>
-                    Details
+                    {ui("Details")}
                     <textarea
                       maxLength={1500}
                       rows={5}
@@ -2705,20 +2786,21 @@ function Owner({ a, U }: any) {
                   />
                 )}
                 <p>
-                  Use customer details only with permission. Avoid sensitive
-                  payment information.
+                  {ui(
+                    "Use customer details only with permission. Avoid sensitive payment information.",
+                  )}
                 </p>
-                <button className="primary">Save record</button>
+                <button className="primary">{ui("Save record")}</button>
               </form>
             </Modal>
           )}
           {quote && (
-            <Modal title="Customer copy" close={() => showQuote(null)}>
+            <Modal title={ui("Customer copy")} close={() => showQuote(null)}>
               <Quote b={b} order={quote} close={() => showQuote(null)} />
             </Modal>
           )}
           {pay && (
-            <Modal title="Request UPI payment" close={() => setPay(null)}>
+            <Modal title={ui("Request UPI payment")} close={() => setPay(null)}>
               <PaymentRequest order={pay} bakery={b.name} />
             </Modal>
           )}
@@ -2762,39 +2844,40 @@ function Admin({ collection }: any) {
     <>
       {requests.length > 0 && (
         <>
-          <h2>Demo requests</h2>
+          <h2>{ui("Demo requests")}</h2>
           {requests.map((x) => (
             <div className="panel row" key={x.id}>
               {x.bakery} · {x.contact} · {x.plan}
               <button
                 onClick={async () => W(await api("requests", { id: x.id }))}
               >
-                Remove
+                {ui("Remove")}
               </button>
             </div>
           ))}
         </>
       )}
-      <h2>Client accounts</h2>
+      <h2>{ui("Client accounts")}</h2>
       {cloud &&
         !c &&
         (collection ? (
           <MerchantSetup api={api} all={all} reload={reload} />
         ) : (
           <p className="reviewBox">
-            Membership payments are disabled.{" "}
-            {all.filter((x) => x.request).length} open requests · Review these
-            first.
+            {ui("Membership payments are disabled.")}{" "}
+            {all.filter((x) => x.request).length}{" "}
+            {ui("open requests · Review these first.")}
           </p>
         ))}
       <p>
-        {all.length} stores · {all.filter((x) => x.active).length} active ·
+        {all.length} {ui("stores ·")} {all.filter((x) => x.active).length}{" "}
+        {ui("active ·")}
         {cloud
           ? all.filter((x) => !x.approved).length +
-            " awaiting approval · " +
+            ui(" awaiting approval · ") +
             all.filter((x) => x.live).length +
-            " published. Expiry pauses public access."
-          : "Expiry is a reminder. Suspend manually."}
+            ui(" published. Expiry pauses public access.")
+          : ui("Expiry is a reminder. Suspend manually.")}
       </p>
       {!c ? (
         <>
@@ -2808,18 +2891,18 @@ function Admin({ collection }: any) {
               );
             }}
           >
-            <h3>New bakery</h3>
+            <h3>{ui("New bakery")}</h3>
             <div className="two">
               <label>
-                Business name
+                {ui("Business name")}
                 <input name="name" required />
               </label>
               <label>
-                Store ID
+                {ui("Store ID")}
                 <input name="slug" required />
               </label>
               <label>
-                Owner password
+                {ui("Owner password")}
                 <input
                   name="password"
                   type="password"
@@ -2829,24 +2912,24 @@ function Admin({ collection }: any) {
                 />
               </label>
               <label>
-                Theme
+                {ui("Theme")}
                 <select name="theme">
-                  <option>Rose</option>
-                  <option>Pistachio</option>
-                  <option>Cocoa</option>
+                  <option value="Rose">{ui("Rose")}</option>
+                  <option value="Pistachio">{ui("Pistachio")}</option>
+                  <option value="Cocoa">{ui("Cocoa")}</option>
                 </select>
               </label>
             </div>
-            <button className="primary">Create account</button>
+            <button className="primary">{ui("Create account")}</button>
           </form>
-          <p role="alert">{err}</p>
+          <p role="alert">{ui(err)}</p>
           {all.map((x) => (
             <section className="panel" key={x.slug}>
               <div className="row">
                 <h3>{x.b.name}</h3>
                 {x.request && (
                   <b>
-                    {requestLabel(x.request)} requested · {x.request.at}
+                    {requestLabel(x.request)} {ui("requested ·")} {x.request.at}
                   </b>
                 )}
                 <button
@@ -2858,13 +2941,13 @@ function Admin({ collection }: any) {
                     }
                   }}
                 >
-                  Manage {x.slug}
+                  {ui("Manage")} {x.slug}
                 </button>
               </div>
               {cloud && x.via && <p>Invited by @{x.via}</p>}
               {cloud && (x.story || x.featured) && (
                 <section className="workPanel">
-                  <p>{x.story || "Story withdrawn"}</p>
+                  <p>{x.story || ui("Story withdrawn")}</p>
                   <button
                     onClick={() =>
                       act("feature", {
@@ -2875,18 +2958,18 @@ function Admin({ collection }: any) {
                     }
                   >
                     {x.featured
-                      ? "Remove from homepage"
-                      : "Approve homepage story"}
+                      ? ui("Remove from homepage")
+                      : ui("Approve homepage story")}
                   </button>
                 </section>
               )}
               {cloud && (
                 <small>
                   {!x.approved
-                    ? "Review required"
+                    ? ui("Review required")
                     : x.live
-                      ? "Published"
-                      : "Private"}
+                      ? ui("Published")
+                      : ui("Private")}
                 </small>
               )}
               {!!x.active && (!cloud || x.live) && (
@@ -2895,13 +2978,13 @@ function Admin({ collection }: any) {
                 </a>
               )}
               <p>
-                {x.active ? "Active" : "Suspended"} · {x.plan} ·{" "}
+                {x.active ? ui("Active") : ui("Suspended")} · {x.plan} ·{" "}
                 {x.expiry
                   ? (x.expiry < india().slice(0, 10)
-                      ? "Expired "
-                      : "Expires ") + x.expiry
-                  : "No expiry"}{" "}
-                · {x.orders} records
+                      ? ui("Expired ")
+                      : ui("Expires ")) + x.expiry
+                  : ui("No expiry")}{" "}
+                · {x.orders} {ui("records")}
               </p>
             </section>
           ))}
@@ -2914,15 +2997,19 @@ function Admin({ collection }: any) {
               I("");
             }}
           >
-            ← Accounts
+            {ui("← Accounts")}
           </button>
           <h2>{c.slug}</h2>
           {c.request && (
             <p className="reviewBox">
-              {requestLabel(c.request)} requested · {c.request.at}.{" "}
+              {requestLabel(c.request)} {ui("requested ·")} {c.request.at}.{" "}
               {c.request.kind === "delete"
-                ? "Verify ownership privately before processing. Suspending access does not erase data."
-                : "Confirm the details with the bakery before saving changes."}
+                ? ui(
+                    "Verify ownership privately before processing. Suspending access does not erase data.",
+                  )
+                : ui(
+                    "Confirm the details with the bakery before saving changes.",
+                  )}
             </p>
           )}
           <section className="panel">
@@ -2933,7 +3020,7 @@ function Admin({ collection }: any) {
                 checked={!!c.active}
                 onChange={() => C({ ...c, active: !c.active })}
               />
-              Active access
+              {ui("Active access")}
             </label>
             {cloud && (
               <>
@@ -2943,11 +3030,12 @@ function Admin({ collection }: any) {
                     checked={c.approved}
                     onChange={() => C({ ...c, approved: !c.approved })}
                   />
-                  Approve publishing
+                  {ui("Approve publishing")}
                 </label>
                 <p>
-                  Confirm the business and its WhatsApp number before approval.
-                  Only the owner can publish. Removing approval hides the menu.
+                  {ui(
+                    "Confirm the business and its WhatsApp number before approval. Only the owner can publish. Removing approval hides the menu.",
+                  )}
                 </p>
               </>
             )}
@@ -2957,7 +3045,7 @@ function Admin({ collection }: any) {
                 checked={c.b.custom}
                 onChange={() => C({ ...c, b: { ...c.b, custom: !c.b.custom } })}
               />
-              Show custom cake shortcut
+              {ui("Show custom cake shortcut")}
             </label>
             {["allowStock", "allowExport"].map((k) => (
               <label key={k}>
@@ -2969,18 +3057,18 @@ function Admin({ collection }: any) {
                   }
                 />
                 {k === "allowExport"
-                  ? "Show owner export tools"
-                  : "Enable ingredient tracking"}
+                  ? ui("Show owner export tools")
+                  : ui("Enable ingredient tracking")}
               </label>
             ))}
             <Field
-              label="Plan"
+              label={ui("Plan")}
               v={c.plan}
               options={cloud ? ["Free", ...plans] : plans}
               set={(plan: string) => C({ ...c, plan })}
             />
             <Field
-              label="Expiry"
+              label={ui("Expiry")}
               type="date"
               v={c.expiry}
               set={(expiry: string) => C({ ...c, expiry })}
@@ -2992,7 +3080,7 @@ function Admin({ collection }: any) {
             ))}
             {(!cloud || collection) && (
               <Field
-                label="New subscription payment (₹)"
+                label={ui("New subscription payment (₹)")}
                 type="number"
                 min="1"
                 v={amount}
@@ -3000,8 +3088,9 @@ function Admin({ collection }: any) {
               />
             )}
             <p>
-              Save account updates access and plan settings. To include menu
-              edits, use Save at the end of the editor.
+              {ui(
+                "Save account updates access and plan settings. To include menu edits, use Save at the end of the editor.",
+              )}
             </p>
             <div className="tabs">
               <button
@@ -3021,16 +3110,18 @@ function Admin({ collection }: any) {
                   })
                 }
               >
-                Save account
+                {ui("Save account")}
               </button>
               <button
                 onClick={() => save(c.slug + ".json", JSON.stringify(c.b))}
               >
-                Export configuration
+                {ui("Export configuration")}
               </button>
               <button
                 onClick={() => {
-                  let password = prompt("Temporary password (12+ characters)");
+                  let password = prompt(
+                    ui("Temporary password (12+ characters)"),
+                  );
                   if (password)
                     act("reset", {
                       slug: c.slug,
@@ -3039,7 +3130,7 @@ function Admin({ collection }: any) {
                     });
                 }}
               >
-                Reset access
+                {ui("Reset access")}
               </button>
             </div>
           </section>

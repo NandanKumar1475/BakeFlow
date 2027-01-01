@@ -1,4 +1,5 @@
 // Business names, product names, catalogue descriptions and flavours belong to the baker.
+import { ui } from "./locale";
 const hindi: Record<string, string> = {
   Menu: "मेन्यू",
   "Custom cake": "अपना केक बनाएँ",
@@ -90,5 +91,6 @@ const hindi: Record<string, string> = {
   Copied: "कॉपी हो गया",
 };
 export function translate(hi: boolean) {
-  return (key: string) => (hi && Object.hasOwn(hindi, key) ? hindi[key] : key);
+  return (key: string) =>
+    hi && Object.hasOwn(hindi, key) ? hindi[key] : ui(key);
 }

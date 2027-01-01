@@ -1,5 +1,7 @@
 # IcingDesk 0.4 · Hosted pilot
 
+[First 10 bakeries pilot kit](docs/pilot.md) · [Blank tracker](docs/pilot-tracker.csv)
+
 [Live site](https://icingdesk.bakeflowindia.workers.dev/) · [Register](https://icingdesk.bakeflowindia.workers.dev/register) · [Owner](https://icingdesk.bakeflowindia.workers.dev/owner) · [Admin](https://icingdesk.bakeflowindia.workers.dev/admin) · [Market comparison](docs/market-cloud.md) · [Try an offline menu](docs/Demo.html)
 
 [Studio guide](docs/studio.md) · [Backup site](https://bakeflowindia.netlify.app/)

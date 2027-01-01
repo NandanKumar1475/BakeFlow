@@ -1,3 +1,4 @@
+import { ui } from "./locale";
 import React, { useState, useEffect } from "react";
 import QR from "qrcode";
 const money = (n: number) => "₹" + n.toLocaleString("en-IN");
@@ -22,10 +23,12 @@ export function MerchantSetup({ api, all, reload }: any) {
     if (
       !confirm(
         enabled
-          ? "Enable real payment requests to " +
+          ? ui("Enable real payment requests to ") +
               x.vpa +
-              "? Check your bank's registered payee name first."
-          : "Pause new payment requests? Previously sent QR codes cannot be recalled.",
+              ui("? Check your bank's registered payee name first.")
+          : ui(
+              "Pause new payment requests? Previously sent QR codes cannot be recalled.",
+            ),
       )
     )
       return;
@@ -53,27 +56,28 @@ export function MerchantSetup({ api, all, reload }: any) {
   }
   return (
     <section className="panel billingPanel">
-      <small>Membership payments</small>
+      <small>{ui("Membership payments")}</small>
       <h3>
         {config?.enabled
-          ? "UPI collection on"
+          ? ui("UPI collection on")
           : config
-            ? "UPI collection off"
-            : "Checking collection settings…"}
+            ? ui("UPI collection off")
+            : ui("Checking collection settings…")}
       </h3>
       <p>
-        {pending.length} awaiting bank verification · {support}
+        {pending.length} {ui("awaiting bank verification ·")} {support}
       </p>
       <details>
-        <summary>Merchant settings</summary>
+        <summary>{ui("Merchant settings")}</summary>
         <p>
-          Use only a bank-approved business UPI ID. Confirm the receiving name
-          in your bank app. Do not enter a UPI PIN, OTP, or bank password.
+          {ui(
+            "Use only a bank-approved business UPI ID. Confirm the receiving name in your bank app. Do not enter a UPI PIN, OTP, or bank password.",
+          )}
         </p>
         {config && (
           <form key={config.version} onSubmit={update}>
             <label>
-              Merchant UPI ID
+              {ui("Merchant UPI ID")}
               <input
                 name="vpa"
                 maxLength={192}
@@ -82,11 +86,11 @@ export function MerchantSetup({ api, all, reload }: any) {
               />
             </label>
             <label>
-              Confirm merchant UPI ID
+              {ui("Confirm merchant UPI ID")}
               <input name="confirmVpa" autoComplete="off" maxLength={192} />
             </label>
             <label>
-              Registered payee name
+              {ui("Registered payee name")}
               <input
                 name="payee"
                 maxLength={60}
@@ -94,18 +98,22 @@ export function MerchantSetup({ api, all, reload }: any) {
               />
             </label>
             <label>
-              Cancellation and refund policy
+              {ui("Cancellation and refund policy")}
               <textarea
                 name="policy"
                 maxLength={1600}
                 rows={5}
                 defaultValue={config.policy || ""}
-                placeholder="Explain eligibility, cancellations, time limits, the refund process and how to reach IcingDesk."
+                placeholder={ui(
+                  "Explain eligibility, cancellations, time limits, the refund process and how to reach IcingDesk.",
+                )}
               />
             </label>
             <label>
-              <input type="checkbox" name="verified" /> I verified that this UPI
-              ID belongs to IcingDesk’s merchant account and reviewed the policy.
+              <input type="checkbox" name="verified" />{" "}
+              {ui(
+                "I verified that this UPI ID belongs to IcingDesk’s merchant account and reviewed the policy.",
+              )}
             </label>
             <label>
               <input
@@ -113,10 +121,10 @@ export function MerchantSetup({ api, all, reload }: any) {
                 name="enabled"
                 defaultChecked={config.enabled}
               />{" "}
-              Enable live UPI requests
+              {ui("Enable live UPI requests")}
             </label>
             <label>
-              Platform admin password
+              {ui("Platform admin password")}
               <input
                 type="password"
                 required
@@ -126,7 +134,7 @@ export function MerchantSetup({ api, all, reload }: any) {
               />
             </label>
             <button disabled={busy} className="primary">
-              Save payment settings
+              {ui("Save payment settings")}
             </button>
           </form>
         )}
@@ -145,18 +153,19 @@ function Review({ a, api, reload }: any) {
   return (
     <details>
       <summary>
-        {a.b.name} · {money(bill.amount)} · Review
+        {a.b.name} · {money(bill.amount)} {ui("· Review")}
       </summary>
       <p>
         {a.slug} · {bill.plan} · {bill.id}
       </p>
       <p>
-        Reported UPI reference <strong>{bill.reference}</strong> to{" "}
-        {bill.merchant.vpa}
+        {ui("Reported UPI reference")} <strong>{bill.reference}</strong>{" "}
+        {ui("to")} {bill.merchant.vpa}
       </p>
       <p>
-        Compare the reference, date, recipient and amount with your bank
-        statement. A screenshot alone cannot verify a transfer.
+        {ui(
+          "Compare the reference, date, recipient and amount with your bank statement. A screenshot alone cannot verify a transfer.",
+        )}
       </p>
       <form
         onSubmit={async (e) => {
@@ -170,8 +179,8 @@ function Review({ a, api, reload }: any) {
             !decision ||
             !confirm(
               decision === "approve"
-                ? "Confirm the bank credit and grant one month?"
-                : "Return the reference to the bakery for review?",
+                ? ui("Confirm the bank credit and grant one month?")
+                : ui("Return the reference to the bakery for review?"),
             )
           )
             return;
@@ -195,11 +204,11 @@ function Review({ a, api, reload }: any) {
         }}
       >
         <label>
-          Reference from bank
+          {ui("Reference from bank")}
           <input name="reference" inputMode="numeric" maxLength={12} />
         </label>
         <label>
-          Credited amount (₹)
+          {ui("Credited amount (₹)")}
           <input
             name="amount"
             inputMode="decimal"
@@ -209,20 +218,20 @@ function Review({ a, api, reload }: any) {
           />
         </label>
         <label>
-          <input type="checkbox" name="bankVerified" /> Credit received in
-          IcingDesk’s account
+          <input type="checkbox" name="bankVerified" />{" "}
+          {ui("Credit received in IcingDesk’s account")}
         </label>
         <button value="approve" disabled={busy} className="primary">
-          Verify and extend
+          {ui("Verify and extend")}
         </button>
         <label>
-          Reason for rejection
+          {ui("Reason for rejection")}
           <input name="reason" maxLength={240} />
         </label>
         <button value="reject" disabled={busy}>
-          Reject reference
+          {ui("Reject reference")}
         </button>
-        {err && <p role="alert">{err}</p>}
+        {err && <p role="alert">{ui(err)}</p>}
       </form>
     </details>
   );
@@ -283,30 +292,34 @@ export function Membership({ a, api, amount }: any) {
       {pending ? (
         <>
           <h4>
-            {i.plan} · {money(i.amount)} for one month
+            {i.plan} · {money(i.amount)} {ui("for one month")}
           </h4>
-          <p>Request {i.id}</p>
+          <p>
+            {ui("Request")} {i.id}
+          </p>
           {valid ? (
             <>
               <p>
-                Pay {i.merchant.payee} at <b>{i.merchant.vpa}</b>. Stop if the
-                name or amount in your UPI app differs.
+                {ui("Pay")} {i.merchant.payee} {ui("at")}{" "}
+                <b>{i.merchant.vpa}</b>
+                {ui(". Stop if the name or amount in your UPI app differs.")}
               </p>
               {qr && (
                 <img
                   className="payQr"
                   src={qr}
-                  alt="IcingDesk membership UPI QR"
+                  alt={ui("IcingDesk membership UPI QR")}
                 />
               )}
               <a className="primary" href={uri}>
-                Open UPI app
+                {ui("Open UPI app")}
               </a>
             </>
           ) : (
             <p>
-              Payment details changed. Do not pay using an old code. If already
-              paid, send the reference below.
+              {ui(
+                "Payment details changed. Do not pay using an old code. If already paid, send the reference below.",
+              )}
             </p>
           )}
           <form
@@ -319,7 +332,7 @@ export function Membership({ a, api, amount }: any) {
             }}
           >
             <label>
-              12-digit UPI reference
+              {ui("12-digit UPI reference")}
               <input
                 required
                 name="reference"
@@ -329,45 +342,53 @@ export function Membership({ a, api, amount }: any) {
               />
             </label>
             <label>
-              <input required type="checkbox" /> My bank shows a successful
-              payment.
+              <input required type="checkbox" />{" "}
+              {ui("My bank shows a successful payment.")}
             </label>
             <button className="primary" disabled={busy}>
-              Submit for bank verification
+              {ui("Submit for bank verification")}
             </button>
             <button
               type="button"
               disabled={busy}
               onClick={() =>
                 confirm(
-                  "Only cancel an unpaid request. Have you confirmed that no money was sent?",
+                  ui(
+                    "Only cancel an unpaid request. Have you confirmed that no money was sent?",
+                  ),
                 ) && send("void-invoice", { unpaid: true })
               }
             >
-              Cancel unpaid request
+              {ui("Cancel unpaid request")}
             </button>
           </form>
         </>
       ) : i?.status === "submitted" ? (
         <p role="status">
-          Awaiting bank verification · {i.id}. Please don’t pay again.
+          {ui("Awaiting bank verification ·")} {i.id}
+          {ui(". Please don’t pay again.")}
         </p>
       ) : (
         <>
           {i?.status === "rejected" && (
             <p role="alert">
-              Reference rejected · {i.reason}. If debited, contact IcingDesk
-              before paying again.
+              {ui("Reference rejected ·")} {i.reason}
+              {ui(". If debited, contact IcingDesk before paying again.")}
             </p>
           )}
           {canStart ? (
             <details>
-              <summary>Pay {money(amount)} by UPI</summary>
+              <summary>
+                {ui("Pay")} {money(amount)} {ui("by UPI")}
+              </summary>
               <p>
-                One month of {a.plan}. No automatic deductions. Access extends
-                after IcingDesk verifies the credit. Contact {support} for help.
+                {ui("One month of")} {a.plan}
+                {ui(
+                  ". No automatic deductions. Access extends after IcingDesk verifies the credit. Contact",
+                )}{" "}
+                {support} {ui("for help.")}
               </p>
-              <h4>Cancellation and refunds</h4>
+              <h4>{ui("Cancellation and refunds")}</h4>
               <p className="policyText">{m.policy}</p>
               <form
                 onSubmit={(e) => {
@@ -376,23 +397,27 @@ export function Membership({ a, api, amount }: any) {
                 }}
               >
                 <label>
-                  <input type="checkbox" required /> I accept the payment and
-                  refund terms above.
+                  <input type="checkbox" required />{" "}
+                  {ui("I accept the payment and refund terms above.")}
                 </label>
                 <button className="primary" disabled={busy}>
-                  Create payment request
+                  {ui("Create payment request")}
                 </button>
               </form>
             </details>
           ) : !m ? (
-            <p>Online collection is off. Contact IcingDesk for plan details.</p>
+            <p>
+              {ui(
+                "Online collection is off. Contact IcingDesk for plan details.",
+              )}
+            </p>
           ) : (
-            <p>Renewals open seven days before expiry.</p>
+            <p>{ui("Renewals open seven days before expiry.")}</p>
           )}
         </>
       )}
       <PaymentHistory receipts={a.receipts} />
-      {err && <p role="alert">{err}</p>}
+      {err && <p role="alert">{ui(err)}</p>}
     </div>
   );
 }
@@ -401,7 +426,7 @@ export function PaymentHistory({ receipts }: any) {
   if (!receipts?.length) return null;
   return (
     <details>
-      <summary>UPI history</summary>
+      <summary>{ui("UPI history")}</summary>
       {receipts
         .slice()
         .reverse()
@@ -410,15 +435,15 @@ export function PaymentHistory({ receipts }: any) {
             <p>
               <b>
                 {r.status === "approved"
-                  ? "Payment verified"
-                  : "Reference rejected"}
+                  ? ui("Payment verified")
+                  : ui("Reference rejected")}
               </b>{" "}
               · {money(r.amount)} · {r.reviewed}
             </p>
             <p>
-              {r.id} · {r.plan} · UPI {r.reference}
+              {r.id} · {r.plan} {ui("· UPI")} {r.reference}
             </p>
-            <p>{r.through ? "Valid through " + r.through : r.reason}</p>
+            <p>{r.through ? ui("Valid through ") + r.through : r.reason}</p>
           </section>
         ))}
     </details>
