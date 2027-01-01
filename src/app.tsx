@@ -963,6 +963,49 @@ function Shop({ b: initial, publicDemo = false }: any) {
     </LangContext.Provider>
   );
 }
+// Canvas can add an ICC profile even to a freshly encoded sRGB image.
+// Keep the single frame and alpha channel, never upload profile or EXIF data.
+function menuPhoto(canvas: HTMLCanvasElement) {
+  const prefix = "data:image/webp;base64,";
+  const url = canvas.toDataURL("image/webp", 0.8);
+  if (!url.startsWith(prefix)) throw Error("Unsupported WebP encoder");
+  const raw = atob(url.slice(prefix.length));
+  const uint = (i: number) =>
+    raw.charCodeAt(i) +
+    raw.charCodeAt(i + 1) * 256 +
+    raw.charCodeAt(i + 2) * 65536 +
+    raw.charCodeAt(i + 3) * 16777216;
+  let chunks = "";
+  for (let i = 12; i < raw.length;) {
+    const n = uint(i + 4),
+      end = i + 8 + n + (n % 2),
+      tag = raw.slice(i, i + 4);
+    if (!n || end > raw.length) throw Error("Invalid photo");
+    if (tag === "VP8X") {
+      chunks +=
+        raw.slice(i, i + 8) +
+        String.fromCharCode(raw.charCodeAt(i + 8) & 16) +
+        raw.slice(i + 9, end);
+    } else if (["VP8 ", "VP8L", "ALPH"].includes(tag))
+      chunks += raw.slice(i, end);
+    i = end;
+  }
+  const len = chunks.length + 4;
+  return (
+    prefix +
+    btoa(
+      "RIFF" +
+        String.fromCharCode(
+          len & 255,
+          (len >>> 8) & 255,
+          (len >>> 16) & 255,
+          len >>> 24,
+        ) +
+        "WEBP" +
+        chunks,
+    )
+  );
+}
 function Photo({ label, set }: any) {
   return (
     <label>
@@ -985,9 +1028,12 @@ function Photo({ label, set }: any) {
             c.width = im.width * r;
             c.height = im.height * r;
             c.getContext("2d")!.drawImage(im, 0, 0, c.width, c.height);
-            set(c.toDataURL("image/webp", 0.8));
+            im.close();
+            set(menuPhoto(c));
           } catch {
-            alert("Choose a valid PNG, JPEG or WebP under 8 MB.");
+            alert(
+              "Choose a valid PNG, JPEG or WebP under 8 MB. If your browser cannot encode WebP, try Chrome or Edge.",
+            );
           }
         }}
       />

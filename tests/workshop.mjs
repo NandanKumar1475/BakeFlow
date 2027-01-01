@@ -153,11 +153,18 @@ export async function workshopTest({
   await fill(p, "First cake", "Lemon");
   await fill(p, "Price per 500 g", "800");
   await click(p, "Continue setup");
+  await p.getByLabel("First cake photo").setInputFiles("docs/IcingDesk-QR.png");
+  await p.waitForFunction(() =>
+    document
+      .querySelector('img[alt="First listing preview"]')
+      .src.startsWith("data:image/webp"),
+  );
   await click(p, "Save private menu");
   await p
     .getByText("Guided setup", { exact: true })
     .waitFor({ state: "hidden" });
   const account = await post(admin, "client", { slug: "limes" });
+  assert.notEqual(account.b.products[0].pic, account.b.cover);
   await post(admin, "manage", { ...account, approved: true });
   let data = await post(p, "me");
   await post(p, "publish", {
