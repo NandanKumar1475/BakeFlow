@@ -344,6 +344,7 @@ export async function workspace(
               links: a.links || {},
               story: a.story || "",
               invites: a.invites || 0,
+              activated: a.activated || 0,
               merchant:
                 collection && a.approved
                   ? merchantInfo(await store.getWithMetadata("merchant", json))
@@ -478,9 +479,27 @@ export async function workspace(
             "Add an available item and a WhatsApp number in Store first.",
           );
         }
+        const firstPublish = x.publish && a.via && !a.activationCounted;
+        if (firstPublish) a.activationCounted = true;
         a.published = x.publish;
         a.revision++;
         await save();
+        // Analytics are best effort. A counter conflict cannot undo a publication.
+        if (firstPublish) {
+          try {
+            for (let i = 0; i < 3; i++) {
+              const ref = await read(a.via);
+              if (!ref?.data) break;
+              ref.data.activated = (ref.data.activated || 0) + 1;
+              try {
+                await write(store, ref.data, ref.etag);
+                break;
+              } catch (e) {
+                if (e.status !== 409) break;
+              }
+            }
+          } catch {}
+        }
         return reply(summary(a));
       }
       if (op === "subscribe" || op === "cancel-subscription") {

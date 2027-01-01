@@ -305,7 +305,7 @@ export function PasteEnquiry({ orders, products, open, chat }: any) {
         <button
           type="button"
           disabled={!raw.trim()}
-          onClick={() => open(chat(raw, products))}
+          onClick={() => open({ ...chat(raw, products), amount: 0 })}
         >
           Read ordinary chat
         </button>

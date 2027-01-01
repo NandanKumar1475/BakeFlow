@@ -111,6 +111,19 @@ export function Onboarding({ api, recover = false }: any) {
     [code, setCode] = useState(""),
     [slug, id] = useState("");
   const [saved, save] = useState(false);
+  const [preview] = useState(() => {
+    try {
+      const v = JSON.parse(sessionStorage.getItem("icingdesk.preview") || "{}");
+      return {
+        name: typeof v.name === "string" ? v.name.slice(0, 60) : "",
+        theme: ["Rose", "Pistachio", "Cocoa"].includes(v.theme)
+          ? v.theme
+          : "Rose",
+      };
+    } catch {
+      return { name: "", theme: "Rose" };
+    }
+  });
   const via = new URLSearchParams(location.search).get("via");
   const address = publicSite + "/s/" + (slug || "your-bakery");
   return (
@@ -203,6 +216,7 @@ export function Onboarding({ api, recover = false }: any) {
                   Bakery name
                   <input
                     name="name"
+                    defaultValue={preview.name}
                     autoComplete="organization"
                     required
                     maxLength={100}
@@ -220,7 +234,7 @@ export function Onboarding({ api, recover = false }: any) {
                   </label>
                   <label>
                     Menu theme
-                    <select name="theme">
+                    <select name="theme" defaultValue={preview.theme}>
                       <option>Rose</option>
                       <option>Pistachio</option>
                       <option>Cocoa</option>
@@ -287,7 +301,8 @@ export function Onboarding({ api, recover = false }: any) {
                 {via && /^[a-z][a-z0-9-]{2,39}$/.test(via) && (
                   <label>
                     <input type="checkbox" name="credit" value="yes" />
-                    Credit @{via} with this referral. Only a count is shared.
+                    Credit @{via} with this referral. Only signup and first
+                    publication counts are shared.
                   </label>
                 )}
                 <label>

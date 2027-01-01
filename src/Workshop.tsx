@@ -7,16 +7,18 @@ import { ThemeButton } from "./Theme";
 import "./workshop.css";
 const money = (n: number) =>
   "₹" + n.toLocaleString("en-IN", { maximumFractionDigits: 2 });
-export function FileButton({ name, text, label }: any) {
+export function FileButton({ name, text, label, csv = false }: any) {
   return (
     <button
       type="button"
       onClick={() => {
         const a = document.createElement("a");
         a.href = URL.createObjectURL(
-          new Blob([text], { type: "text/plain;charset=utf-8" }),
+          new Blob([csv ? "\uFEFF" + text : text], {
+            type: csv ? "text/csv;charset=utf-8" : "text/plain;charset=utf-8",
+          }),
         );
-        a.download = name + ".txt";
+        a.download = name + (csv ? ".csv" : ".txt");
         a.click();
         setTimeout(() => URL.revokeObjectURL(a.href), 30000);
       }}
@@ -75,6 +77,7 @@ export function LinkCard({ link, label }: any) {
         )}
       </div>
       <output>{status}</output>
+      {qr && <PrintSheet text={label + " · IcingDesk\n"} image={qr} />}
       {qr && <img src={qr} width="168" alt={label + " QR"} />}
     </div>
   );
@@ -170,6 +173,8 @@ export function Tracking({ api }: any) {
   const [data, D] = useState<any>(),
     [msg, S] = useState(""),
     [busy, B] = useState(false);
+  const [stamp, updated] = useState(""),
+    [auto, toggle] = useState(false);
   const [slug, ticket] = location.hash.slice(7).split(".");
   async function load(f?: HTMLFormElement) {
     B(true);
@@ -189,7 +194,9 @@ export function Tracking({ api }: any) {
             : {}),
         }),
       );
+      updated(new Date().toLocaleTimeString());
     } catch (e) {
+      updated("");
       D(null);
       S(String(e));
     } finally {
@@ -203,6 +210,13 @@ export function Tracking({ api }: any) {
     window.addEventListener("hashchange", reload);
     return () => window.removeEventListener("hashchange", reload);
   }, []);
+  useEffect(() => {
+    if (!auto || busy || !data || data.status === "Delivered") return;
+    const id = setInterval(() => {
+      if (!document.hidden) load();
+    }, 60000);
+    return () => clearInterval(id);
+  }, [auto, busy, data]);
   const l = data?.loyalty;
   return (
     <main className="desk tracker">
@@ -219,12 +233,32 @@ export function Tracking({ api }: any) {
               Handover · {data.date} {data.time} IST
             </p>
             <p>
-              Contact the bakery directly for changes. Keep this link private.
+              Anyone with this link can see the status and submit feedback after
+              delivery. Keep it private. Contact the bakery for changes or
+              review removal.
             </p>
+            <p>
+              Last checked at {stamp} on this device. Refresh for the latest
+              status.
+            </p>
+            {data.status !== "Delivered" && (
+              <label>
+                <input
+                  type="checkbox"
+                  checked={auto}
+                  onChange={(e) => toggle(e.target.checked)}
+                />
+                Refresh every minute while open
+              </label>
+            )}
           </section>
           {l && (
             <section className="panel loyalty">
               <small>My loyalty card</small>
+              <p>
+                Orders on a shared phone number may count together. Confirm the
+                reward with your baker before redeeming.
+              </p>
               <h2>{l.available} rewards available</h2>
               <progress max={l.step} value={l.stamps} />
               <p>
@@ -277,7 +311,9 @@ export function Tracking({ api }: any) {
     </main>
   );
 }
-export function Poster({ b }: any) {
+export function Poster({ b, link }: any) {
+  const [height, resize] = useState(1350),
+    [qr, show] = useState(false);
   const [product, P] = useState(0),
     [headline, H] = useState("Festival specials"),
     [offer, O] = useState("Pre-order your favourites"),
@@ -294,7 +330,9 @@ export function Poster({ b }: any) {
     function draw() {
       if (!valid) return;
       ctx.fillStyle = tone;
-      ctx.fillRect(0, 0, 1080, 1350);
+      ctx.fillRect(0, 0, 1080, height);
+      ctx.save();
+      ctx.translate(0, (height - 1350) / 2);
       if (im.naturalWidth) {
         const k = Math.max(1080 / im.width, 730 / im.height);
         ctx.save();
@@ -327,6 +365,13 @@ export function Poster({ b }: any) {
       );
       line(offer, 1200, 42);
       line(b.phone ? "WhatsApp · " + b.phone : b.city, 1290, 40);
+      ctx.restore();
+      if (qr && link)
+        QR.toCanvas(link, { width: 220, margin: 4 })
+          .then((tile) => {
+            if (valid) ctx.drawImage(tile, 830, 630 + (height - 1350) / 2);
+          })
+          .catch(() => E("Unable to create menu QR."));
     }
     im.onload = draw;
     im.onerror = () => E("Choose another photo.");
@@ -335,10 +380,27 @@ export function Poster({ b }: any) {
     return () => {
       valid = false;
     };
-  }, [photo, headline, offer, tone, item, b]);
+  }, [photo, headline, offer, tone, item, b, height, link, qr]);
   return (
     <div className="poster">
       <div>
+        <label>
+          Layout
+          <select value={height} onChange={(e) => resize(+e.target.value)}>
+            <option value={1350}>Feed · 4:5</option>
+            <option value={1920}>Story · 9:16</option>
+          </select>
+        </label>
+        {link && (
+          <label>
+            <input
+              type="checkbox"
+              checked={qr}
+              onChange={(e) => show(e.target.checked)}
+            />
+            Include storefront QR
+          </label>
+        )}
         <label>
           Featured product
           <select value={product} onChange={(e) => P(+e.target.value)}>
@@ -397,7 +459,7 @@ export function Poster({ b }: any) {
       <canvas
         ref={canvas}
         width="1080"
-        height="1350"
+        height={height}
         aria-label="Festival poster preview"
       />
     </div>
@@ -408,10 +470,21 @@ import { minimum } from "./production.mjs";
 import { conflict, fullDates } from "./fulfilment.mjs";
 import { validDay } from "./rules.mjs";
 export function chatFields(text: string, products: any[]) {
-  const msg = text.replace(
-    /^\[?\d{1,2}[\/.\-]\d{1,2}[\/.\-]\d{2,4},?\s+\d+:\d+[^\n]*?[-\]]\s*/gm,
-    "",
-  );
+  const msg = text
+    .replace(/[०-९]/g, (d) => String(d.charCodeAt(0) - 2406))
+    .replaceAll("कल", " tomorrow ")
+    .replaceAll("आज", " today ")
+    .replaceAll("किलो", "kg ")
+    .replaceAll("चॉकलेट", "chocolate")
+    .replaceAll("बजट", " budget ")
+    .replace(
+      /(शाम|रात|सुबह)\s*(\d{1,2})\s*बजे/g,
+      (_, part, h) => " " + h + (part === "सुबह" ? " am " : " pm "),
+    )
+    .replace(
+      /^\[?\d{1,2}[\/.\-]\d{1,2}[\/.\-]\d{2,4},?\s+\d+:\d+[^\n]*?[-\]]\s*/gm,
+      "",
+    );
   const pick = (re: RegExp) => Array.from(msg.matchAll(re)).at(-1);
   const when =
     pick(/\b(20\d\d-\d\d-\d\d|\d{1,2}[\/-]\d{1,2}[\/-]20\d\d)\b/g)?.[1] || "";
@@ -441,45 +514,61 @@ export function chatFields(text: string, products: any[]) {
               7 || 7;
     day = new Date(+d + delta * 86400000).toISOString().slice(0, 10);
   }
-  const h = pick(/\b(1[0-2]|[1-9])(?::([0-5]\d))?\s*(am|pm)\b/gi);
-  const price = pick(
-    /(?:budget\s*(?:is|of|:)?\s*(?:₹|rs\.?)?|₹|rs\.?|inr)\s*([\d,]+(?:\.\d{1,2})?)/gi,
+  const h = pick(
+    /\b(1[0-2]|0?[1-9])(?::([0-5]\d))?\s*(am|pm)\b|\b([01]?\d|2[0-3]):([0-5]\d)\b/gi,
   );
+  const price = pick(
+    /\bbudget\s*(?:is|of|:|=)?\s*(?:₹|rs\.?|inr)?\s*(\d[\d,]*(?:\.\d+)?)\s*(k\b)?/gi,
+  );
+  const flavor = Array.from(
+    msg.matchAll(
+      /\b(chocolate|vanilla|red velvet|black forest|butterscotch|pineapple|strawberry|mango|lemon)\b/gi,
+    ),
+  )
+    .filter((m) => !/(?:no|not|without|skip)\s+$/i.test(msg.slice(0, m.index)))
+    .at(-1)?.[0];
   const product = products
     .filter(
-      (p) => p.available && msg.toLowerCase().includes(p.name.toLowerCase()),
+      (p) =>
+        p.available &&
+        msg.toLowerCase().includes(p.name.toLowerCase()) &&
+        (!flavor || p.name.toLowerCase().includes(flavor.toLowerCase())),
     )
     .sort((a, b) => b.name.length - a.name.length)[0];
+  const constraints = Array.from(
+    msg.matchAll(
+      /(?:\b(?:no|without|avoid|allerg(?:y|ies|ic)|exclude|do not|must|please write)\b|बिना|नहीं)[^.;!?\n।]*/gi,
+    ),
+    (m) => m[0],
+  );
   return {
     date: validDay(day) ? day : "",
     time: h
-      ? String((+h[1] % 12) + (h[3].toLowerCase() === "pm" ? 12 : 0)).padStart(
-          2,
-          "0",
-        ) +
+      ? String(
+          h[4] ? +h[4] : (+h[1] % 12) + (h[3].toLowerCase() === "pm" ? 12 : 0),
+        ).padStart(2, "0") +
         ":" +
-        (h[2] || "00")
+        (h[5] || h[2] || "00")
       : "",
     name:
       pick(/(?:my name is|name:|i am)\s+([\p{L} ]{2,40})/giu)?.[1]?.trim() ||
       "",
     phone: pick(/\b([6-9]\d{9})\b/g)?.[1] || "",
-    amount: price ? Number(price[1].replaceAll(",", "")) : 0,
+    amount: price
+      ? Number(price[1].replaceAll(",", "")) * (price[2] ? 1000 : 1)
+      : 0,
     product: product?.name || "",
     paid: 0,
     status: "Enquiry",
     detail: [
       product?.name || "Custom cake",
       pick(/\d+(?:\.\d+)?\s*(kg|g)\b/gi)?.[0],
-      ...[
-        "eggless",
-        "birthday",
-        "chocolate",
-        "vanilla",
-        "anniversary",
-        "delivery",
-        "pickup",
-      ].filter((v) => msg.toLowerCase().includes(v)),
+      flavor,
+      ...["eggless", "birthday", "anniversary", "pickup"].filter((v) =>
+        msg.toLowerCase().includes(v),
+      ),
+      /deliver/i.test(msg) ? "Delivery" : "",
+      ...constraints,
     ]
       .filter(Boolean)
       .join(" · "),
@@ -497,6 +586,10 @@ export function ChatDesk({ a, create }: any) {
     [extra, X] = useState(""),
     [note, N] = useState("");
   const { b, l } = a;
+  const [checked, check] = useState(false),
+    [skip, omit] = useState<string[]>([]),
+    [allow, permit] = useState(false),
+    [address, addressSet] = useState("");
   const [up, V] = useState(["", ""]);
   const valid =
     cost !== "" &&
@@ -534,18 +627,52 @@ export function ChatDesk({ a, create }: any) {
           ),
       )
     : [];
+  const included = options.filter((x) => !skip.includes(x.name));
+  const over = (price: number) => o.amount > 0 && price > o.amount;
+  const complete =
+    o &&
+    o.detail.trim() &&
+    o.date >= today() &&
+    validDay(o.date) &&
+    o.time &&
+    o.amount >= 0 &&
+    o.amount <= 1e7 &&
+    o.detail.length + address.length + note.length < 1450;
+  const ready =
+    checked &&
+    complete &&
+    included.length > 0 &&
+    (allow || !included.some((x) => over(x.price)));
+  const advance = raw.match(
+    /(?:advance|deposit|paid|अग्रिम)\s*(?:of|:|is)?\s*(?:₹|rs\.?|inr)?\s*([\d,]+(?:\.\d+)?k?)/i,
+  )?.[1];
+  const internal = [o?.detail, address.trim()].filter(Boolean).join(" · ");
   const quote = o
     ? [
         b.name + " · Cake options",
         o.detail,
         o.date + " " + o.time + " IST",
-        ...options.map((x) => x.name + " · " + money(x.price)),
+        ...included.map(
+          (x) =>
+            x.name +
+            " · " +
+            money(x.price) +
+            (over(x.price)
+              ? " · Above budget by " + money(x.price - o.amount)
+              : ""),
+        ),
         note,
         "Please choose a design. Final availability and booking require confirmation.",
       ].join("\n")
     : "";
   return (
-    <div className="workPanel">
+    <div
+      className="workPanel"
+      onChangeCapture={(e) => {
+        if (!(e.target as HTMLElement).hasAttribute("data-confirm"))
+          check(false);
+      }}
+    >
       <p>
         Paste a conversation with permission. Pattern matching runs on this
         device. Check dates, prices and details. The original chat is not saved.
@@ -566,6 +693,10 @@ export function ChatDesk({ a, create }: any) {
         disabled={!raw.trim()}
         onClick={() => {
           D(chatFields(raw, b.products));
+          check(false);
+          omit([]);
+          permit(false);
+          addressSet(raw.match(/\bdeliver(?:y)? to [^.!?;\n]+/i)?.[0] || "");
           C(a.sandbox ? "850" : "");
           V(a.sandbox ? ["150", "350"] : ["", ""]);
           X(a.sandbox ? "100" : "");
@@ -580,6 +711,12 @@ export function ChatDesk({ a, create }: any) {
       </button>
       {o && (
         <>
+          <p>
+            English and basic Hindi suggestions · Check corrections against the
+            conversation. A budget is not a sale.{" "}
+            {advance && <b>Reported advance ₹{advance}. </b>}No payment
+            recorded. Verify receipts separately.
+          </p>
           <div className="workGrid">
             {[
               ["name", "Customer", "text"],
@@ -604,6 +741,18 @@ export function ChatDesk({ a, create }: any) {
               </label>
             ))}
           </div>
+          <label>
+            Private delivery instructions (excluded from quote)
+            <textarea
+              maxLength={400}
+              value={address}
+              onChange={(e) => addressSet(e.target.value)}
+            />
+          </label>
+          <p>
+            Only share the cake brief and design descriptions. Remove personal
+            details and confirm allergies directly with the customer.
+          </p>
           <p>
             Possible slots ·{" "}
             {slots.join(", ") || "Check the date and store hours"}{" "}
@@ -612,8 +761,14 @@ export function ChatDesk({ a, create }: any) {
                 capacity(l.orders, o.date).minutes +
                 " minutes already booked"}
           </p>
-          <button onClick={() => create(o)}>Review enquiry draft</button>
+
           <h3>Build a quote</h3>
+          {a.sandbox && (
+            <p>
+              Practice prices and descriptions are examples. Replace them with
+              your own costs.
+            </p>
+          )}
           <p>
             Include labour and overhead. Enter the cost of each upgrade above
             the base. Leave upgrades empty for one option.
@@ -653,20 +808,71 @@ export function ChatDesk({ a, create }: any) {
               increasing order.
             </p>
           )}
+          <h3>Review before sending</h3>
+          {!complete && (
+            <p role="status">
+              Check the date, time, brief and budget. Keep combined notes under
+              1,450 characters.
+            </p>
+          )}
+          {included.some((x) => over(x.price)) && (
+            <label className="row">
+              <input
+                type="checkbox"
+                checked={allow}
+                onChange={(e) => permit(e.target.checked)}
+              />
+              Include above-budget prices
+            </label>
+          )}
+          <label className="row">
+            <input
+              data-confirm=""
+              type="checkbox"
+              checked={checked}
+              onChange={(e) => check(e.target.checked)}
+            />
+            I checked the brief, allergies, date, time, prices and privacy
+          </label>
+          <button
+            disabled={!checked || !complete}
+            onClick={() => create({ ...o, detail: internal, amount: 0 })}
+          >
+            Review enquiry draft
+          </button>
           {options.map((x) => (
             <div key={x.name} className="workLine">
+              <label>
+                <input
+                  type="checkbox"
+                  checked={!skip.includes(x.name)}
+                  onChange={(e) =>
+                    omit(
+                      e.target.checked
+                        ? skip.filter((v) => v !== x.name)
+                        : [...skip, x.name],
+                    )
+                  }
+                />
+                Include {x.name}
+              </label>
               <b>
                 {x.name} · {money(x.price)}
               </b>{" "}
               · profit {money(x.price - x.cost)} · 50% advance{" "}
               {money(x.price / 2)} ·{" "}
-              {x.price <= o.amount ? "within budget" : "above budget"}{" "}
+              {!o.amount
+                ? "No budget given"
+                : x.price <= o.amount
+                  ? "within budget"
+                  : "above budget"}{" "}
               <button
+                disabled={!ready || skip.includes(x.name)}
                 onClick={() =>
                   create({
                     ...o,
                     amount: x.price,
-                    detail: o.detail + " · " + x.name + " " + note,
+                    detail: internal + " · " + x.name + " " + note,
                     job: {
                       base: 0,
                       extra: Number(x.cost.toFixed(2)),
@@ -688,26 +894,55 @@ export function ChatDesk({ a, create }: any) {
           {valid && (
             <>
               <pre>{quote}</pre>
-              <FileButton
-                text={quote}
-                name="Cake-options"
-                label="Download customer quote"
-              />
-              <button
-                onClick={() => {
-                  navigator.clipboard
-                    ?.writeText(quote)
-                    .catch(() => prompt("Copy quote", quote)) ??
-                    prompt("Copy quote", quote);
-                }}
-              >
-                Copy reply
-              </button>
+              <fieldset disabled={!ready} className="quoteActions">
+                <FileButton
+                  text={quote}
+                  name="Cake-options"
+                  label="Download customer quote"
+                />
+                <button
+                  onClick={() => {
+                    navigator.clipboard
+                      ?.writeText(quote)
+                      .catch(() => prompt("Copy quote", quote)) ??
+                      prompt("Copy quote", quote);
+                  }}
+                >
+                  Copy reply
+                </button>
+                <PrintSheet text={quote} />
+              </fieldset>
             </>
           )}
         </>
       )}
     </div>
+  );
+}
+function PrintSheet({ text, image }: any) {
+  return (
+    <button
+      type="button"
+      onClick={() => {
+        const el = document.createElement("section");
+        el.className = "printSheet";
+        el.textContent = text;
+        if (image) {
+          const img = new Image();
+          img.src = image;
+          img.width = 300;
+          el.append(img);
+        }
+        document.body.append(el);
+        try {
+          window.print();
+        } finally {
+          el.remove();
+        }
+      }}
+    >
+      Print / Save PDF
+    </button>
   );
 }
 export function Health({ l }: any) {
@@ -739,7 +974,8 @@ export function Health({ l }: any) {
     "Missing costs · " + missing,
     "Below 20% margin · " + thin.length,
     "Expenses shown separately to avoid double-counting.",
-    "All dates · past handover with a balance · " + late.length,
+    "\nCurrent alerts · all dates\nPast handover with a balance · " +
+      late.length,
     "Low stock items · " + low.length,
   ];
   return (
@@ -749,20 +985,56 @@ export function Health({ l }: any) {
         <input type="month" value={month} onChange={(e) => M(e.target.value)} />
       </label>
       <h3>
-        {done.length && month
-          ? 100 -
-            [late.length, low.length, thin.length, missing].filter(Boolean)
-              .length *
-              25 +
-            " / 100"
-          : "Awaiting deliveries"}
+        {done.length < 5
+          ? "Building history · " + done.length + " of 5 deliveries"
+          : costed.length + " of " + done.length + " deliveries costed"}
       </h3>
       <p>
-        Subtract 25 points per flag. Check overdue balances and low stock across
-        all dates, plus thin margins and missing costs this month.
+        Profit covers only orders with costs. Check these items before judging
+        this month.
       </p>
+      {(
+        [
+          ["Missing costs", done.filter((o: any) => !costed.includes(o))],
+          ["Below 20% margin", thin],
+          ["Overdue · all dates", late],
+          ["Low stock · now", low],
+        ] as const
+      ).map(([title, rows]) =>
+        rows.length ? (
+          <details key={title}>
+            <summary>
+              {title} · {rows.length}
+            </summary>
+            {rows.map((r: any, i: number) => (
+              <p key={i}>
+                {r.date} · {r.name} · {r.detail}
+              </p>
+            ))}
+          </details>
+        ) : null,
+      )}
       {month && (
         <>
+          <PrintSheet text={report.join("\n")} />
+          <FileButton
+            csv
+            label="Export deliveries CSV"
+            name={"IcingDesk-deliveries-" + month}
+            text={[
+              "Date,Sales INR,Received INR,Cost INR,Gross profit INR",
+              ...done.map((o: any) =>
+                [
+                  o.date,
+                  o.amount,
+                  o.paid,
+                  ...(costed.includes(o)
+                    ? [orderCost(o), (o.amount - orderCost(o)!).toFixed(2)]
+                    : ["", ""]),
+                ].join(","),
+              ),
+            ].join("\r\n")}
+          />
           <pre>{report.join("\n")}</pre>
           <FileButton
             name={"IcingDesk-" + month}
@@ -775,7 +1047,9 @@ export function Health({ l }: any) {
   );
 }
 
-export function Setup({ b, save }: any) {
+export function Setup({ Photo, b, save }: any) {
+  const [pic, setPic] = useState(""),
+    [summary, setSummary] = useState("");
   const [step, S] = useState(1),
     [msg, M] = useState("");
   return (
@@ -784,6 +1058,10 @@ export function Setup({ b, save }: any) {
       onSubmit={async (e) => {
         e.preventDefault();
         const f = new FormData(e.currentTarget);
+        if (step === 2)
+          setSummary(
+            String(f.get("item")) + " · ₹" + f.get("price") + " / 500 g",
+          );
         if (step < 3) return S(step + 1);
         try {
           await save({
@@ -798,7 +1076,7 @@ export function Setup({ b, save }: any) {
                 cake: true,
                 price: Number(f.get("price")),
                 available: true,
-                pic: b.cover,
+                pic: pic || b.cover,
                 extra: "",
               },
             ],
@@ -851,9 +1129,18 @@ export function Setup({ b, save }: any) {
             <option>16:00,18:00,20:00</option>
           </select>
         </label>
+        <p>{summary}</p>
+        <Photo label="First cake photo" set={setPic} />
+        <img
+          style={{ maxWidth: "100%", borderRadius: 12 }}
+          width="240"
+          src={pic || b.cover}
+          alt="First listing preview"
+        />
         <p>
-          Your cover photo will be used. Replace sample photos in Store before
-          requesting approval.
+          {pic
+            ? "Check your preview before saving."
+            : "Your cover photo will be used. Replace sample photos before requesting approval."}
         </p>
       </div>
       <div className="tabs">
@@ -878,7 +1165,8 @@ export function Network({ a, api, update, site }: any) {
     <details className="workPanel" onToggle={(e) => O(e.currentTarget.open)}>
       <summary>Invite a baker & share your experience</summary>
       <p>
-        {a.invites || 0} registrations ·{" "}
+        {a.invites || 0} registrations · {a.activated || 0} first publications
+        tracked ·{" "}
         {a.invites >= 3
           ? "Community mentor"
           : a.invites
@@ -939,7 +1227,16 @@ export function Network({ a, api, update, site }: any) {
     </details>
   );
 }
-export function Workshop({ lang, a, api, update, site, write, create }: any) {
+export function Workshop({
+  Photo,
+  lang,
+  a,
+  api,
+  update,
+  site,
+  write,
+  create,
+}: any) {
   const [tool, T] = useState("");
   const tools = [
     "Chat & quotes",
@@ -963,8 +1260,15 @@ export function Workshop({ lang, a, api, update, site, write, create }: any) {
       </div>
       {tool === tools[0] && <ChatDesk a={a} create={create} />}
       {tool === tools[1] && <Health l={a.l} />}
-      {tool === tools[2] && <Poster b={a.b} />}
-      {tool === tools[3] && <Setup b={a.b} save={(b: any) => write(b, a.l)} />}
+      {tool === tools[2] && (
+        <Poster
+          b={a.b}
+          link={a.live && !a.sandbox ? site + "/s/" + a.slug : ""}
+        />
+      )}
+      {tool === tools[3] && (
+        <Setup Photo={Photo} b={a.b} save={(b: any) => write(b, a.l)} />
+      )}
       {!a.sandbox && <Network {...{ a, api, update, site }} />}
     </section>
   );
@@ -989,6 +1293,15 @@ export function Welcome({ sample, api }: any) {
     [theme, T] = useState("Rose"),
     [stories, S] = useState<any[]>([]),
     [tour, P] = useState(-1);
+  useEffect(() => {
+    try {
+      if (name || theme !== "Rose")
+        sessionStorage.setItem(
+          "icingdesk.preview",
+          JSON.stringify({ name: name.trim(), theme }),
+        );
+    } catch {}
+  }, [name, theme]);
   const box = useRef<HTMLElement>(null);
   useEffect(() => {
     if (tour < 0 || tour >= steps.length) return;
@@ -1041,6 +1354,7 @@ export function Welcome({ sample, api }: any) {
           >
             Open full preview ↗
           </a>
+          {name.trim() && <a href="/register">Start with these settings →</a>}
           <a href="/demo/#practice">Try dashboard ↗</a>
         </div>
         <button onClick={() => P(tour >= 0 && tour < 4 ? -1 : 0)}>
@@ -1157,6 +1471,16 @@ export function Comparison() {
 }
 
 const labels = [
+  ["Status", "स्थिति", "स्थिती"],
+  ["All", "सभी", "सर्व"],
+  ["Awaiting reply", "जवाब बाकी", "उत्तर बाकी"],
+  ["Enquiry", "पूछताछ", "चौकशी"],
+  ["Pending confirmation", "पुष्टि बाकी", "पुष्टी बाकी"],
+  ["Confirmed", "पुष्टि हुई", "पुष्टी झाली"],
+  ["Preparing", "तैयारी जारी", "तयारी सुरू"],
+  ["Ready", "तैयार", "तयार"],
+  ["Delivered", "पहुँचा दिया", "पोहोचवले"],
+  ["Cancelled", "रद्द", "रद्द"],
   ["Add order", "ऑर्डर जोड़ें", "ऑर्डर जोडा"],
   ["Add ingredient", "सामग्री जोड़ें", "साहित्य जोडा"],
   ["Add expense", "खर्च जोड़ें", "खर्च जोडा"],

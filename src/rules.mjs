@@ -172,6 +172,7 @@ export function check(b) {
           "extra",
           "cake",
           "available",
+          "pairing",
         ]) &&
         ["name", "category", "unit"].every((k) => filled(x[k])) &&
         x.category.trim() !== "All" &&
@@ -180,7 +181,9 @@ export function check(b) {
         imageData(x.pic) &&
         (x.extra === "" || imageData(x.extra)) &&
         typeof x.cake === "boolean" &&
-        typeof x.available === "boolean",
+        typeof x.available === "boolean" &&
+        (x.pairing === undefined ||
+          ["Auto", "Featured", "Never"].includes(x.pairing)),
     )
   );
 }

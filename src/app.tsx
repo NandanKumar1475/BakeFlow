@@ -186,7 +186,7 @@ function Modal({ title, close, children }: any) {
     </dialog>
   );
 }
-function Field({ label, v, set, options, ...p }: any) {
+function Field({ label, v, set, options, translate, ...p }: any) {
   const t = React.useContext(LangContext);
   let props = {
     ...p,
@@ -201,7 +201,7 @@ function Field({ label, v, set, options, ...p }: any) {
         <select {...props}>
           {options.map((o: any) => (
             <option key={o} value={o}>
-              {t(o)}
+              {translate ? translate(o) : t(o)}
             </option>
           ))}
         </select>
@@ -733,9 +733,17 @@ function Shop({ b: initial, publicDemo = false }: any) {
                     {products
                       .filter(
                         (z: any) =>
-                          !z.cake && !cart.some((x) => x.name === z.name),
+                          !z.cake &&
+                          z.available &&
+                          z.pairing !== "Never" &&
+                          !cart.some((x) => x.name === z.name),
                       )
-                      .sort((a: any, b: any) => a.price - b.price)
+                      .sort(
+                        (a: any, b: any) =>
+                          Number(b.pairing === "Featured") -
+                            Number(a.pairing === "Featured") ||
+                          a.price - b.price,
+                      )
                       .slice(0, 2)
                       .map((z: any, i: number) => (
                         <button
@@ -1293,6 +1301,14 @@ function Editor({ initial, onSave, permissions }: any) {
               {field("name", "Name", undefined, x, update)}
               {field("category", "Category", undefined, x, update)}
               {field("price", "Price", undefined, x, update)}
+              {!x.cake && (
+                <Field
+                  label="Cake add-on"
+                  v={x.pairing || "Auto"}
+                  options={["Auto", "Featured", "Never"]}
+                  set={(pairing: string) => update({ ...x, pairing })}
+                />
+              )}
               {!x.cake && field("unit", "Selling unit", undefined, x, update)}
               {["pic", "extra"].map((k, j) => (
                 <Photo
@@ -2042,6 +2058,7 @@ function Owner({ a, U }: any) {
           </button>
           {cloud && (
             <Workshop
+              Photo={Photo}
               lang={lang}
               a={a}
               api={api}
@@ -2198,6 +2215,7 @@ function Owner({ a, U }: any) {
               label={tr("Filter orders")}
               v={stage}
               set={stageSet}
+              translate={tr}
               options={["All", "Awaiting reply", "Balance due", ...statuses]}
             />
           )}
@@ -2320,7 +2338,7 @@ function Owner({ a, U }: any) {
                   </div>
                   {orders && (
                     <div className="row metaRow">
-                      <span className="statusTag">{x.status}</span>
+                      <span className="statusTag">{tr(x.status)}</span>
                       <span>
                         {x.source === "WhatsApp"
                           ? "WhatsApp · " + x.ref
@@ -2627,7 +2645,11 @@ function Owner({ a, U }: any) {
                     min: 0,
                     ...(orders ? { max: draft.amount } : {}),
                   })}
-                {orders && edit("status", "Status", { options: statuses })}
+                {orders &&
+                  edit("status", tr("Status"), {
+                    translate: tr,
+                    options: statuses,
+                  })}
                 {orders && (
                   <JobFields
                     o={draft}

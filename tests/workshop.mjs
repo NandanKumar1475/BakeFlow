@@ -55,10 +55,16 @@ export async function workshopTest({
   await fill(demo, "Celebration upgrade (₹)", "200");
   await fill(demo, "Signature upgrade (₹)", "400");
   await themes(demo, "chat");
+  await demo.getByLabel("Include above-budget prices").check();
+  await demo.getByLabel(/I checked the brief/).check();
   const quote = demo.waitForEvent("download");
   await click(demo, "Download customer quote");
   const txt = fs.readFileSync(await (await quote).path(), "utf8");
-  assert(txt.includes("Signature") && !txt.includes("profit"));
+  assert(
+    txt.includes("Above budget") &&
+      txt.includes("Signature") &&
+      !txt.includes("profit"),
+  );
   await click(demo, "Draft Celebration");
   await click(demo, "Save record");
   await demo
