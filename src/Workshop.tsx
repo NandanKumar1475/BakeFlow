@@ -1196,7 +1196,28 @@ export function Health({ l }: any) {
   );
 }
 
+export function FirstMenu({ a, Photo, write, lang }: any) {
+  const [open, O] = useState(false);
+  return (
+    <section className="workPanel firstMenu">
+      <h2>{ui("Start with one cake")}</h2>
+      <p>
+        {ui(
+          "WhatsApp number → Cake and price → Pickup times. Your menu stays private.",
+        )}
+      </p>
+      <button className="primary" aria-expanded={open} onClick={() => O(!open)}>
+        {barLabel(lang, "Guided setup")}
+      </button>
+      <div hidden={!open}>
+        <Setup Photo={Photo} b={a.b} save={(b: any) => write(b, a.l)} />
+      </div>
+    </section>
+  );
+}
 export function Setup({ Photo, b, save }: any) {
+  const [item, setItem] = useState(""),
+    [saving, lock] = useState(false);
   const [pic, setPic] = useState(""),
     [summary, setSummary] = useState("");
   const [step, S] = useState(1),
@@ -1212,6 +1233,9 @@ export function Setup({ Photo, b, save }: any) {
             String(f.get("item")) + " · ₹" + f.get("price") + " / 500 g",
           );
         if (step < 3) return S(step + 1);
+        if (saving) return;
+        lock(true);
+        M("");
         try {
           await save({
             ...b,
@@ -1232,6 +1256,8 @@ export function Setup({ Photo, b, save }: any) {
           });
         } catch (e) {
           M(String(e));
+        } finally {
+          lock(false);
         }
       }}
     >
@@ -1244,6 +1270,9 @@ export function Setup({ Photo, b, save }: any) {
           <input
             required
             name="phone"
+            inputMode="numeric"
+            autoComplete="tel-national"
+            placeholder="9876543210"
             pattern="[6-9][0-9]{9}"
             defaultValue={b.phone}
             maxLength={10}
@@ -1251,10 +1280,23 @@ export function Setup({ Photo, b, save }: any) {
         </label>
       </div>
       <div hidden={step !== 2}>
+        <div className="tabs">
+          {[
+            ui("Chocolate cake"),
+            ui("Vanilla cake"),
+            ui("Red velvet cake"),
+          ].map((n) => (
+            <button type="button" key={n} onClick={() => setItem(n)}>
+              {n}
+            </button>
+          ))}
+        </div>
         <label>
           {ui("First cake")}
           <input
             name="item"
+            value={item}
+            onChange={(e) => setItem(e.target.value)}
             required={step >= 2}
             pattern=".*\S.*"
             maxLength={80}
@@ -1302,7 +1344,7 @@ export function Setup({ Photo, b, save }: any) {
             {ui("Previous step")}
           </button>
         )}
-        <button className="primary">
+        <button className="primary" disabled={saving}>
           {step === 3 ? ui("Save private menu") : ui("Continue setup")}
         </button>
       </div>
@@ -1316,7 +1358,18 @@ export function Network({ a, api, update, site }: any) {
     [open, O] = useState(false);
   return (
     <details className="workPanel" onToggle={(e) => O(e.currentTarget.open)}>
-      <summary>{ui("Invite a baker & share your experience")}</summary>
+      <summary>
+        {ui("Invite a baker & share your experience")}
+        {a.live &&
+          !a.story &&
+          a.l.orders.some((o: any) => o.status === "Delivered") && (
+            <p>
+              {ui(
+                "First delivery complete? Tell other bakers what worked and what you would improve.",
+              )}
+            </p>
+          )}
+      </summary>
       <p>
         {a.invites || 0} {ui("registrations ·")} {a.activated || 0}{" "}
         {ui("first publications tracked ·")}{" "}
@@ -1333,7 +1386,7 @@ export function Network({ a, api, update, site }: any) {
           label={ui("Invite a baker")}
         />
       ) : (
-        <p>{ui("Publish your bakery to invite bakers.")}</p>
+        !a.live && <p>{ui("Publish your bakery to invite bakers.")}</p>
       )}
       {(a.live || a.story) && (
         <form
@@ -1394,12 +1447,7 @@ export function Workshop({
   create,
 }: any) {
   const [tool, T] = useState(cache.current?.raw ? "Chat & quotes" : "");
-  const tools = [
-    "Chat & quotes",
-    "Health & reports",
-    "Festival poster",
-    ...(!a.b.products.length && !a.live ? ["Guided setup"] : []),
-  ];
+  const tools = ["Chat & quotes", "Health & reports", "Festival poster"];
   return (
     <section className="workPanel">
       <small>{barLabel(lang, "Bakery tools")}</small>
@@ -1422,9 +1470,7 @@ export function Workshop({
           link={a.live && !a.sandbox ? site + "/s/" + a.slug : ""}
         />
       )}
-      {tool === tools[3] && (
-        <Setup Photo={Photo} b={a.b} save={(b: any) => write(b, a.l)} />
-      )}
+
       {!a.sandbox && <Network {...{ a, api, update, site }} />}
     </section>
   );
@@ -1448,6 +1494,7 @@ export function Welcome({ sample, api }: any) {
   const [name, N] = useState(""),
     [theme, T] = useState("Rose"),
     [stories, S] = useState<any[]>([]),
+    [loaded, loadedSet] = useState(false),
     [tour, P] = useState(-1);
   useEffect(() => {
     try {
@@ -1469,7 +1516,12 @@ export function Welcome({ sample, api }: any) {
       if (entries[0].isIntersecting) {
         observer.disconnect();
         api("showcase")
-          .then(S)
+          .then((rows: any) => {
+            if (Array.isArray(rows)) {
+              S(rows);
+              loadedSet(true);
+            }
+          })
           .catch(() => {});
       }
     });
@@ -1580,6 +1632,16 @@ export function Welcome({ sample, api }: any) {
           </>
         )}
       </div>
+      {loaded && !stories.length && (
+        <div className="stories">
+          <h3>{ui("From published bakeries")}</h3>
+          <p>
+            {ui(
+              "No published stories yet. Pilot bakers can share an honest review from Overview after publishing.",
+            )}
+          </p>
+        </div>
+      )}
       {!!stories.length && (
         <div className="stories">
           <h3>{ui("From published bakeries")}</h3>
@@ -1680,6 +1742,7 @@ const labels = [
   ["Plan", "योजना", "योजना"],
   ["Visit store", "दुकान देखें", "दुकान पहा"],
   ["Open Studio", "स्टूडियो खोलें", "स्टुडिओ उघडा"],
+  ["Upcoming", "बाकी डिलीवरी", "बाकी डिलिव्हरी"],
   ["Stock reminders", "स्टॉक अलर्ट", "साठा सूचना"],
   ["Edit", "बदलें", "बदला"],
   ["Delivered sales", "पूरी हुई बिक्री", "पूर्ण विक्री"],

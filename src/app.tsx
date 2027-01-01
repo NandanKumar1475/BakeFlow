@@ -1,3 +1,5 @@
+import { DayPlan, Week, FollowUps, FollowUpField } from "./Pilot";
+import { FirstMenu } from "./Workshop";
 import { ui } from "./locale";
 import {
   chatFields,
@@ -224,16 +226,67 @@ function Share({ b }: any) {
   }, [url]);
   return (
     <>
-      <Field label={ui("Storefront URL")} v={url} set={set} />
+      {cloud ? (
+        <div className="menuPass">
+          <label>
+            {ui("Storefront URL")}
+            <input readOnly value={url} onFocus={(e) => e.target.select()} />
+          </label>
+          <small>IcingDesk</small>
+          <h3>{b.name}</h3>
+          <a href={url}>{ui("Visit store")} ↗</a>
+        </div>
+      ) : (
+        <Field label={ui("Storefront URL")} v={url} set={set} />
+      )}
       {qr && (
         <>
           <img width="220" src={qr} alt={ui("Menu QR")} />
+          {cloud && (
+            <button
+              onClick={async () => {
+                const canvas = document.createElement("canvas");
+                canvas.width = 720;
+                canvas.height = 880;
+                const ctx = canvas.getContext("2d")!;
+                ctx.fillStyle = "#fffaf6";
+                ctx.fillRect(0, 0, 720, 880);
+                ctx.textAlign = "center";
+                ctx.fillStyle = "#962f4e";
+                ctx.font = "bold 36px Georgia";
+                ctx.fillText("IcingDesk", 360, 78);
+                ctx.fillStyle = "#39232b";
+                ctx.font = "bold 48px Georgia";
+                ctx.fillText(b.name, 360, 155, 650);
+                const image = new Image();
+                image.src = qr;
+                await image.decode();
+                ctx.imageSmoothingEnabled = false;
+                ctx.drawImage(image, 120, 206, 480, 480);
+                ctx.font = "bold 30px Arial";
+                ctx.fillText(ui("Scan to view the menu"), 360, 755, 660);
+                ctx.font = "22px Arial";
+                ctx.fillText(new URL(url).pathname, 360, 810, 660);
+                const a = document.createElement("a");
+                a.download = "IcingDesk-menu.png";
+                a.href = canvas.toDataURL();
+                a.click();
+              }}
+            >
+              {ui("Download branded QR card")}
+            </button>
+          )}
           <p>
             <a href={qr} download="menu.png">
               {t("Download QR code")}
             </a>
           </p>
-          <a href={"https://wa.me/?text=" + encodeURIComponent(url)}>
+          <a
+            href={
+              "https://wa.me/?text=" +
+              encodeURIComponent(cloud ? b.name + " · IcingDesk\n" + url : url)
+            }
+          >
             {t("Share on WhatsApp")}
           </a>
         </>
@@ -1936,7 +1989,13 @@ function Owner({ a, U }: any) {
         required
         v={draft[k] ?? ""}
         set={(v: string) =>
-          J({ ...draft, [k]: props.type === "number" ? Number(v) : v })
+          J({
+            ...draft,
+            ...(orders && ["phone", "name", "date", "status"].includes(k)
+              ? { followUp: undefined }
+              : {}),
+            [k]: props.type === "number" ? Number(v) : v,
+          })
         }
         {...props}
       />
@@ -1957,11 +2016,13 @@ function Owner({ a, U }: any) {
     .filter(
       (x) =>
         (stage === "All" ||
-          (stage === "Awaiting reply"
-            ? statuses.slice(0, 2).includes(x.status)
-            : stage === "Balance due"
-              ? booked(x) && x.amount > x.paid
-              : x.status === stage)) &&
+          (stage === "Upcoming"
+            ? booked(x) && x.status !== "Delivered"
+            : stage === "Awaiting reply"
+              ? statuses.slice(0, 2).includes(x.status)
+              : stage === "Balance due"
+                ? booked(x) && x.amount > x.paid
+                : x.status === stage)) &&
         (!filter ||
           (x.name + " " + (x.phone || "") + " " + (x.ref || ""))
             .toLowerCase()
@@ -2002,6 +2063,16 @@ function Owner({ a, U }: any) {
       ...b.products.map((x: any) => x.name),
       ...(draft?.product ? [draft.product] : []),
     ]),
+  );
+  const accessPanel = cloud && !a.sandbox && (
+    <AccessPanel
+      tr={tr}
+      a={a}
+      api={api}
+      update={U}
+      edit={() => T("Store")}
+      share={() => setSharing(true)}
+    />
   );
   return (
     <>
@@ -2147,19 +2218,30 @@ function Owner({ a, U }: any) {
         <Editor initial={b} onSave={(b: any) => write(b, l)} />
       ) : tab === "Overview" ? (
         <>
-          {cloud && !a.sandbox && (
-            <AccessPanel
-              tr={tr}
-              a={a}
-              api={api}
-              update={U}
-              edit={() => T("Store")}
-              share={() => setSharing(true)}
+          {cloud && !a.sandbox && !a.b.products.length && !a.live && (
+            <FirstMenu a={a} Photo={Photo} write={write} lang={lang} />
+          )}
+          {!a.live && accessPanel}
+          {cloud && (a.b.products.length > 0 || l.orders.length > 0) && (
+            <DayPlan
+              orders={l.orders}
+              open={(day: string) => {
+                openQueue(day ? "Upcoming" : "Balance due");
+                Y(day);
+              }}
             />
           )}
+          <WorkQueue tr={tr} lang={lang} orders={l.orders} open={openQueue} />
+          {cloud && (l.orders.length > 0 || l.expenses.length > 0) && (
+            <>
+              <Week l={l} />
+              <FollowUps a={a} write={write} site={publicSite} />
+            </>
+          )}
+          {a.live && accessPanel}
           {shareMenu && (
             <Modal title={ui("Share menu")} close={() => setSharing(false)}>
-              <Share b={{ link: shopLink }} />
+              <Share b={{ link: shopLink, name: b.name }} />
             </Modal>
           )}
           <button className="studioEntry" onClick={() => T("Studio")}>
@@ -2186,7 +2268,7 @@ function Owner({ a, U }: any) {
               }}
             />
           )}
-          <WorkQueue tr={tr} lang={lang} orders={l.orders} open={openQueue} />
+
           <div className="reportFilter">
             <label>
               {tr("Results by fulfilment month")}
@@ -2335,7 +2417,13 @@ function Owner({ a, U }: any) {
               v={stage}
               set={stageSet}
               translate={tr}
-              options={["All", "Awaiting reply", "Balance due", ...statuses]}
+              options={[
+                "All",
+                "Upcoming",
+                "Awaiting reply",
+                "Balance due",
+                ...statuses,
+              ]}
             />
           )}
           {pasting && (
@@ -2566,6 +2654,7 @@ function Owner({ a, U }: any) {
                               ...x,
                               ticket: undefined,
                               privateNote: undefined,
+                              followUp: undefined,
                               quote: undefined,
                               reward: undefined,
                               occasion: undefined,
@@ -2818,12 +2907,15 @@ function Owner({ a, U }: any) {
                     options: statuses,
                   })}
                 {orders && (
-                  <JobFields
-                    o={draft}
-                    set={J}
-                    l={l}
-                    stock={b.allowStock !== false}
-                  />
+                  <>
+                    <FollowUpField draft={draft} set={J} />
+                    <JobFields
+                      o={draft}
+                      set={J}
+                      l={l}
+                      stock={b.allowStock !== false}
+                    />
+                  </>
                 )}
                 <p>
                   {ui(
@@ -2963,71 +3055,89 @@ function Admin({ collection }: any) {
             <button className="primary">{ui("Create account")}</button>
           </form>
           <p role="alert">{ui(err)}</p>
-          {all.map((x) => (
-            <section className="panel" key={x.slug}>
-              <div className="row">
-                <h3>{x.b.name}</h3>
-                {x.request && (
-                  <b>
-                    {requestLabel(x.request)} {ui("requested ·")} {x.request.at}
-                  </b>
-                )}
-                <button
-                  onClick={async () => {
-                    try {
-                      C(cloud ? await api("client", { slug: x.slug }) : x);
-                    } catch (e) {
-                      E(String(e));
-                    }
-                  }}
-                >
-                  {ui("Manage")} {x.slug}
-                </button>
-              </div>
-              {cloud && x.via && <p>Invited by @{x.via}</p>}
-              {cloud && (x.story || x.featured) && (
-                <section className="workPanel">
-                  <p>{x.story || ui("Story withdrawn")}</p>
+          {[...all]
+            .sort((x, y) =>
+              (x.request?.at || "9999").localeCompare(y.request?.at || "9999"),
+            )
+            .map((x) => (
+              <section className="panel" key={x.slug}>
+                <div className="row">
+                  <h3>{x.b.name}</h3>
+                  {x.request && (
+                    <b>
+                      {requestLabel(x.request)} {ui("requested ·")}{" "}
+                      {x.request.at}{" "}
+                      {x.request.kind === "publish" && (
+                        <span>
+                          {" "}
+                          ·{" "}
+                          {Math.max(
+                            0,
+                            (Date.parse(india().slice(0, 10)) -
+                              Date.parse(x.request.at)) /
+                              86400000,
+                          )}{" "}
+                          {ui("days")}
+                        </span>
+                      )}
+                    </b>
+                  )}
                   <button
-                    onClick={() =>
-                      act("feature", {
-                        slug: x.slug,
-                        text: x.story,
-                        show: !x.featured,
-                      })
-                    }
+                    onClick={async () => {
+                      try {
+                        C(cloud ? await api("client", { slug: x.slug }) : x);
+                      } catch (e) {
+                        E(String(e));
+                      }
+                    }}
                   >
-                    {x.featured
-                      ? ui("Remove from homepage")
-                      : ui("Approve homepage story")}
+                    {ui("Manage")} {x.slug}
                   </button>
-                </section>
-              )}
-              {cloud && (
-                <small>
-                  {!x.approved
-                    ? ui("Review required")
-                    : x.live
-                      ? ui("Published")
-                      : ui("Private")}
-                </small>
-              )}
-              {!!x.active && (!cloud || x.live) && (
-                <a href={(cloud ? publicSite : "") + "/s/" + x.slug}>
-                  {publicSite}/s/{x.slug}
-                </a>
-              )}
-              <p>
-                {x.active ? ui("Active") : ui("Suspended")} · {x.plan} ·{" "}
-                {x.expiry
-                  ? (x.expiry < india().slice(0, 10)
-                      ? ui("Expired ")
-                      : ui("Expires ")) + x.expiry
-                  : ui("No expiry")}{" "}
-                · {x.orders} {ui("records")}
-              </p>
-            </section>
-          ))}
+                </div>
+                {cloud && x.via && <p>Invited by @{x.via}</p>}
+                {cloud && (x.story || x.featured) && (
+                  <section className="workPanel">
+                    <p>{x.story || ui("Story withdrawn")}</p>
+                    <button
+                      onClick={() =>
+                        act("feature", {
+                          slug: x.slug,
+                          text: x.story,
+                          show: !x.featured,
+                        })
+                      }
+                    >
+                      {x.featured
+                        ? ui("Remove from homepage")
+                        : ui("Approve homepage story")}
+                    </button>
+                  </section>
+                )}
+                {cloud && (
+                  <small>
+                    {!x.approved
+                      ? ui("Review required")
+                      : x.live
+                        ? ui("Published")
+                        : ui("Private")}
+                  </small>
+                )}
+                {!!x.active && (!cloud || x.live) && (
+                  <a href={(cloud ? publicSite : "") + "/s/" + x.slug}>
+                    {publicSite}/s/{x.slug}
+                  </a>
+                )}
+                <p>
+                  {x.active ? ui("Active") : ui("Suspended")} · {x.plan} ·{" "}
+                  {x.expiry
+                    ? (x.expiry < india().slice(0, 10)
+                        ? ui("Expired ")
+                        : ui("Expires ")) + x.expiry
+                    : ui("No expiry")}{" "}
+                  · {x.orders} {ui("records")}
+                </p>
+              </section>
+            ))}
         </>
       ) : (
         <>

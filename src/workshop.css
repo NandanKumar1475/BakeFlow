@@ -282,3 +282,78 @@
 .workLine label + label {
   margin: 10px 0;
 }
+
+.pilotDay,
+.pilotWeek,
+.pilotStatus,
+.menuPass {
+  padding: clamp(14px, 2vw, 24px);
+  border-radius: 20px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  margin: 14px 0;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.pilotGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.4fr;
+  gap: 10px;
+  margin-top: 12px;
+}
+.pilotGrid button,
+.pilotGrid p {
+  display: block;
+  text-align: left;
+  background: var(--soft);
+  color: var(--ink);
+  border-radius: 16px;
+  padding: 16px;
+  min-width: 0;
+  white-space: normal;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.pilotGrid button:hover {
+  outline: 2px solid currentColor;
+}
+.pilotGrid strong {
+  display: block;
+  font:
+    bold clamp(21px, 2vw, 32px) Georgia,
+    serif;
+  margin: 6px 0;
+}
+.pilotWeek summary {
+  cursor: pointer;
+  font-weight: 700;
+  line-height: 1.5;
+}
+.pilotWeek dl > div {
+  display: flex;
+  gap: 10px;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--line);
+  padding: 8px 0;
+}
+.pilotWeek dd {
+  font-weight: 700;
+  margin: 0;
+}
+.menuPass {
+  text-align: center;
+}
+.firstMenu h2 {
+  font-size: clamp(25px, 3vw, 36px);
+}
+@media (max-width: 650px) {
+  .pilotGrid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .pilotGrid > :last-child {
+    grid-column: 1/-1;
+  }
+  .pilotGrid button {
+    padding: 12px;
+  }
+}

@@ -321,10 +321,17 @@ export function ledger(l) {
               "reward",
               "ticket",
               "privateNote",
+              "followUp",
             ]) &&
             extensions(x, k) &&
             filled(x.name) &&
             str(x.detail, 1500) &&
+            (x.followUp === undefined ||
+              (k === "orders" &&
+                x.status === "Delivered" &&
+                !!x.phone &&
+                validDay(x.followUp) &&
+                x.followUp >= x.date)) &&
             (x.privateNote === undefined ||
               (k === "orders" && str(x.privateNote, 400))) &&
             validDay(x.date) &&

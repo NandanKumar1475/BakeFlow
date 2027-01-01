@@ -36,6 +36,14 @@ Attach the [demo QR](IcingDesk-Demo-QR.png) or share https://icingdesk.bakeflowi
 5. Ask the baker to confirm delivery, send a private feedback link, check remaining balances and download a backup. Only publish a review or story with permission.
 6. Ask what was confusing, what saved time, whether the Hindi or Marathi wording felt natural, and whether they would use it for their next order. Fix blockers before inviting the remaining eight.
 
+## Daily checks for the pilot
+
+- In Admin, check the oldest requests first. Bakers see a suggested check-in two calendar days after submission. Review timing depends on the team. Only owners can publish.
+- In Overview, tap Due today for unfinished bookings or Unpaid for balances across all dates. Check enquiries separately. Use Share menu to download the branded QR card, then scan it before printing.
+- For a delivered order with a phone number, record a reorder reminder only after the customer agrees. Check the suggested date, initially 30 days after delivery. Review the draft when it appears in Overview. Clear the number’s reminders after contact or withdrawal. For a future reminder, edit the order and untick consent. Do not reuse annual occasion consent.
+- Invite published bakers to share an honest account of their experience from Overview. Review the exact wording and consent before featuring a story. Testimonial permission is separate from feedback about a cake.
+- In Last 7 days, check unpaid deliveries and missing costs. The estimate includes delivered sales even when cash is outstanding. Enter all expenses once. Use the separate order margin to review individual costs.
+
 ## Review after seven days
 
 Count owners who registered, published, sent a quote, completed one order and returned in week two. Record time to first quote and the most common obstacle. Review errors with synthetic details only. Pause expansion immediately for a privacy leak, lost order, incorrect price or unverified payment credit.

@@ -19,7 +19,7 @@ const money = (n: number) =>
   "₹" + n.toLocaleString("en-IN", { maximumFractionDigits: 2 });
 const when = (o: any) => o.date + " " + (o.time || "");
 const pretty = (n: number) => Math.floor(n / 60) + "h " + (n % 60) + "m";
-function Copy({ text }: any) {
+export function Copy({ text }: any) {
   const [msg, set] = useState("");
   return (
     <>

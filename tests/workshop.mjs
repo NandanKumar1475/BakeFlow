@@ -208,6 +208,11 @@ export async function workshopTest({
   await click(p, "Guided setup");
   await fill(p, "Business WhatsApp", "9123456780");
   await click(p, "Continue setup");
+  await click(p, "Vanilla cake");
+  assert.equal(
+    await p.getByLabel("First cake", { exact: true }).inputValue(),
+    "Vanilla cake",
+  );
   await fill(p, "First cake", "Lemon");
   await fill(p, "Price per 500 g", "800");
   await click(p, "Continue setup");
@@ -221,6 +226,10 @@ export async function workshopTest({
   await p
     .getByText("Guided setup", { exact: true })
     .waitFor({ state: "hidden" });
+  await click(p, "Request menu approval");
+  await p.locator(".pilotStatus").getByText("Manual review pending").waitFor();
+  await click(p, "Withdraw request");
+  await p.getByRole("button", { name: "Request menu approval" }).waitFor();
   const account = await post(admin, "client", { slug: "limes" });
   assert.notEqual(account.b.products[0].pic, account.b.cover);
   await post(admin, "manage", { ...account, approved: true });
@@ -243,6 +252,28 @@ export async function workshopTest({
   };
   await post(p, "save", { ...data, l: { ...data.l, orders: [order] } });
   await p.reload();
+  await click(p, "Orders");
+
+  await click(p, "Edit");
+  await p.getByLabel("Customer agreed to one reorder reminder").check();
+  await click(p, "Save record");
+  await p.locator("dialog").waitFor({ state: "hidden" });
+  await click(p, "Overview");
+  await p.locator(".pilotGrid").getByText("₹200").waitFor();
+  await p
+    .getByText(/Last 7 days/)
+    .first()
+    .click();
+  await p.getByText(/Estimate =/).waitFor();
+  await click(p, "Share menu");
+  const card = p.waitForEvent("download");
+  await click(p, "Download branded QR card");
+  assert.equal((await card).suggestedFilename(), "IcingDesk-menu.png");
+  await p.keyboard.press("Escape");
+  await p.getByText(/Reorder reminders/).click();
+  await p.getByText(/would you like to order again/).waitFor();
+  await click(p, "Clear reminders for this number");
+  await p.getByText(/Reorder reminders/).waitFor({ state: "hidden" });
   await click(p, "Orders");
   await p.getByText("Customer tracking & feedback", { exact: true }).click();
   await click(p, "Create private link");

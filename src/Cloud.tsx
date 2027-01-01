@@ -1,3 +1,4 @@
+import { ReviewTime } from "./Pilot";
 import { ui } from "./locale";
 import { Languages } from "./locale";
 import { ThemeButton } from "./Theme";
@@ -380,12 +381,16 @@ function ReviewRequest({ a, api, update, menu = false }: any) {
   if (a.request)
     return (
       <div className="reviewBox">
-        <p role="status">
-          <b>
-            {requestLabel(a.request)} {ui("requested")}
-          </b>{" "}
-          · {a.request.at}
-        </p>
+        {a.request.kind === "publish" ? (
+          <ReviewTime date={a.request.at} />
+        ) : (
+          <p role="status">
+            <b>
+              {requestLabel(a.request)} {ui("requested")}
+            </b>{" "}
+            · {a.request.at}
+          </p>
+        )}
         <p>
           {ui("Refresh to check for updates. Questions?")}{" "}
           <a href="mailto:bakeflowindia@gmail.com">{ui("Contact support")}</a>.
@@ -403,6 +408,11 @@ function ReviewRequest({ a, api, update, menu = false }: any) {
           <p>
             {ui(
               "We’ll review your menu and WhatsApp number. You decide when to publish.",
+            )}
+          </p>
+          <p>
+            {ui(
+              "Check back in two days. Contact support if you are still waiting.",
             )}
           </p>
           <button
@@ -552,7 +562,9 @@ export function AccessPanel({
                 : expired
                   ? ui("Renew to reopen your shop")
                   : !a.approved
-                    ? ui("Ready for review")
+                    ? a.request?.kind === "publish"
+                      ? ui("Menu approval requested")
+                      : ui("Ready for review")
                     : ui("Ready to publish")}
           </h3>
         </div>

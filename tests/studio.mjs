@@ -136,3 +136,55 @@ test("Private delivery labels stay out of customer details without losing restri
   }
   assert.equal(customerDetails("Deliver tomorrow"), "Deliver tomorrow");
 });
+
+import { dayPlan, weekSummary, followUps, offsetDay } from "../src/pilot.mjs";
+test("Daily queue and rolling seven-day totals distinguish sales, expenses, balances and margin", () => {
+  const done = { ...o, status: "Delivered", paid: 40 };
+  const first = { ...done, date: offsetDay(day, -6), job: undefined };
+  const late = { ...done, date: offsetDay(day, -7) };
+  const future = { ...o, date: offsetDay(day, 1) };
+  const cancel = { ...o, status: "Cancelled" };
+  const orders = [done, first, late, future, cancel, o];
+  assert.deepEqual(dayPlan(orders, day), { count: 1, next: o, due: 880 });
+  const summary = weekSummary(
+    {
+      orders,
+      expenses: [
+        { date: day, amount: 70 },
+        { date: late.date, amount: 99 },
+      ],
+    },
+    day,
+  );
+  assert.equal(summary.start, "2026-12-26");
+  assert.equal(summary.sales, 400);
+  assert.equal(summary.expenses, 70);
+  assert.equal(summary.net, 330);
+  assert.equal(summary.unpaid, 320);
+  assert.equal(summary.missing, 1);
+  assert.equal(summary.margin, 200 - orderCost(done));
+});
+test("Reorders require explicit per-order permission, valid phone, delivery and due date", () => {
+  const consent = {
+    ...o,
+    phone: "9123456789",
+    status: "Delivered",
+    followUp: offsetDay(day, 2),
+  };
+  const due = consent.followUp;
+  assert(ledger({ ...l, orders: [consent] }));
+  for (const patch of [
+    { status: "Cancelled" },
+    { phone: "" },
+    { followUp: "invalid" },
+    { followUp: offsetDay(day, -1) },
+  ])
+    assert(!ledger({ ...l, orders: [{ ...consent, ...patch }] }));
+  assert.deepEqual(followUps([consent], day), []);
+  assert.deepEqual(followUps([consent, consent], due), [consent]);
+  assert.deepEqual(
+    followUps([consent, { ...o, date: due, phone: consent.phone }], due),
+    [],
+  );
+  assert.deepEqual(followUps([{ ...consent, followUp: undefined }], due), []);
+});
